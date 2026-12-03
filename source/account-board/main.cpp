@@ -46,6 +46,7 @@ int main(int argc, char** argv) {
     if (parser.isSet(profileRoot))
         roots << parser.value(profileRoot);
     roots << QDir::current().filePath(QStringLiteral("profiles"))
+          << QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("profiles"))
           << QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("../profiles"));
     for (const QString& root : roots) {
         const QDir profileDir(QDir(root).filePath(parser.value(profile)));

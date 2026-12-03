@@ -1025,6 +1025,11 @@ QString findDataDirectory(const QString& start) {
             return dir.filePath(QStringLiteral("data"));
         if (!dir.cdUp()) break;
     }
+    // A player's install has no project data/ folder: the files are the
+    // package's own game-data/ next to the program.
+    const QDir packageData(QDir(start).filePath(QStringLiteral("game-data")));
+    if (QFileInfo::exists(packageData.filePath(QStringLiteral("spell-messages.yaml"))))
+        return packageData.path();
     return QString();
 }
 

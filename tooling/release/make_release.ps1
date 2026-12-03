@@ -60,7 +60,7 @@ $publicExes = [ordered]@{
 }
 
 $stage = Join-Path $OutRoot "GrayDR"
-$app = Join-Path $stage "app"
+$app = $stage   # flat: GrayDR.exe at the top, profiles\ is created next to it on first start
 $zip = Join-Path $OutRoot "GrayDR-$version.zip"
 New-Item -ItemType Directory -Force -Path $OutRoot | Out-Null
 if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
@@ -77,7 +77,7 @@ $excludeFiles = @(
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
 $global:LASTEXITCODE = 0
 foreach ($bad in @("profiles", "logs")) {
-    if (Test-Path -LiteralPath (Join-Path $app $bad)) { throw "app\$bad must not ship" }
+    if (Test-Path -LiteralPath (Join-Path $app $bad)) { throw "$bad must not ship" }
 }
 
 # Swap in the public-build programs and drop private-only scripts.
@@ -86,7 +86,7 @@ foreach ($entry in $publicExes.GetEnumerator()) {
 }
 Remove-Item -LiteralPath (Join-Path $app "scripts\wrayth-prime.lua") -Force -ErrorAction SilentlyContinue
 foreach ($check in @("scripts\wrayth-prime.lua")) {
-    if (Test-Path -LiteralPath (Join-Path $app $check)) { throw "app\$check must not ship" }
+    if (Test-Path -LiteralPath (Join-Path $app $check)) { throw "$check must not ship" }
 }
 foreach ($exe in $publicExes.Keys) {
     $bytes = [IO.File]::ReadAllBytes((Join-Path $app $exe))
@@ -108,30 +108,17 @@ Get-ChildItem -LiteralPath $app -Recurse -File -Include *.lua, *.yaml, *.json, *
         if ($swapped -ne $text) { [IO.File]::WriteAllText($_.FullName, $swapped, $utf8) }
     }
 
-# Top-level launchers: the program lives in app\, settings in profiles\.
-function Write-Launcher([string]$name, [string]$exe, [string]$arguments) {
-    $text = "@echo off`r`n" +
-            "cd /d `"%~dp0`"`r`n" +
-            "if not exist `"%~dp0app\$exe`" (`r`n" +
-            "    echo $exe was not found in the app folder. Unzip the whole GrayDR folder again.`r`n" +
-            "    pause`r`n" +
-            "    exit /b 1`r`n" +
-            ")`r`n" +
-            "start `"`" `"%~dp0app\$exe`" $arguments`r`n"
-    [IO.File]::WriteAllText((Join-Path $stage $name), $text, [Text.Encoding]::ASCII)
-}
-$profileArgs = '--profile default --profile-root "%~dp0profiles"'
-Write-Launcher "Launch GrayDR.cmd" "GrayDR.exe" $profileArgs
-Write-Launcher "Launch Configuration Studio.cmd" "GrayDR.exe" "--configuration-studio $profileArgs"
-Write-Launcher "Launch Account Board.cmd" "AccountBoard.exe" $profileArgs
-Write-Launcher "Launch Data Editor.cmd" "DataEditor.exe" '--data "%~dp0app\game-data"'
+# No launcher scripts: players double-click GrayDR.exe (its Sessions window
+# is the launcher), AccountBoard.exe or DataEditor.exe. Each finds profiles\
+# and game-data\ next to itself.
+foreach ($leftover in (Get-ChildItem -LiteralPath $stage -File -Filter *.cmd)) { throw "$($leftover.Name) must not ship" }
 
 # Readme, licenses, notices.
 $readme = (Get-Content -LiteralPath (Join-Path $here "README.txt") -Raw).Replace("{{RELEASE}}", "$version ($Package)")
 [IO.File]::WriteAllText((Join-Path $stage "README.txt"), $readme, (New-Object Text.UTF8Encoding $false))
 Copy-Item -LiteralPath (Join-Path $here "LICENSE.txt") -Destination $stage
 Copy-Item -LiteralPath (Join-Path $here "THIRD-PARTY-NOTICES.txt") -Destination $stage
-Copy-Item -LiteralPath (Join-Path $here "SCRIPTS-LICENSE.txt") -Destination (Join-Path $app "scripts\LICENSE.txt")
+Copy-Item -LiteralPath (Join-Path $here "SCRIPTS-LICENSE.txt") -Destination (Join-Path $stage "scripts\LICENSE.txt")
 
 $licenses = Join-Path $stage "licenses"
 New-Item -ItemType Directory -Force -Path $licenses | Out-Null

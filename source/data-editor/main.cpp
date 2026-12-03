@@ -127,8 +127,8 @@ int main(int argc, char** argv) {
     const bool headless = parser.isSet(checkOption) || parser.isSet(dumpOption);
     if (dataDirectory.isEmpty() || !QDir(dataDirectory).exists()) {
         const QString message = QStringLiteral(
-            "The data folder was not found. Start the Data Editor from its "
-            "launcher, or give the folder with --data <dir>.");
+            "The game-data folder was not found next to DataEditor.exe. "
+            "Unzip the whole GrayDR folder again, or give the folder with --data <dir>.");
         if (headless) {
             QTextStream(stdout) << message << "\n";
         } else {

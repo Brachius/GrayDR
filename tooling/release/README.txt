@@ -3,74 +3,83 @@ GrayDR - a DragonRealms client with built-in scripting
 
 Release: {{RELEASE}}
 
-GrayDR is a free game window for DragonRealms with its own script engine.
-It logs in to the game by itself: you do not need Lich, Ruby, Warlock or the
-Simutronics launcher. Windows 10 or 11, 64-bit.
+GrayDR is a free DragonRealms client for Windows 10 and 11 (64-bit). It is
+written in C++ with Lua scripting built in, so everything it needs is in
+this one folder: no installer, nothing else to download, and no separate
+launcher. It logs in to the game by itself.
 
 
-INSTALL
--------
-1. Unzip the whole GrayDR folder somewhere you own, for example your
-   Documents folder. Do not put it in Program Files.
-2. Open the folder and double-click "Launch GrayDR.cmd".
-3. The first time, Windows may say "Windows protected your PC" because the
-   program is not signed by a company. Click "More info", then "Run anyway".
+GETTING STARTED
+---------------
+1. Unzip the whole GrayDR folder somewhere you own, for example Documents.
+   Do not put it in Program Files.
+2. Double-click GrayDR.exe. The first time, Windows may say "Windows
+   protected your PC" because the program is not signed by a company:
+   click "More info", then "Run anyway".
+3. The GrayDR Sessions window opens. Click "Add Account...", type your
+   Play.net account name and password, and pick the server. The login is
+   saved and locked to your Windows user, so you type the password once.
+4. Every character on the account shows as a row. Pick one and click
+   "Launch". Each character plays in its own window, and you can run
+   several at once.
+
+To open the Sessions window again later: Window > Sessions Launcher.
 
 
-FIRST LOGIN
------------
-1. "Launch GrayDR" opens the GrayDR Sessions window. (Later you can
-   reopen it from the Window menu of any game window.)
-2. Click "Add Account...", type your Play.net account name and password and
-   pick the server (Prime, Test or Fallen). GrayDR saves the login, locked to
-   your Windows user, so you only type the password once.
-3. Each character on the account shows as a row. Select one and click
-   "Launch". Every character gets its own window.
-
-You can also log in by hand from File > Connect.
-
-
-THE FOUR LAUNCHERS
-------------------
-  Launch GrayDR                 the game window
-  Launch Configuration Studio   settings for every script, per character
-  Launch Data Editor            spells, hunting zones, crafting tools and
-                                command answers
-  Launch Account Board          one window that watches all your characters
-
-Scripts start with a dot in the command line, for example .hunt or .healme.
-
-
-WHERE YOUR THINGS ARE
+WHAT IS IN THE FOLDER
 ---------------------
-  profiles\   your settings, saved logins, window layout and logs. Created
-              the first time you start GrayDR. Keep this folder.
-  app\        the program. A new release replaces this folder.
+  GrayDR.exe        The game window. Each character gets its own.
+                    Settings > Configuration Studio sets up every script
+                    for each character: weapons, armor, spells, where to
+                    hunt, what to train, what to keep and sell.
+  AccountBoard.exe  One window that watches all your characters at once:
+                    who is logged in, what each one is doing, and any
+                    problems.
+  DataEditor.exe    Edits the game facts the scripts use: spells, hunting
+                    zones, crafting tools, and the game's answers to
+                    commands. Most players never need it.
 
-To update: close every GrayDR window (check the system tray too), delete
-the old app folder, and copy in the app folder from the new release. Your
-profiles folder stays as it is. If you changed anything in the Data Editor,
-those changes live in app\game-data: copy the files you changed before you
-delete the old app folder.
+
+SCRIPTS
+-------
+Type a script name with a dot in front of it in the command line. A few of
+the main ones:
+
+  .master-train        trains your skills in a loop: hunting, crafting,
+                       magic, lore and more, as set in Configuration Studio
+  .hunt                hunts in the zone you set
+  .go2 <place>         walks you anywhere on the map, for example .go2 bank
+  .healme              gets your wounds healed
+  .sell-loot           sells your loot
+  .repair-dropoff      takes your gear to be repaired
+  .repair-pickup       collects it again
+  .forge  .sew  .alchemy  .enchant  .workorders   crafting
+
+Set a character up in Configuration Studio before running its scripts.
+If GrayDR loses the connection, it logs back in by itself.
+
+
+YOUR SETTINGS
+-------------
+The first time you start GrayDR it makes a "profiles" folder next to
+GrayDR.exe. It holds your saved logins, settings, window layout and logs.
+
+To update to a new release: close every GrayDR window, then copy the new
+release's files over the old ones. Your profiles folder is not in the zip,
+so it stays as it is.
 
 
 PROBLEMS
 --------
-Report a problem on the GrayDR download page (the Issues tab). Say what you
-did, what you expected, and what happened, and attach the log for that
-character from profiles\default\logs (the newest file for that character).
-Logs show your character's game text, so read one before you post it if you
-are unsure.
+Report a problem on the GrayDR GitHub page, under the Issues tab. Say what
+you did, what you expected, and what happened. Attach the newest log for
+that character from profiles\default\logs. Logs contain your character's
+game text, so look one over before you post it.
 
 
-RULES OF THE GAME
------------------
-You are responsible for following Simutronics' policies on scripting and
-unattended play. GrayDR is a fan project and is not affiliated with or
-endorsed by Simutronics.
-
-
-LICENSE
--------
-Free. The program is MIT; the scripts folder is GPL-2.0. See LICENSE.txt and
-THIRD-PARTY-NOTICES.txt. Source code: the GrayDR page on GitHub.
+THE FINE PRINT
+--------------
+You are responsible for following Simutronics' policies on scripting.
+GrayDR is a free fan project and is not affiliated with or endorsed by
+Simutronics. The program is MIT licensed and the scripts are GPL-2.0: see
+LICENSE.txt and THIRD-PARTY-NOTICES.txt. The source code is on GitHub.
