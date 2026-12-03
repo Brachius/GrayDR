@@ -1,1 +1,0 @@
-Every Combat Trainer and Hunt setting: weapons and the skills they train, armor rotation, combat spells, abilities, retreat and stop rules, hunting zones and buddies, loot. Named hunts override any of these for one hunt.

@@ -1,3 +1,0 @@
-require "hunt"
-
-hunt

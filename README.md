@@ -43,8 +43,7 @@ happened. Attach the character's newest log from `profiles\default\logs`.
 
 `source` holds the C++/Qt program and the Lua scripts
 (`source/deploy/common/scripts`). `data` holds the game data and the map.
-`tooling` holds the build tool, which expects Qt 5.12.12 with MinGW 7.3.
-You're welcome to download the code and change it on your own computer.
+It builds with Qt 5.12.12 and MinGW 7.3 from `source/FrostBite.pro`. You're welcome to download the code and change it on your own computer.
 Only the owner makes changes to this repository.
 
 The program is MIT licensed; the scripts are GPL-2.0, many of them ported
