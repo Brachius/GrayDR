@@ -1,0 +1,9 @@
+<dialogData id='minivitals'><progressBar id='health' value='81' text='health 81%'/></dialogData>
+<dialogData id='minivitals'><progressBar id='stamina' value='74' text='fatigue 74%'/></dialogData>
+<indicator id='IconSTUNNED' visible='y'/>
+<indicator id='IconHIDDEN' visible='n'/>
+<roundTime value='1700000003'/>
+<pushStream id='combat'/>
+&lt; You strike at a musk hog.  <pushBold/>The blow lands hard and leaves a deep welt.<popBold/>
+<popStream/>
+<prompt time='1700000000'>&gt;</prompt>

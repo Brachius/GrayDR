@@ -1,0 +1,10 @@
+<streamWindow id='main' title='Story' subtitle=' - [A Busy Yard] (2099010)'/>
+<component id='room desc'>A yard used for parser verification.</component>
+<component id='room objs'>You also see <pushBold/>a scarred goblin<popBold/>, <pushBold/>a tired troll<popBold/> which appears dead, and a waste bucket.</component>
+<component id='room players'>Also here: Lady Alaint who is sitting, and Brachius (prone).</component>
+<component id='room exits'>Obvious exits: north.</component>
+Room Number: 2099010
+<resource picture='0'/><style id='roomName' />[A Busy Yard] (2099010)
+<style id=''/><preset id='roomDesc'>A yard used for parser verification.</preset>
+Obvious exits: <d>north</d>.
+<prompt time='1665949176'>&gt;</prompt>

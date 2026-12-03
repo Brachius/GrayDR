@@ -1,0 +1,10 @@
+manifest_version: 1
+script: {id: alchemy, label: Ingredient Gathering, section: crafting, section_label: Crafting, section_order: 110}
+activity: {label: Alchemy Ingredients, description: "Gathers and prepares a remedy ingredient: forages the herb at its forage room, and makes the dried or crushed form at a press or grinder.", argument_help: "The ingredient (any part of its name), then forage and/or prepare, and a number for how many to end up with.", argument_example: 'aloe forage prepare 25'}
+fields:
+  - {id: alchemy.herb_quantity, type: integer, scope: both, label: Forage quantity, minimum: 1, default: 6}
+  - {id: alchemy.prep_quantity, type: integer, scope: both, label: Preparation quantity, minimum: 1, default: 25}
+  - {id: alchemy.herb_storage, type: string, scope: both, label: Raw herb storage}
+  - {id: alchemy.forage_type, type: string, scope: both, label: Forage style}
+  - {id: alchemy.forage_override_room, type: integer, refers: room, scope: both, label: Forage room override, minimum: 0, default: 0}
+  - {id: alchemy.forage_override_town, type: string, scope: both, label: Forage town override}

@@ -1,0 +1,3 @@
+manifest_version: 1
+script: {id: tinker, label: Tinkering, section: crafting, section_label: Crafting, section_order: 110}
+activity: {label: Tinkering, description: "Tinkering: bolts, darts, mechanisms and the bow enhancements, with consumable restocking.", argument_help: "The chapter, the recipe in quotes, the material and the noun, with the mechanism metal last when one is needed; or instructions, material and noun; or resume and the noun; or laminate, lighten or cable and the noun; or mechanisms and the metal. Add skip to skip restocking.", argument_example: '7 "wooden bolt" maple bolts'}

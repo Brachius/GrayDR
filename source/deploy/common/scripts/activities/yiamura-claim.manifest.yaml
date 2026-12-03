@@ -1,0 +1,6 @@
+manifest_version: 1
+script: {id: yiamura-claim, label: Yiamura Claim, section: training, section_label: Training, section_order: 400}
+activity:
+  label: Yiamura Claim
+  description: "Collects what the yiamura's observer gathered during the hunt with OBSERVE MY YIAMURA, as a step of its own after the hunt's skills have drained: a Master Train after-step, or by hand."
+fields: []

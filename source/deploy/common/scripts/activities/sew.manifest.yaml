@@ -1,0 +1,7 @@
+manifest_version: 1
+script: {id: sew, label: Tailoring, section: crafting, section_label: Crafting, section_order: 110}
+activity:
+  label: Tailoring (Sew)
+  description: "Tailoring: sewing cloth and leather, knitting, and the armor enhancements (seal, reinforce, lighten)."
+  argument_help: "Finish word first (hold, log, stow or trash), then sewing, leather or knitting, the chapter, the recipe in quotes, the material and the noun; or seal, reinforce or lighten and the noun; or resume and the noun. Add skip to skip restocking."
+  argument_example: log sewing 2 "heavy gloves" wool gloves

@@ -1,0 +1,29 @@
+# GrayDR skill gain rules (2026-09-29).
+#
+# The engine records every time a skill's mind state goes UP, and by how
+# many steps (drops are ignored: the pool drains all the time). A rule here
+# names a skill, where it is watched, and the gain that counts as too low.
+# The script that does the watching prints one warning the first time a
+# gain is at or below the floor, then stays quiet for the rest of that run.
+#
+# Fields per rule
+#   skill:            the skill's name as the game writes it
+#   during:           where the rule is watched (hunt)
+#   warn_at_or_below: a gain of this many mind states or fewer warns
+#   skip_from:        a gain that STARTED at this mind state or higher is
+#                     left out (from 33 a gain can only show 1)
+#   advice:           the sentence printed after the numbers
+#
+# First Aid, measured 2026-09-29 from dissects: a creature that suits the
+# character gives 2 to 4 per dissect (Draegoth's first day on kobolds,
+# Brachius on shadowfrost moths: never 1); past the creature's cap 1 starts
+# to appear (Draegoth at rank 60+ on kobolds, cap 49); far past it, nothing.
+
+rules:
+
+  first_aid_hunt:
+    skill: First Aid
+    during: hunt
+    warn_at_or_below: 1
+    skip_from: 33
+    advice: "this creature is teaching too little; time to move up to a harder one"

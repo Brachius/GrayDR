@@ -1,0 +1,66 @@
+manifest_version: 1
+script: {id: astrology, label: Astrology Training, section: magic, section_label: Magic, section_order: 81}
+activity:
+  label: Astrology training
+  description: "Moon Mage Astrology: cycles the tasks under Astrology training tasks on the Magic page (observe, rtr, weather, events, attunement, ways) until Astrology reaches mind state 32, predicting from every pool that is ready after each pass."
+  argument_help: Optional "rtr" runs only the Read the Ripples vision cycle.
+  argument_example: rtr
+master_train:
+  options:
+    type: object
+    properties:
+      require_gear_set: {type: string, label: Required gear set}
+fields:
+  - id: activities.astrology_training
+    type: array
+    scope: both
+    label: Astrology training tasks
+    help: Tasks cycled in order until Astrology is mind-locked. Choices are observe, rtr, weather, events, attunement, ways.
+    items: {type: string}
+    default: [observe, rtr, weather, attunement]
+  - id: activities.astrology_use_full_pools
+    type: boolean
+    scope: both
+    label: Predict only from full pools
+    help: Require a complete (level 10) understanding of a pool before predicting from it.
+    default: false
+  - id: activities.astrology_pool_target
+    type: integer
+    scope: both
+    label: Pool level needed to predict
+    help: Minimum understanding level (0-10) a pool needs before the trainer predicts from it. Ignored when full pools are required.
+    minimum: 0
+    maximum: 10
+    default: 1
+  - id: activities.astrology_force_visions
+    type: boolean
+    scope: both
+    label: Force predict future
+    help: Use "predict future" even when a divination tool or bones are configured.
+    default: false
+  - id: activities.divination_tool
+    type: object
+    scope: both
+    label: Divination tool
+    help: Charts, bones, mirror, bowl, or prism used for predictions (leave the name blank for none).
+    properties:
+      name: {type: string, label: Tool name (adjective + noun)}
+      container: {type: string, label: Container it lives in}
+      tied: {type: boolean, label: Tied to the container, default: false}
+      worn: {type: boolean, label: Worn instead of stored, default: false}
+  - id: activities.divination_bones_storage
+    type: object
+    scope: both
+    label: Divination bones storage
+    help: Where the bones live when they are used for predictions (leave blank for none).
+    properties:
+      container: {type: string, label: Container}
+      tied: {type: string, label: Tied to (item name)}
+  - id: activities.astral_plane_training
+    type: object
+    scope: both
+    label: Astral plane training (circle 100+)
+    help: Moongate travel between two astral-plane locations for the "ways" task. Needs the bescort companion script, not yet ported.
+    properties:
+      train_source: {type: string, label: Home location (bescort ways name)}
+      train_destination: {type: string, label: Training destination (bescort ways name)}

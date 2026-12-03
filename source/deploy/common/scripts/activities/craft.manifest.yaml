@@ -1,0 +1,7 @@
+manifest_version: 1
+script: {id: craft, label: Craft Training, section: crafting, section_label: Crafting, section_order: 110}
+activity: {label: Craft Training, description: "Rank-tier crafting training for one discipline: picks the item that fits your ranks, buys the stock, makes it in your training room, and throws it away.", argument_help: "forging|outfitting|engineering|alchemy|enchanting [debug]", argument_example: outfitting}
+fields:
+  - {id: crafting.craft_max_mindstate, type: integer, scope: both, label: Maximum crafting mindstate, minimum: 0, maximum: 34, default: 31}
+  - {id: crafting.training_rooms, type: array, scope: both, label: Craft training rooms, items: {type: integer, refers: room}}
+  - {id: crafting.craft_overrides, type: object, scope: both, label: Rank-tier recipe overrides, properties: {}}

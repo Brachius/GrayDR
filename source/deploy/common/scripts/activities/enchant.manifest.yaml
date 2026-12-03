@@ -1,0 +1,5 @@
+manifest_version: 1
+script: {id: enchant, label: Enchanting, section: crafting, section_label: Crafting, section_order: 110}
+activity: {label: Enchanting, description: "Makes one artificing piece: lays the sigils on the base item with the burin, uses the fount, and imbues with your wand or rod.", argument_help: "The chapter, the recipe in quotes and the noun, with the base item's noun after it when they differ; or resume and the noun.", argument_example: '1 "radiant trinket" totem'}
+fields:
+  - {id: crafting.enchanting_room, type: integer, refers: room, scope: both, label: Enchanting room override, minimum: 0, default: 0}

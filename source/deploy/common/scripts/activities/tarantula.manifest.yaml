@@ -1,0 +1,18 @@
+manifest_version: 1
+script: {id: tarantula, label: Tarantula, section: tarantula, section_label: Tarantula, section_order: 180}
+activity: {label: Tarantula, description: "The biomechanical tarantula or harvester spider that eats field experience; the hunt and the training scripts feed it at their safe moments."}
+fields:
+  - {id: activities.tarantula_noun, type: text, scope: both, label: Tarantula item, help: Exact item text, including adjective and noun., default: harvester spider}
+  - {id: activities.tarantula_startup_delay, type: integer, scope: both, label: Startup delay in seconds, minimum: 0, default: 15}
+  - {id: activities.tarantula_skip_alternate, type: boolean, scope: both, label: Skip unlisted alternate skills, default: false}
+  - {id: activities.tarantula_excluded_skills, type: array, scope: both, label: Excluded alternate skills, items: {type: string, refers: skill}}
+  - {id: activities.tarantula_no_use_scripts, type: array, scope: both, label: Activities that block Tarantula, items: {type: string, refers: activity}}
+  - id: activities.tarantula_skillsets
+    type: map
+    scope: both
+    label: Preferred skills by skillset
+    values:
+      type: object
+      properties:
+        combat: {type: array, label: Combat skills, items: {type: string, refers: skill}}
+        non_combat: {type: array, label: Non-combat skills, items: {type: string, refers: skill}}

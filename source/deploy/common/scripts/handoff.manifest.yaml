@@ -1,0 +1,62 @@
+manifest_version: 1
+script:
+  id: handoff
+  label: Handoff
+  description: Coordinates full gem-pouch and selected item exchanges with Jang.
+  section: handoff
+  section_label: Handoff
+  section_order: 45
+fields:
+  - id: handoff_pouch_threshold
+    section: handoff
+    section_label: Handoff
+    section_order: 45
+    label: Full pouches before handoff
+    help: On a giver, request a handoff after a completed hunt when this many full hunting or box-picking pouches are stored. Leave blank to disable giving.
+    type: integer
+    scope: character
+    minimum: 1
+    field_order: 80
+  - id: handoff_box_threshold
+    section: handoff
+    section_label: Handoff
+    section_order: 45
+    label: Jewelry and keepsake boxes before handoff
+    help: On a giver, also request a handoff after a completed hunt when this many jewelry and keepsake boxes together (any mix) are in the full pouch container. Leave blank to count pouches only.
+    type: integer
+    scope: character
+    minimum: 1
+    default: 5
+    field_order: 82
+  - id: handoff_give_platinum
+    section: handoff
+    section_label: Handoff
+    section_order: 45
+    label: "F2P: give excess platinum to the receiver"
+    help: After the pouches, the giver hands Jang its platinum Dokoras above Platinum to keep, in one GIVE. Free-to-play allows one coin handoff per cooldown; when the game refuses with its handoff-limit line the platinum is kept and the handoff goes on. Dokoras only; gold, silver and copper stay.
+    type: boolean
+    scope: character
+    default: false
+    field_order: 84
+  - id: handoff_keep_platinum
+    section: handoff
+    section_label: Handoff
+    section_order: 45
+    label: "F2P: platinum to keep"
+    help: How many platinum Dokoras the giver keeps on hand; everything above it goes to Jang.
+    type: integer
+    scope: character
+    minimum: 0
+    default: 20
+    field_order: 86
+  - id: handoff_participants
+    section: handoff
+    section_label: Handoff
+    section_order: 45
+    label: Handoff participants
+    help: Jang's fixed handoff order. Only Jang needs this list.
+    type: array
+    scope: character
+    items:
+      type: string
+    field_order: 90

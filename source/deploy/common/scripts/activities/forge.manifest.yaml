@@ -1,0 +1,15 @@
+manifest_version: 1
+script: {id: forge, label: Forging, section: crafting, section_label: Crafting, section_order: 110}
+activity:
+  label: Forging
+  description: "Forging at an anvil: blacksmithing, armorsmithing and weaponsmithing."
+  argument_help: "The book (blacksmithing, armorsmithing or weaponsmithing), the chapter, the recipe in quotes, the metal and the noun; a finish word (hold, log, stow, trash) may go first or last. Or temper, balance, hone, lighten or reinforce and the noun; or resume, the book and the noun."
+  argument_example: weaponsmithing 1 "a metal throwing dagger" bronze dagger
+fields:
+  - {id: gear.adjustable_tongs, type: boolean, scope: both, label: Tongs are adjustable (convert to shovel), default: false}
+  - {id: crafting.use_own_ingot_type, type: text, scope: both, label: Own-ingot metal for workorders (blank = buy stock), default: ""}
+  - {id: crafting.deed_own_ingot, type: boolean, scope: both, label: Deed the leftover own ingot, default: false}
+  - {id: crafting.use_private_forge, type: boolean, scope: both, label: Smith uses the private forge, default: false}
+  - {id: crafting.forge_use_private_forge, type: boolean, scope: both, label: Forge walks to the private forge, default: false}
+  - {id: crafting.forge_private_forge_cost_platinum, type: number, scope: both, label: Private forge rental platinum, help: Rental price in local platinum. GrayDR converts this amount to copper only at the payment boundary., minimum: 0, default: 0.5}
+  - {id: crafting.forge_rental, type: boolean, scope: both, label: Forge rental, help: Yes only when this character rents a workroom. Sew, forge, and smith then read the rental notice at each start and renew it when it runs low. No means the notice is never read., default: false}

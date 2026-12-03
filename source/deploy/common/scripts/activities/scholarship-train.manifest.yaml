@@ -1,0 +1,13 @@
+manifest_version: 1
+script: {id: scholarship-train, label: Scholarship Training, section: scholarship, section_label: Scholarship Training, section_order: 200}
+activity: {label: Scholarship Training, description: Study a crafting book page by page (and a Tome of Lore first, if the character has one) until Scholarship is mind locked.}
+fields:
+  - id: activities.scholarship_train
+    type: object
+    scope: both
+    label: Scholarship study items
+    help: What the character studies. The book alone is enough; the Tome of Lore is an extra first step for characters that own one.
+    properties:
+      tome: {type: string, label: Tome of Lore item, help: Noun of the Tome of Lore to study first. Leave blank when the character has none.}
+      book: {type: string, label: Study book, help: The crafting book to read page by page., default: tailoring book}
+      chapter: {type: integer, minimum: 1, label: Study chapter, help: The chapter whose pages are read; it wraps to page 1 when the chapter ends., default: 2}

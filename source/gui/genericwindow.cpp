@@ -1,0 +1,230 @@
+#include "genericwindow.h"
+
+#include <QFontDialog>
+
+#include "generalsettings.h"
+#include "mainwindow.h"
+#include "snapshot.h"
+#include "custom/contextmenu.h"
+#include "windowfacade.h"
+#include "defaultvalues.h"
+#include "dockappearance.h"
+#include "copysource.h"
+
+GenericWindow::GenericWindow(QString title, QWidget *parent) : QPlainTextEdit(parent) {
+    mainWindow = (MainWindow*)parent;
+    settings = GeneralSettings::getInstance();
+    wm = mainWindow->getWindowFacade();
+    snapshot = new Snapshot(this);
+
+    this->windowId = title.simplified().remove(' ') + "Window";
+
+    this->buildContextMenu();
+    this->loadSettings();
+
+    this->setFocusPolicy(Qt::NoFocus);
+    this->setReadOnly(true);
+    this->setUndoRedoEnabled(false);
+    this->document()->setMaximumBlockCount(1000);
+
+    _append = true;
+    _stream = false;
+
+    connect(this, SIGNAL(copyAvailable(bool)), this, SLOT(enableCopy(bool)));
+    connect(this, &QPlainTextEdit::selectionChanged, this, [this]() {
+        if (textCursor().hasSelection())
+            CopySource::note(this, [this]() { copySelected(); });
+        else
+            CopySource::forget(this);
+    });
+    connect(mainWindow->getWindowFacade(), SIGNAL(updateWindowSettings()), this, SLOT(updateSettings()));
+    connect(wm, &WindowFacade::dockAppearanceChanged,
+            this, &GenericWindow::updateSettings);
+}
+
+void GenericWindow::setAppend(bool append) {
+    this->_append = append;
+}
+
+bool GenericWindow::append() {
+    return this->_append;
+}
+
+void GenericWindow::setStream(bool stream) {
+    this->_stream = stream;
+}
+
+bool GenericWindow::stream() {
+    return this->_stream;
+}
+
+void GenericWindow::updateSettings() {
+    settings = GeneralSettings::getInstance();
+    this->loadSettings();
+}
+
+void GenericWindow::loadSettings() {
+    QVariant fontValue = settings->getParameter(windowId + "/font", QVariant());
+    if(!fontValue.isNull()) {
+       QFont font = fontValue.value<QFont>();
+       this->setProperty(WINDOW_FONT_ID, font);
+       fontAct->setText(font.family() + " " + QString::number(font.pointSize()));
+    } else {
+       this->setProperty(WINDOW_FONT_ID, QVariant());
+       fontAct->setText(WINDOW_FONT_SET);
+    }
+    this->setFont(DockAppearance::font(wm, windowId));
+
+    // This window's own colors when it has them, else the shared dock
+    // default (per-window formatting, 2026-09-08).
+    QPalette p = this->palette();
+    p.setColor(QPalette::Text, DockAppearance::textColor(wm, windowId));
+    p.setColor(QPalette::Base, DockAppearance::background(wm, windowId));
+    this->setPalette(p);
+    this->viewport()->setPalette(p);
+}
+
+QColor GenericWindow::getBgColor() {
+    return viewport()->palette().color(QPalette::Base);
+}
+
+QColor GenericWindow::getTextColor() {
+    return viewport()->palette().color(QPalette::Text);
+}
+
+QTextDocument* GenericWindow::getDocument() {
+    return this->document();
+}
+
+QString GenericWindow::getObjectName() {
+    return this->objectName();
+}
+
+QPlainTextEdit* GenericWindow::getMainWindow() {
+    return wm->getGameWindow();
+}
+
+void GenericWindow::buildContextMenu() {
+    menu = new ContextMenu(this);
+    appearanceAct = new QAction(tr("&Appearance\t"), this);
+    menu->addAction(appearanceAct);
+    connect(appearanceAct, SIGNAL(triggered()), this, SLOT(changeAppearance()));
+
+    fontAct = new QAction(tr("&" WINDOW_FONT_SET "\t"), this);
+    QVariant fontValue = settings->getParameter(windowId + "/font", QVariant());
+    if(!fontValue.isNull()) {
+        QFont font = fontValue.value<QFont>();
+        fontAct->setText(font.family() + " " + QString::number(font.pointSize()));
+    }
+
+    menu->addAction(fontAct);
+    connect(fontAct, SIGNAL(triggered()), this, SLOT(selectFont()));
+
+    clearFontAct = new QAction(tr("&" WINDOW_FONT_CLEAR "\t"), this);
+    menu->addAction(clearFontAct);
+    connect(clearFontAct, SIGNAL(triggered()), this, SLOT(clearFont()));
+
+    DockAppearance::addColorActions(menu, this, windowId, wm,
+                                    [this]() { this->loadSettings(); });
+
+    menu->addSeparator();
+
+    copyAct = new QAction(tr("&Copy\t"), this);
+    menu->addAction(copyAct);
+    copyAct->setEnabled(false);
+    connect(copyAct, SIGNAL(triggered()), this, SLOT(copySelected()));
+
+    selectAct = new QAction(tr("&Select all\t"), this);
+    menu->addAction(selectAct);
+    connect(selectAct, SIGNAL(triggered()), this, SLOT(selectAll()));
+
+    menu->addSeparator();
+
+    saveAct = new QAction(tr("&Save as HTML\t"), this);
+    menu->addAction(saveAct);
+    connect(saveAct, SIGNAL(triggered()), this, SLOT(saveAsHtml()));
+
+    menu->addSeparator();
+
+    clearAct = new QAction(tr("&Clear\t"), this);
+    menu->addAction(clearAct);
+    connect(clearAct, SIGNAL(triggered()), this, SLOT(clear()));
+}
+
+void GenericWindow::selectFont() {
+    bool ok;
+    QFont font = QFontDialog::getFont(&ok, this->font(), this);
+    if(ok) {
+        fontAct->setText(font.family() + " " + QString::number(font.pointSize()));
+        settings->setParameter(windowId + "/font", font);
+        this->setProperty(WINDOW_FONT_ID, font);
+        this->setFont(font);
+    }
+}
+
+void GenericWindow::clearFont() {
+    fontAct->setText(WINDOW_FONT_SET);
+    settings->setParameter(windowId + "/font", QVariant());
+    this->setProperty(WINDOW_FONT_ID, QVariant());
+    this->setFont(DockAppearance::font(wm, windowId));
+}
+
+void GenericWindow::changeAppearance() {
+    mainWindow->openAppearanceDialog();
+}
+
+void GenericWindow::saveAsHtml() {
+    snapshot->save();
+}
+
+void GenericWindow::contextMenuEvent(QContextMenuEvent* event) {
+    QPoint point = event->globalPos();
+    point.rx()--; point.ry()--;
+    menu->exec(point);
+}
+
+void GenericWindow::enableCopy(bool enabled) {
+    copyAct->setEnabled(enabled);
+}
+
+void GenericWindow::copySelected() {
+    this->copy();
+
+    QTextCursor textCursor = this->textCursor();
+    textCursor.clearSelection();
+    this->setTextCursor(textCursor);
+}
+
+void GenericWindow::appendHtmlStream(const QString &html) {
+    QScrollBar* p_scroll_bar = this->verticalScrollBar();
+    bool bool_at_bottom = (p_scroll_bar->value() == p_scroll_bar->maximum());
+
+    QTextCursor text_cursor = QTextCursor(this->document());
+    text_cursor.beginEditBlock();
+
+    text_cursor.movePosition(QTextCursor::End);
+    QStringList string_list = html.split("\n");
+    for (int i = 0; i < string_list.size(); i++) {
+        text_cursor.insertHtml("<span class=\"body\" style=\"white-space: pre-wrap;\">" +
+                               string_list.at(i) +
+                               "</span>");
+        if ((i + 1) < string_list.size()){
+            text_cursor.insertBlock();
+        }
+    }
+
+    text_cursor.endEditBlock();
+    if (bool_at_bottom) {
+        p_scroll_bar->setValue(p_scroll_bar->maximum());
+    }
+}
+
+GenericWindow::~GenericWindow() {
+    delete copyAct;
+    delete selectAct;
+    delete clearAct;
+    delete fontAct;
+    delete clearFontAct;
+    delete menu;
+    delete snapshot;    
+}

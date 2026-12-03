@@ -1,0 +1,16 @@
+# Hunt manifest — minimal on purpose (session 5): hunting-buddy's
+# settings are the migrated Lich keys (hunting_info, hunting_buddies,
+# thresholds...) and live in engine.yaml directly; full Studio
+# presentation is a recorded follow-up. This names the script in the
+# Studio; hunting_info stays an unregistered (preserved, readable)
+# branch rather than a partially-typed schema that could fail
+# whole-document validation against real entries.
+manifest_version: 1
+script:
+  id: hunt
+  label: Hunt
+  description: "Hunts: walks to the hunting zone, finds a room with creatures, and runs the combat engine there with the weapons, armor, spells and abilities from the Combat page."
+  section: combat
+  section_label: Combat
+  section_order: 70
+fields: []

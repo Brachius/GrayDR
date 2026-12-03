@@ -1,0 +1,7 @@
+<pushStream id='inv'/>
+Your worn items are:
+  a midnight-black cloak
+  a steel sword
+<popStream/>
+<clearContainer/><inv id='stow'>In the pack:</inv><inv id='stow'> a red gem pouch</inv>
+<prompt time='1700000010'>&gt;</prompt>

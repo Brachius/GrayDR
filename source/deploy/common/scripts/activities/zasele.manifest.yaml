@@ -1,0 +1,20 @@
+manifest_version: 1
+script:
+  id: zasele
+  label: Zasele Tasks (Hollow Eve)
+  description: Seamstress Zasele's sewing and knitting tasks on Andreshlew, turned in for woven sacks.
+  section: events
+  section_label: Events
+  section_order: 190
+activity:
+  label: Zasele Tasks
+  description: "The Hollow Eve task loop with Seamstress Zasele on Andreshlew: tools to Catrox, dolphin over, hand in the pieces, empty the sack at the barrel, ask for the next task, make the pieces at the lighthouse, and again."
+  argument_help: Nothing for the loop. "repair" drops the outfitting tools at Catrox (the loop collects the tickets).
+  argument_example: ""
+fields:
+  - {id: activities.zasele_deed_container, type: text, scope: both, label: Deed container, help: Where sack deeds go (game noun). Everyone has a duffel bag., default: duffel bag}
+  - {id: activities.zasele_second_tool_container, type: text, scope: both, label: Second cycle tool container, help: "Where the second set of scissors, sewing needles and knitting needles lives (game noun). Zasele works with one set while Catrox repairs the other, and swaps them at every Catrox stop. Leave blank to use one set.", default: duffel bag}
+  - {id: activities.zasele_meeting_room, type: integer, refers: room, scope: both, label: Pouch handoff room, help: Where full gem pouches change hands (room number). Default is the Crossing docks south end., minimum: 0, default: 10190}
+  - {id: activities.zasele_pouch_seller, type: text, scope: both, label: Pouch seller, help: The character who takes full gem pouches and sells them at the gem shop., default: Jang}
+  - {id: activities.zasele_teacher, type: text, scope: both, label: Teacher, help: "The character who teaches a class at the lighthouse while everyone makes pieces. That character invites the students there (TEACH); the others listen (LISTEN TO). Leave blank for no class.", default: Brachius}
+  - {id: activities.zasele_teach_skill, type: array, scope: both, label: Skills taught, help: "The skills the teacher teaches, as TEACH takes them, for example Locksmithing. With more than one, each new class teaches the next skill on the list, then back to the first. They do not have to be skills anyone is training.", items: {type: string}, default: [Locksmithing]}

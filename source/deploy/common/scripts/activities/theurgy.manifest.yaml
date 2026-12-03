@@ -1,0 +1,35 @@
+manifest_version: 1
+script: {id: theurgy, label: Theurgy, section: theurgy, section_label: Theurgy, section_order: 210, guilds: [Cleric]}
+activity: {label: Theurgy, description: "Cleric Theurgy training: the rituals and communes for your immortal's aspect, with the supplies from the ritual supply container, restocked when low."}
+fields:
+  - {id: activities.theurgy_hometown, type: text, scope: both, label: Theurgy home town}
+  - {id: activities.fang_cove_override_town, type: text, scope: both, label: Temporary home-town override}
+  - {id: theurgy_supply_container, type: text, scope: both, label: Ritual supply container, help: "Bag holding the ritual supplies (incense, wine, holy water holder). Theurgy and the hunt's Cleric abilities both use it."}
+  - {id: prayer_mat, type: text, scope: both, label: Prayer mat item, help: "Exact item text, including adjective and noun when needed. Theurgy and the hunt's prayer-mat ability both use it."}
+  - {id: prayer_mat_container, type: text, scope: both, label: Prayer mat container, help: Leave blank to keep the mat in the ritual supply container.}
+  - {id: flint_lighter, type: text, scope: both, label: Flint lighter, help: The blade or other item struck against the flint to light incense.}
+  - {id: activities.crafting_container, type: text, scope: both, label: Crafting container}
+  - {id: activities.crafting_items_in_container, type: array, scope: both, label: Crafting items in container, items: {type: string}}
+  - {id: activities.theurgy_use_prayer_mat, type: boolean, scope: both, label: Use prayer mat, default: false}
+  - {id: activities.theurgy_prayer_mat_room, type: integer, refers: room, scope: both, label: Prayer mat room, minimum: 0}
+  - {id: activities.immortal_aspect, type: text, scope: both, label: Immortal aspect}
+  - {id: activities.theurgy_communes, type: array, scope: both, label: Communes, items: {type: string}}
+  - {id: activities.theurgy_whitelist, type: array, scope: both, label: Ritual whitelist, items: {type: string}}
+  - {id: activities.theurgy_blacklist, type: array, scope: both, label: Ritual blacklist, items: {type: string}}
+  - {id: activities.theurgy_exp_threshold, type: integer, scope: both, label: Theurgy mindstate threshold, minimum: 0, maximum: 34}
+  - id: activities.theurgy_supply_levels
+    type: map
+    scope: both
+    label: Ritual supply levels
+    values:
+      type: object
+      properties:
+        min: {type: integer, minimum: 0, label: Restock below}
+        target: {type: integer, minimum: 0, label: Restock target}
+  - {id: activities.tithe, type: boolean, scope: both, label: Perform tithe, default: false}
+  - {id: activities.tithe_almsbox, type: text, scope: both, label: Tithe almsbox}
+  - {id: activities.pray_to_chadatru, type: boolean, scope: both, label: Pray to Chadatru, default: false}
+  - {id: activities.bankbot_room_id, type: integer, refers: room, scope: both, label: Theurgy bank bot room, minimum: 0, default: 0}
+  - {id: activities.carve_bead_debug, type: boolean, scope: both, label: Carve-bead debug output, default: false}
+  - {id: activities.carve_bead_primer, type: boolean, scope: both, label: Use carve-bead primer, default: false}
+  - {id: activities.carve_bead_knife_adjective, type: text, scope: both, label: Carving knife adjective, default: carving}

@@ -1,0 +1,14 @@
+manifest_version: 1
+script:
+  id: matfetch
+  label: Matfetch
+  description: Take an exact amount of one material out of your deed register, cutting the last deed and putting the rest back with its note.
+  section: crafting
+  section_label: Crafting
+  section_order: 112
+activity:
+  label: Matfetch
+  description: "At a Crafting Society hall with empty hands: takes the deeds of one material out of your register smallest first, cuts the last one to the amount, combines (or melts metal into one ingot), and puts what was cut off back on a deed in the register, noted like 90/100. The amount ends in your hand."
+  argument_help: The amount, then the material's name. A name several grades share needs the grade.
+  argument_example: 20 mammoth-hide
+fields: []

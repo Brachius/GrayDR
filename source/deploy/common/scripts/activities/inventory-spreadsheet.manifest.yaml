@@ -1,0 +1,22 @@
+manifest_version: 1
+script: {id: inventory-spreadsheet, label: Inventory Spreadsheet, section: inventory, section_label: Inventory, section_order: 400}
+activity:
+  label: Inventory Spreadsheet
+  description: "Records everything you carry, wear, keep in the eddy and keep in the vault, and writes a CSV you can open in Google Sheets."
+fields:
+  - id: activities.inventory_spreadsheet
+    type: object
+    scope: both
+    label: Inventory spreadsheet
+    properties:
+      data_directory:
+        type: string
+        label: Where to write the CSV and saved scans
+        help: Folder for the CSV and each character's saved scan. Leave blank to use the project data folder.
+        default: ""
+      carousel_room:
+        type: integer
+        minimum: 1
+        label: Shard Carousel room
+        help: The room the vault booths open from. Only change this if the Carousel moves.
+        default: 19282

@@ -1,0 +1,1787 @@
+{
+  "_readme": [
+    "Native per-route crossing data (GrayDR). Applied by the travel pack",
+    "builder: each entry replaces the action of one existing edge, keyed",
+    "by GAME room uids. 'action' must classify as an executable game",
+    "command; 'benched': true quarantines the edge instead (used for",
+    "conditional movements the engine cannot qualify yet). Fail-closed:",
+    "an entry naming a missing edge aborts the pack build.",
+    "Evidence 2026-08-13: Shard gates are 'go gate' (bescort.lic day",
+    "case: 'You pass'; night admission is an Ilithi-citizenship benefit",
+    "per elanthipedia Citizenship â€” not yet modeled; the map's own East",
+    "gate edge already uses plain 'go gate'). City-wall climbs are",
+    "Athletics-gated (live: 'You approach the wall, but the steepness",
+    "is intimidating'; 22k successful crossings in the user's logs) and",
+    "carry an at_least athletics condition. The 100 threshold is an",
+    "ESTIMATE, not a verified game number - adjust here as evidence",
+    "arrives. Characters get facts via the Traveler section in",
+    "Configuration Studio (traveler.facts: athletics=520;",
+    "citizenship=Ilithi). Gate-procedure cost raised 400->3000ms",
+    "(2026-08-14): a knock exchange takes seconds and can be refused,",
+    "so nearby plain routes (wall climbs) should win when close.",
+    "2026-09-12: the three guarded Shard gates (north 2021001, west 2021021, south 2016015; the shard-gate knock procedure) carry citizenship=Ilithi. Night admission is a citizenship benefit and free accounts cannot be citizens, so non-citizens never plan through them (user decision: no daylight modeling; they take the east gate or the wall climb). Set traveler.citizenship on every citizen character.",
+    "2026-09-13: the Shard thief well (Sunstone Street 2010201 -> Tunnels 2521004, 'go well') is the street way to the Grey Market and the Thieves' Guild door; it carries guild=Thief (fact from the INFO bootstrap). Without it the only mapped way was the lake sewers with two 2,000,000 ms penalty edges, so go2 thief from a Shard street preferred the Crossing guild 208 steps away. The Emerald Lane sewer grate and Crystal Lane carriage barn tunnel entrances stay benched (unverified).",
+    "2026-10-06 (Croflux live): the Country Church coffin. The Lich-derived edge 2270129->2270133 (a moor room straight up into the Scraggly Treetop) is wrong and benched; the tree is climbed from Tamsine's Sorrow (2270131). 2220032->2220401 is the mausoleum-coffin crossing (puzzle + fall, about 4 minutes); 2220427->2220014 the armoire ladder back up to the church."
+  ],
+  "edges": [
+    {
+      "from": 1265100,
+      "to": 1265048,
+      "action": "jump swamp",
+      "cost_ms": 3000
+    },
+    {
+      "from": 1265111,
+      "to": 1265084,
+      "action": "jump swamp",
+      "cost_ms": 3000
+    },
+    {
+      "from": 246026,
+      "to": 1265521,
+      "procedure": "zaulfung-maze-in",
+      "cost_ms": 60000
+    },
+    {
+      "from": 1265521,
+      "to": 246026,
+      "procedure": "zaulfung-maze-out",
+      "cost_ms": 60000
+    },
+    {
+      "from": 2017410,
+      "to": 2017411,
+      "add": true,
+      "procedure": "shard-thief-guild",
+      "cost_ms": 5000
+    },
+    {
+      "from": 1010003,
+      "to": 1010004,
+      "add": true,
+      "action": "east",
+      "cost_ms": 200
+    },
+    {
+      "from": 1010007,
+      "to": 1010006,
+      "add": true,
+      "action": "west",
+      "cost_ms": 200
+    },
+    {
+      "from": 2021021,
+      "to": 2010300,
+      "procedure": "shard-gate",
+      "cost_ms": 3000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "citizenship",
+          "value": "Ilithi"
+        }
+      ]
+    },
+    {
+      "from": 2010300,
+      "to": 2021021,
+      "procedure": "shard-gate",
+      "cost_ms": 3000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "citizenship",
+          "value": "Ilithi"
+        }
+      ]
+    },
+    {
+      "from": 2021001,
+      "to": 2010001,
+      "procedure": "shard-gate",
+      "cost_ms": 3000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "citizenship",
+          "value": "Ilithi"
+        }
+      ]
+    },
+    {
+      "from": 2010001,
+      "to": 2021001,
+      "procedure": "shard-gate",
+      "cost_ms": 3000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "citizenship",
+          "value": "Ilithi"
+        }
+      ]
+    },
+    {
+      "from": 2016015,
+      "to": 2021035,
+      "procedure": "shard-gate",
+      "cost_ms": 3000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "citizenship",
+          "value": "Ilithi"
+        }
+      ]
+    },
+    {
+      "from": 2021035,
+      "to": 2016015,
+      "procedure": "shard-gate",
+      "cost_ms": 3000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "citizenship",
+          "value": "Ilithi"
+        }
+      ]
+    },
+    {
+      "from": 241003,
+      "to": 241002,
+      "procedure": "segoltha-ferry",
+      "cost_ms": 240000
+    },
+    {
+      "from": 241002,
+      "to": 241003,
+      "procedure": "segoltha-ferry",
+      "cost_ms": 240000
+    },
+    {
+      "from": 4122309,
+      "to": 4122306,
+      "procedure": "ain-ghazal-ferry",
+      "cost_ms": 240000
+    },
+    {
+      "from": 4122306,
+      "to": 4122309,
+      "procedure": "ain-ghazal-ferry",
+      "cost_ms": 240000
+    },
+    {
+      "from": 1411105,
+      "to": 1411401,
+      "procedure": "haven-throne-barge",
+      "cost_ms": 600000
+    },
+    {
+      "from": 1411401,
+      "to": 1411105,
+      "procedure": "haven-throne-barge",
+      "cost_ms": 300000
+    },
+    {
+      "from": 1045006,
+      "to": 1045005,
+      "procedure": "sand-barge-to-muspari",
+      "cost_ms": 799000
+    },
+    {
+      "from": 1045008,
+      "to": 1045005,
+      "procedure": "sand-barge-to-muspari",
+      "cost_ms": 400000
+    },
+    {
+      "from": 1045005,
+      "to": 1045006,
+      "procedure": "sand-barge-to-hvaral",
+      "cost_ms": 799000
+    },
+    {
+      "from": 1045009,
+      "to": 1045006,
+      "procedure": "sand-barge-to-hvaral",
+      "cost_ms": 400000
+    },
+    {
+      "from": 1045005,
+      "to": 1045009,
+      "procedure": "sand-barge-to-oasis",
+      "cost_ms": 400000
+    },
+    {
+      "from": 1045006,
+      "to": 1045008,
+      "procedure": "sand-barge-to-oasis",
+      "cost_ms": 400000
+    },
+    {
+      "from": 4401502,
+      "to": 4401503,
+      "benched": true,
+      "optional": true
+    },
+    {
+      "from": 4401503,
+      "to": 4401502,
+      "procedure": "ice-exit-northwest",
+      "cost_ms": 6000
+    },
+    {
+      "from": 4401503,
+      "to": 4401504,
+      "procedure": "ice-step-east",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401504,
+      "to": 4401503,
+      "procedure": "ice-step-west",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401504,
+      "to": 4401505,
+      "procedure": "ice-step-east",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401505,
+      "to": 4401504,
+      "procedure": "ice-step-west",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401505,
+      "to": 4401506,
+      "procedure": "ice-step-northeast",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401506,
+      "to": 4401505,
+      "procedure": "ice-step-southwest",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401506,
+      "to": 4401507,
+      "procedure": "ice-step-southeast",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401507,
+      "to": 4401506,
+      "procedure": "ice-step-northwest",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401507,
+      "to": 4401508,
+      "procedure": "ice-step-southwest",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401508,
+      "to": 4401507,
+      "procedure": "ice-step-northeast",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401508,
+      "to": 4401509,
+      "procedure": "ice-step-southwest",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401509,
+      "to": 4401508,
+      "procedure": "ice-step-northeast",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401509,
+      "to": 4401510,
+      "procedure": "ice-step-southwest",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401510,
+      "to": 4401509,
+      "procedure": "ice-step-northeast",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401510,
+      "to": 4401511,
+      "procedure": "ice-step-west",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401511,
+      "to": 4401510,
+      "procedure": "ice-step-east",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401511,
+      "to": 4401512,
+      "procedure": "ice-step-northwest",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401512,
+      "to": 4401511,
+      "procedure": "ice-step-southeast",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401511,
+      "to": 4401513,
+      "procedure": "ice-step-southwest",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401513,
+      "to": 4401511,
+      "procedure": "ice-step-northeast",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401513,
+      "to": 4401514,
+      "procedure": "ice-step-southwest",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401514,
+      "to": 4401513,
+      "procedure": "ice-step-northeast",
+      "cost_ms": 4000
+    },
+    {
+      "from": 4401514,
+      "to": 4401515,
+      "procedure": "ice-exit-southeast",
+      "cost_ms": 6000
+    },
+    {
+      "from": 4401515,
+      "to": 4401514,
+      "benched": true,
+      "optional": true
+    },
+    {
+      "from": 4401502,
+      "to": 4401515,
+      "procedure": "ice-road-to-shard",
+      "cost_ms": 120000
+    },
+    {
+      "from": 4401515,
+      "to": 4401502,
+      "procedure": "ice-road-to-hibarnhvidar",
+      "cost_ms": 120000
+    },
+    {
+      "from": 2010600,
+      "to": 2521013,
+      "action": "go door",
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "guild",
+          "value": "Thief"
+        }
+      ]
+    },
+    {
+      "from": 2108007,
+      "to": 2108005,
+      "procedure": "wade-north",
+      "cost_ms": 5000
+    },
+    {
+      "from": 2108007,
+      "to": 2108006,
+      "procedure": "wade-south",
+      "cost_ms": 5000
+    },
+    {
+      "from": 2108007,
+      "to": 2108008,
+      "procedure": "wade-east",
+      "cost_ms": 5000
+    },
+    {
+      "from": 2108005,
+      "to": 2108004,
+      "procedure": "wade-west",
+      "cost_ms": 5000
+    },
+    {
+      "from": 2108005,
+      "to": 2108007,
+      "procedure": "wade-south",
+      "cost_ms": 5000
+    },
+    {
+      "from": 4402024,
+      "to": 4402033,
+      "procedure": "gorge-hole",
+      "cost_ms": 10000
+    },
+    {
+      "from": 4402033,
+      "to": 4402024,
+      "procedure": "gorge-hole",
+      "cost_ms": 10000
+    },
+    {
+      "from": 4402033,
+      "to": 4227080,
+      "procedure": "cragstone-wall",
+      "cost_ms": 10000
+    },
+    {
+      "from": 4227080,
+      "to": 4402033,
+      "procedure": "seord-wall",
+      "cost_ms": 10000
+    },
+    {
+      "from": 4510031,
+      "to": 4510030,
+      "action": "northwest",
+      "cost_ms": 5000
+    },
+    {
+      "from": 4510031,
+      "to": 4510050,
+      "action": "east",
+      "cost_ms": 5000
+    },
+    {
+      "from": 4531034,
+      "to": 4531033,
+      "action": "southeast",
+      "cost_ms": 5000
+    },
+    {
+      "from": 4531034,
+      "to": 4531035,
+      "action": "northwest",
+      "cost_ms": 5000
+    },
+    {
+      "from": 4531034,
+      "to": 4531038,
+      "procedure": "archers-ford-north",
+      "cost_ms": 30000
+    },
+    {
+      "from": 4531036,
+      "to": 4531035,
+      "action": "southeast",
+      "cost_ms": 5000
+    },
+    {
+      "from": 4531036,
+      "to": 4531037,
+      "action": "northwest",
+      "cost_ms": 5000
+    },
+    {
+      "from": 4531037,
+      "to": 4531036,
+      "action": "southeast",
+      "cost_ms": 5000
+    },
+    {
+      "from": 4531037,
+      "to": 4531038,
+      "action": "northwest",
+      "cost_ms": 5000
+    },
+    {
+      "from": 4531037,
+      "to": 4531033,
+      "procedure": "archers-ford-south",
+      "cost_ms": 30000
+    },
+    {
+      "from": 2029011,
+      "to": 2029008,
+      "procedure": "gondola-north",
+      "cost_ms": 120000
+    },
+    {
+      "from": 2029008,
+      "to": 2029011,
+      "procedure": "gondola-south",
+      "cost_ms": 120000
+    },
+    {
+      "from": 1411003,
+      "to": 1411004,
+      "procedure": "faldesu-ferry",
+      "cost_ms": 180000
+    },
+    {
+      "from": 1411004,
+      "to": 1411003,
+      "procedure": "faldesu-ferry",
+      "cost_ms": 180000
+    },
+    {
+      "from": 1012035,
+      "to": 1200030,
+      "procedure": "faldesu-swim-south",
+      "cost_ms": 45000,
+      "conditions": [
+        {
+          "kind": "at_least",
+          "key": "athletics",
+          "value": "1000"
+        }
+      ]
+    },
+    {
+      "from": 1200030,
+      "to": 1012035,
+      "procedure": "faldesu-swim-north",
+      "cost_ms": 45000,
+      "conditions": [
+        {
+          "kind": "at_least",
+          "key": "athletics",
+          "value": "1000"
+        }
+      ]
+    },
+    {
+      "from": 241538,
+      "to": 241503,
+      "procedure": "segoltha-swim-north",
+      "cost_ms": 60000,
+      "conditions": [
+        {
+          "kind": "at_least",
+          "key": "athletics",
+          "value": "1000"
+        }
+      ]
+    },
+    {
+      "from": 241538,
+      "to": 241522,
+      "procedure": "segoltha-swim-northeast",
+      "cost_ms": 45000,
+      "conditions": [
+        {
+          "kind": "at_least",
+          "key": "athletics",
+          "value": "1000"
+        }
+      ]
+    },
+    {
+      "from": 241538,
+      "to": 10124,
+      "benched": true
+    },
+    {
+      "from": 241503,
+      "to": 241538,
+      "procedure": "segoltha-swim-south",
+      "cost_ms": 60000,
+      "conditions": [
+        {
+          "kind": "at_least",
+          "key": "athletics",
+          "value": "1000"
+        }
+      ]
+    },
+    {
+      "from": 241522,
+      "to": 241538,
+      "procedure": "segoltha-swim-southwest",
+      "cost_ms": 45000,
+      "conditions": [
+        {
+          "kind": "at_least",
+          "key": "athletics",
+          "value": "1000"
+        }
+      ]
+    },
+    {
+      "from": 154014,
+      "to": 241501,
+      "procedure": "tiger-trail",
+      "cost_ms": 30000,
+      "benched": true,
+      "note": "User law 2026-09-15: no character routes through Tiger Clan. A Segoltha drift that beaches on 241503 must swim back (segoltha-swim-south) and re-cross, never climb into the village. Un-bench only on the user's say-so."
+    },
+    {
+      "from": 241501,
+      "to": 154014,
+      "procedure": "tiger-trail-out",
+      "cost_ms": 30000,
+      "benched": true,
+      "note": "Same law. From this side the trail is visible; tiger-trail-out (bare go trail) is the correct procedure if ever un-benched. The search-first tiger-trail stranded Alaint here 2026-09-15.",
+      "optional": true
+    },
+    {
+      "from": 2010252,
+      "to": 2014036,
+      "procedure": "kilam-entry",
+      "cost_ms": 20000,
+      "add": true
+    },
+    {
+      "from": 2014035,
+      "to": 2014036,
+      "benched": true,
+      "optional": true
+    },
+    {
+      "from": 241525,
+      "to": 241524,
+      "procedure": "segoltha-dive",
+      "cost_ms": 2000,
+      "conditions": [
+        {
+          "kind": "at_least",
+          "key": "athletics",
+          "value": "1000"
+        }
+      ]
+    },
+    {
+      "from": 2010201,
+      "to": 2521004,
+      "action": "go well",
+      "cost_ms": 1000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "guild",
+          "value": "Thief"
+        }
+      ]
+    },
+    {
+      "from": 2010054,
+      "to": 2521007,
+      "action": "go sewer grate",
+      "cost_ms": 1000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "guild",
+          "value": "Thief"
+        }
+      ]
+    },
+    {
+      "from": 2010352,
+      "to": 2521022,
+      "action": "go carriage barn",
+      "cost_ms": 1000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "guild",
+          "value": "Thief"
+        }
+      ]
+    },
+    {
+      "from": 2010606,
+      "to": 2521010,
+      "action": "go cellar doors",
+      "cost_ms": 1000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "guild",
+          "value": "Thief"
+        }
+      ]
+    },
+    {
+      "from": 2040038,
+      "to": 2521001,
+      "action": "go fiss",
+      "cost_ms": 1000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "guild",
+          "value": "Thief"
+        }
+      ]
+    },
+    {
+      "from": 2521021,
+      "to": 2521008,
+      "action": "go doorway",
+      "cost_ms": 1000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "guild",
+          "value": "Thief"
+        }
+      ]
+    },
+    {
+      "from": 2021302,
+      "to": 2040001,
+      "action": "climb sandy bank",
+      "cost_ms": 200
+    },
+    {
+      "from": 2016003,
+      "to": 2040065,
+      "add": true,
+      "action": "go opening",
+      "cost_ms": 1000
+    },
+    {
+      "from": 2017421,
+      "to": 2521002,
+      "benched": true
+    },
+    {
+      "from": 2021005,
+      "to": 2521016,
+      "benched": true
+    },
+    {
+      "from": 2010108,
+      "to": 2521021,
+      "benched": true
+    },
+    {
+      "from": 241539,
+      "to": 241540,
+      "add": true,
+      "action": "east"
+    },
+    {
+      "from": 241540,
+      "to": 241541,
+      "add": true,
+      "action": "east"
+    },
+    {
+      "from": 241541,
+      "to": 241542,
+      "add": true,
+      "action": "east"
+    },
+    {
+      "from": 1401001,
+      "to": 1400035,
+      "action": "go bank",
+      "conditions": [
+        {
+          "kind": "at_least",
+          "key": "athletics",
+          "value": "240"
+        }
+      ]
+    },
+    {
+      "from": 1400030,
+      "to": 1400031,
+      "add": true,
+      "action": "go bank",
+      "cost_ms": 2000,
+      "conditions": [
+        {
+          "kind": "at_least",
+          "key": "athletics",
+          "value": "240"
+        }
+      ]
+    },
+    {
+      "from": 1400035,
+      "to": 1400034,
+      "add": true,
+      "action": "west",
+      "cost_ms": 1500
+    },
+    {
+      "from": 1400034,
+      "to": 1400033,
+      "add": true,
+      "action": "southwest",
+      "cost_ms": 1500
+    },
+    {
+      "from": 1400033,
+      "to": 1400032,
+      "add": true,
+      "action": "southwest",
+      "cost_ms": 1500
+    },
+    {
+      "from": 1400032,
+      "to": 1400031,
+      "add": true,
+      "action": "west",
+      "cost_ms": 1500
+    },
+    {
+      "from": 1400031,
+      "to": 1400032,
+      "add": true,
+      "action": "east",
+      "cost_ms": 1500
+    },
+    {
+      "from": 1400032,
+      "to": 1400033,
+      "add": true,
+      "action": "northeast",
+      "cost_ms": 1500
+    },
+    {
+      "from": 1400033,
+      "to": 1400034,
+      "add": true,
+      "action": "northeast",
+      "cost_ms": 1500
+    },
+    {
+      "from": 1400034,
+      "to": 1400035,
+      "add": true,
+      "action": "east",
+      "cost_ms": 1500
+    },
+    {
+      "from": 1400035,
+      "to": 1401001,
+      "add": true,
+      "action": "go bank",
+      "cost_ms": 2000,
+      "conditions": [
+        {
+          "kind": "at_least",
+          "key": "athletics",
+          "value": "240"
+        }
+      ]
+    },
+    {
+      "from": 1400017,
+      "to": 1400018,
+      "procedure": "mistwood-climb-up",
+      "cost_ms": 8000,
+      "optional": true,
+      "add": true
+    },
+    {
+      "from": 1400019,
+      "to": 1400018,
+      "procedure": "mistwood-climb-down",
+      "cost_ms": 8000,
+      "optional": true,
+      "add": true
+    },
+    {
+      "from": 8246550314032458,
+      "to": 1411201,
+      "procedure": "lang-barge-north",
+      "cost_ms": 600000
+    },
+    {
+      "from": 1411201,
+      "to": 8246550314032458,
+      "procedure": "lang-barge-south",
+      "cost_ms": 600000
+    },
+    {
+      "from": 203320,
+      "to": 1040111,
+      "procedure": "airship",
+      "cost_ms": 600000
+    },
+    {
+      "from": 1040111,
+      "to": 203320,
+      "procedure": "airship",
+      "cost_ms": 600000
+    },
+    {
+      "from": 1447008,
+      "to": 1448001,
+      "procedure": "hvaral-passport-gate",
+      "cost_ms": 10000
+    },
+    {
+      "from": 108100,
+      "to": 9798001,
+      "procedure": "mammoth-tall",
+      "cost_ms": 500000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "account",
+          "value": "premium"
+        }
+      ]
+    },
+    {
+      "from": 9798001,
+      "to": 108100,
+      "procedure": "mammoth-tall",
+      "cost_ms": 600000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "account",
+          "value": "premium"
+        }
+      ]
+    },
+    {
+      "from": 9798001,
+      "to": 3010821,
+      "procedure": "mammoth-sea",
+      "cost_ms": 600000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "account",
+          "value": "premium"
+        }
+      ]
+    },
+    {
+      "from": 3010821,
+      "to": 9798001,
+      "procedure": "mammoth-sea",
+      "cost_ms": 500000,
+      "conditions": [
+        {
+          "kind": "equals",
+          "key": "account",
+          "value": "premium"
+        }
+      ]
+    },
+    {
+      "from": 55010,
+      "to": 55111,
+      "action": "go passage;go hole",
+      "cost_ms": 1000
+    },
+    {
+      "from": 1400020,
+      "to": 1400021,
+      "add": true,
+      "procedure": "mistwood-lost-path",
+      "cost_ms": 20000
+    },
+    {
+      "from": 2107162,
+      "to": 2107165,
+      "action": "go open; climb boulder",
+      "cost_ms": 2000
+    },
+    {
+      "from": 2030045,
+      "to": 2270102,
+      "procedure": "phelim-find-dirt-path",
+      "cost_ms": 5000
+    },
+    {
+      "from": 2270103,
+      "to": 2270131,
+      "procedure": "phelim-forest-maze",
+      "cost_ms": 12000
+    },
+    {
+      "from": 2270133,
+      "to": 2220001,
+      "procedure": "phelim-peer-church",
+      "cost_ms": 8000
+    },
+    {
+      "from": 2107165,
+      "to": 2107164,
+      "benched": true
+    },
+    {
+      "from": 2107165,
+      "to": 2107162,
+      "procedure": "kerenhappuch-dark-exit",
+      "cost_ms": 1000
+    },
+    {
+      "from": 2021207,
+      "to": 2021300,
+      "procedure": "shard-sewer-gap-in",
+      "cost_ms": 52000
+    },
+    {
+      "from": 2021300,
+      "to": 2021207,
+      "procedure": "shard-sewer-grate-out",
+      "cost_ms": 36000
+    },
+    {
+      "from": 2022006,
+      "to": 2022010,
+      "procedure": "wyvern-crawl-in",
+      "cost_ms": 70000
+    },
+    {
+      "from": 2022010,
+      "to": 2022006,
+      "procedure": "wyvern-crawl-out",
+      "cost_ms": 70000
+    },
+    {
+      "from": 2270129,
+      "to": 2270133,
+      "benched": true
+    },
+    {
+      "from": 2270131,
+      "to": 2270133,
+      "action": "climb tree",
+      "cost_ms": 2000,
+      "add": true
+    },
+    {
+      "from": 2220032,
+      "to": 2220401,
+      "procedure": "mausoleum-coffin",
+      "cost_ms": 240000,
+      "add": true
+    },
+    {
+      "from": 2220427,
+      "to": 2220014,
+      "procedure": "hierophant-armoire",
+      "cost_ms": 40000,
+      "add": true
+    },
+    {
+      "from": 470014,
+      "to": 6434403747332858,
+      "benched": true,
+      "note": "expedition 2026-10-12T03:54: \"west\" from 470014 reaches 470015, the map said 6434403747332858 (Ilaya Taipa, Shore Road)"
+    },
+    {
+      "from": 470014,
+      "to": 470015,
+      "action": "west",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T03:54: \"west\" from 470014 reaches 470015, the map said 6434403747332858 (Ilaya Taipa, Shore Road)",
+      "add": true
+    },
+    {
+      "from": 470016,
+      "to": 6501461492826051,
+      "benched": true,
+      "note": "expedition 2026-10-12T03:54: \"northwest\" from 470016 reaches 470017, the map said 6501461492826051 (Ilaya Taipa, Shore Road)"
+    },
+    {
+      "from": 470016,
+      "to": 470017,
+      "action": "northwest",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T03:54: \"northwest\" from 470016 reaches 470017, the map said 6501461492826051 (Ilaya Taipa, Shore Road)",
+      "add": true
+    },
+    {
+      "from": 470015,
+      "to": 8334516229110001,
+      "benched": true,
+      "note": "expedition 2026-10-12T03:54: \"east\" from 470015 reaches 470014, the map said 8334516229110001 (Ilaya Taipa, Shore Road)"
+    },
+    {
+      "from": 470015,
+      "to": 470014,
+      "action": "east",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T03:54: \"east\" from 470015 reaches 470014, the map said 8334516229110001 (Ilaya Taipa, Shore Road)",
+      "add": true
+    },
+    {
+      "from": 235031,
+      "to": 235034,
+      "benched": true,
+      "note": "expedition 2026-10-12T04:10: \"go incline\" from 235031 reaches 235032, the map said 235034 (Applebrandy River, Doline)"
+    },
+    {
+      "from": 235031,
+      "to": 235032,
+      "action": "go incline",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T04:10: \"go incline\" from 235031 reaches 235032, the map said 235034 (Applebrandy River, Doline)",
+      "add": true
+    },
+    {
+      "from": 210024,
+      "to": 5826425458211899,
+      "benched": true,
+      "note": "expedition 2026-10-12T04:18: \"north\" from 210024 reaches 210023, the map said 5826425458211899 (Hunting Preserve, Grasslands)"
+    },
+    {
+      "from": 210024,
+      "to": 210023,
+      "action": "north",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T04:18: \"north\" from 210024 reaches 210023, the map said 5826425458211899 (Hunting Preserve, Grasslands)",
+      "add": true
+    },
+    {
+      "from": 176006,
+      "to": 5751738982195397,
+      "benched": true,
+      "note": "expedition 2026-10-12T04:29: \"south\" from 176006 reaches 176005, the map said 5751738982195397 (Xala'Shar Camp, Firepit)"
+    },
+    {
+      "from": 176006,
+      "to": 176005,
+      "action": "south",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T04:29: \"south\" from 176006 reaches 176005, the map said 5751738982195397 (Xala'Shar Camp, Firepit)",
+      "add": true
+    },
+    {
+      "from": 176002,
+      "to": 5751738982195397,
+      "benched": true,
+      "note": "expedition 2026-10-12T04:29: \"east\" from 176002 reaches 176005, the map said 5751738982195397 (Xala'Shar Camp, Firepit)"
+    },
+    {
+      "from": 176002,
+      "to": 176005,
+      "action": "east",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T04:29: \"east\" from 176002 reaches 176005, the map said 5751738982195397 (Xala'Shar Camp, Firepit)",
+      "add": true
+    },
+    {
+      "from": 901059,
+      "to": 901113,
+      "benched": true,
+      "note": "expedition 2026-10-12T05:00: \"climb stile\" from 901059 reaches 901112, the map said 901113 (Baearholt's Farmhold, Northeast Field)"
+    },
+    {
+      "from": 901059,
+      "to": 901112,
+      "action": "climb stile",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T05:00: \"climb stile\" from 901059 reaches 901112, the map said 901113 (Baearholt's Farmhold, Northeast Field)",
+      "add": true
+    },
+    {
+      "from": 901202,
+      "to": 901140,
+      "benched": true,
+      "note": "expedition 2026-10-12T05:00: \"go orchard\" from 901202 reaches 901131, the map said 901140 (Baearholt's Farmhold, Orchard)"
+    },
+    {
+      "from": 901202,
+      "to": 901131,
+      "action": "go orchard",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T05:00: \"go orchard\" from 901202 reaches 901131, the map said 901140 (Baearholt's Farmhold, Orchard)",
+      "add": true
+    },
+    {
+      "from": 901206,
+      "to": 901105,
+      "benched": true,
+      "note": "expedition 2026-10-12T05:00: \"go trap door\" from 901206 reaches 901104, the map said 901105 (Baearholt's Brewery, Aging Rooms)"
+    },
+    {
+      "from": 901206,
+      "to": 901104,
+      "action": "go trap door",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T05:00: \"go trap door\" from 901206 reaches 901104, the map said 901105 (Baearholt's Brewery, Aging Rooms)",
+      "add": true
+    },
+    {
+      "from": 220023,
+      "to": 220021,
+      "benched": true,
+      "note": "expedition 2026-10-12T05:07: \"southwest\" from 220023 reaches 220032, the map said 220021 (Wilderness)"
+    },
+    {
+      "from": 220033,
+      "to": 220021,
+      "benched": true,
+      "note": "expedition 2026-10-12T05:08: \"west\" from 220033 reaches 220032, the map said 220021 (Wilderness)"
+    },
+    {
+      "from": 220531,
+      "to": 8279919590303753,
+      "benched": true,
+      "note": "expedition 2026-10-12T05:11: \"southeast\" from 220531 reaches 220500, the map said 8279919590303753 (Wilderness)"
+    },
+    {
+      "from": 220531,
+      "to": 220500,
+      "action": "southeast",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T05:11: \"southeast\" from 220531 reaches 220500, the map said 8279919590303753 (Wilderness)",
+      "add": true
+    },
+    {
+      "from": 220530,
+      "to": 4735125677102509,
+      "benched": true,
+      "note": "expedition 2026-10-12T05:12: \"south\" from 220530 reaches 220531, the map said 4735125677102509 (Wilderness)"
+    },
+    {
+      "from": 220530,
+      "to": 220531,
+      "action": "south",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T05:12: \"south\" from 220530 reaches 220531, the map said 4735125677102509 (Wilderness)",
+      "add": true
+    },
+    {
+      "from": 220020,
+      "to": 220021,
+      "benched": true,
+      "note": "expedition 2026-10-12T05:36: \"northeast\" from 220020 reaches 220011, the map said 220021 (Wilderness)"
+    },
+    {
+      "from": 220020,
+      "to": 220011,
+      "action": "northeast",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T05:36: \"northeast\" from 220020 reaches 220011, the map said 220021 (Wilderness)",
+      "add": true
+    },
+    {
+      "from": 220041,
+      "to": 220021,
+      "benched": true,
+      "note": "expedition 2026-10-12T05:37: \"north\" from 220041 reaches 220031, the map said 220021 (Wilderness)",
+      "optional": true
+    },
+    {
+      "from": 50108,
+      "to": 50110,
+      "benched": true,
+      "note": "expedition 2026-10-12T05:38: \"climb stairs\" from 50108 reaches 50109, the map said 50110 (Paper Mill, Upper Chutes)"
+    },
+    {
+      "from": 50108,
+      "to": 50109,
+      "action": "climb stairs",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T05:38: \"climb stairs\" from 50108 reaches 50109, the map said 50110 (Paper Mill, Upper Chutes)",
+      "add": true
+    },
+    {
+      "from": 2114151,
+      "to": 2114067,
+      "benched": true,
+      "note": "expedition 2026-10-12T05:41: \"go narrow track\" from 2114151 reaches 2114065, the map said 2114067 (Wyvern Mountain, Narrow Track)"
+    },
+    {
+      "from": 2114151,
+      "to": 2114065,
+      "action": "go narrow track",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T05:41: \"go narrow track\" from 2114151 reaches 2114065, the map said 2114067 (Wyvern Mountain, Narrow Track)",
+      "add": true
+    },
+    {
+      "from": 4122610,
+      "to": 7072819369109580,
+      "benched": true,
+      "note": "expedition 2026-10-12T06:08: \"up\" from 4122610 reaches 4122609, the map said 7072819369109580 (Ain Ghazal, Spiral Road)"
+    },
+    {
+      "from": 4122610,
+      "to": 4122609,
+      "action": "up",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T06:08: \"up\" from 4122610 reaches 4122609, the map said 7072819369109580 (Ain Ghazal, Spiral Road)",
+      "add": true
+    },
+    {
+      "from": 4122606,
+      "to": 4122602,
+      "benched": true,
+      "note": "expedition 2026-10-12T06:36: \"up\" from 4122606 reaches 4122605, the map said 4122602 (Ain Ghazal, Spiral Road)"
+    },
+    {
+      "from": 4122606,
+      "to": 4122605,
+      "action": "up",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T06:36: \"up\" from 4122606 reaches 4122605, the map said 4122602 (Ain Ghazal, Spiral Road)",
+      "add": true
+    },
+    {
+      "from": 4122605,
+      "to": 4122603,
+      "benched": true,
+      "note": "expedition 2026-10-12T06:36: \"up\" from 4122605 reaches 4122604, the map said 4122603 (Ain Ghazal, Spiral Road)"
+    },
+    {
+      "from": 4122607,
+      "to": 4599254707741123,
+      "benched": true,
+      "note": "expedition 2026-10-12T06:37: \"down\" from 4122607 reaches 4122608, the map said 4599254707741123 (Ain Ghazal, Spiral Road)"
+    },
+    {
+      "from": 4122607,
+      "to": 4122608,
+      "action": "down",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T06:37: \"down\" from 4122607 reaches 4122608, the map said 4599254707741123 (Ain Ghazal, Spiral Road)",
+      "add": true
+    },
+    {
+      "from": 4122602,
+      "to": 4122606,
+      "benched": true,
+      "note": "expedition 2026-10-12T07:09: \"down\" from 4122602 reaches 4122603, the map said 4122606 (Ain Ghazal, Spiral Road)"
+    },
+    {
+      "from": 4122602,
+      "to": 4122603,
+      "action": "down",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T07:09: \"down\" from 4122602 reaches 4122603, the map said 4122606 (Ain Ghazal, Spiral Road)",
+      "add": true
+    },
+    {
+      "from": 2105001,
+      "to": 8594846339250641,
+      "benched": true,
+      "note": "expedition 2026-10-12T01:05: \"go clock\" from 2105001 reaches 2105100, the map said 8594846339250641 (Marachek's Oak, Merchant Central)"
+    },
+    {
+      "from": 2105111,
+      "to": 5894596952029337,
+      "benched": true,
+      "note": "expedition 2026-10-12T01:14: \"go goldenoak door\" from 2105111 reaches 2105114, the map said 5894596952029337 (Stone Inn, Goldenoak Room)"
+    },
+    {
+      "from": 2105111,
+      "to": 7004221456507074,
+      "benched": true,
+      "note": "expedition 2026-10-12T01:23: \"go silverwillow door\" from 2105111 reaches 2105113, the map said 7004221456507074 (Stone Inn, Silverwillow Room)"
+    },
+    {
+      "from": 2105111,
+      "to": 8043022196713655,
+      "benched": true,
+      "note": "expedition 2026-10-12T01:23: \"go ironwood door\" from 2105111 reaches 2105112, the map said 8043022196713655 (Stone Inn, Ironwood Room)"
+    },
+    {
+      "from": 208013,
+      "to": 8181606177173164,
+      "benched": true,
+      "note": "expedition 2026-10-12T01:34: \"northwest\" from 208013 reaches 208014, the map said 8181606177173164 (Observatory, First Level)"
+    },
+    {
+      "from": 208013,
+      "to": 208014,
+      "action": "northwest",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T01:34: \"northwest\" from 208013 reaches 208014, the map said 8181606177173164 (Observatory, First Level)",
+      "add": true
+    },
+    {
+      "from": 208015,
+      "to": 8181606177173164,
+      "benched": true,
+      "note": "expedition 2026-10-12T01:34: \"south\" from 208015 reaches 208014, the map said 8181606177173164 (Observatory, First Level)"
+    },
+    {
+      "from": 208015,
+      "to": 208014,
+      "action": "south",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T01:34: \"south\" from 208015 reaches 208014, the map said 8181606177173164 (Observatory, First Level)",
+      "add": true
+    },
+    {
+      "from": 200010,
+      "to": 5946128282283731,
+      "benched": true,
+      "note": "expedition 2026-10-12T01:44: \"west\" from 200010 reaches 200009, the map said 5946128282283731 (Middens, Gravel Way)"
+    },
+    {
+      "from": 200010,
+      "to": 200009,
+      "action": "west",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T01:44: \"west\" from 200010 reaches 200009, the map said 5946128282283731 (Middens, Gravel Way)",
+      "add": true
+    },
+    {
+      "from": 200027,
+      "to": 5946128282283731,
+      "benched": true,
+      "note": "expedition 2026-10-12T01:44: \"north\" from 200027 reaches 200009, the map said 5946128282283731 (Middens, Gravel Way)"
+    },
+    {
+      "from": 200027,
+      "to": 200009,
+      "action": "north",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T01:44: \"north\" from 200027 reaches 200009, the map said 5946128282283731 (Middens, Gravel Way)",
+      "add": true
+    },
+    {
+      "from": 200008,
+      "to": 5946128282283731,
+      "benched": true,
+      "note": "expedition 2026-10-12T01:45: \"south\" from 200008 reaches 200009, the map said 5946128282283731 (Middens, Gravel Way)"
+    },
+    {
+      "from": 200008,
+      "to": 200009,
+      "action": "south",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T01:45: \"south\" from 200008 reaches 200009, the map said 5946128282283731 (Middens, Gravel Way)",
+      "add": true
+    },
+    {
+      "from": 44213,
+      "to": 8784481853607061,
+      "benched": true,
+      "note": "expedition 2026-10-12T01:46: \"go cedar door\" from 44213 reaches 44214, the map said 8784481853607061 (Crossing Outfitting Society, Workroom)"
+    },
+    {
+      "from": 10028,
+      "to": 10177,
+      "benched": true,
+      "note": "expedition 2026-10-12T03:20: \"go pond\" from 10028 reaches 10277, the map said 10177 (The Crossing, Town Green Pond)"
+    },
+    {
+      "from": 2015203,
+      "to": 8556150776960471,
+      "benched": true,
+      "note": "expedition 2026-10-12T04:41: \"out\" from 2015203 reaches 2015200, the map said 8556150776960471 (Scholars' Museum, Rotunda)"
+    },
+    {
+      "from": 2015203,
+      "to": 2015200,
+      "action": "out",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T04:41: \"out\" from 2015203 reaches 2015200, the map said 8556150776960471 (Scholars' Museum, Rotunda)",
+      "add": true
+    },
+    {
+      "from": 2011223,
+      "to": 6752879635160915,
+      "benched": true,
+      "note": "expedition 2026-10-12T04:47: \"go silver-leaf door\" from 2011223 reaches 2011222, the map said 6752879635160915 (Chambers of the Ferdahl, Antechamber)"
+    },
+    {
+      "from": 2011223,
+      "to": 2011222,
+      "action": "go silver-leaf door",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T04:47: \"go silver-leaf door\" from 2011223 reaches 2011222, the map said 6752879635160915 (Chambers of the Ferdahl, Antechamber)",
+      "add": true
+    },
+    {
+      "from": 2011220,
+      "to": 6752879635160915,
+      "benched": true,
+      "note": "expedition 2026-10-12T04:47: \"go archway\" from 2011220 reaches 2011222, the map said 6752879635160915 (Chambers of the Ferdahl, Antechamber)"
+    },
+    {
+      "from": 2011220,
+      "to": 2011222,
+      "action": "go archway",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T04:47: \"go archway\" from 2011220 reaches 2011222, the map said 6752879635160915 (Chambers of the Ferdahl, Antechamber)",
+      "add": true
+    },
+    {
+      "from": 4218205,
+      "to": 7697722685244994,
+      "benched": true,
+      "note": "expedition 2026-10-12T05:25: \"go waterlogged trail\" from 4218205 reaches 4218201, the map said 7697722685244994 (Vela'Tohr Woods, Blighted Tangle)"
+    },
+    {
+      "from": 4218205,
+      "to": 4218201,
+      "action": "go waterlogged trail",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T05:25: \"go waterlogged trail\" from 4218205 reaches 4218201, the map said 7697722685244994 (Vela'Tohr Woods, Blighted Tangle)",
+      "add": true
+    },
+    {
+      "from": 2413034,
+      "to": 8004696301262802,
+      "benched": true,
+      "note": "expedition 2026-10-12T06:07: \"north\" from 2413034 reaches 2413033, the map said 8004696301262802 (Whitehall Commons, Way of Renewal)"
+    },
+    {
+      "from": 2413034,
+      "to": 2413033,
+      "action": "north",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T06:07: \"north\" from 2413034 reaches 2413033, the map said 8004696301262802 (Whitehall Commons, Way of Renewal)",
+      "add": true
+    },
+    {
+      "from": 2413033,
+      "to": 8182866564060014,
+      "benched": true,
+      "note": "expedition 2026-10-12T06:08: \"west\" from 2413033 reaches 2413032, the map said 8182866564060014 (Whitehall Commons, Path of Devotion)"
+    },
+    {
+      "from": 2413033,
+      "to": 2413032,
+      "action": "west",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T06:08: \"west\" from 2413033 reaches 2413032, the map said 8182866564060014 (Whitehall Commons, Path of Devotion)",
+      "add": true
+    },
+    {
+      "from": 2413032,
+      "to": 8379996966646270,
+      "benched": true,
+      "note": "expedition 2026-10-12T06:08: \"southwest\" from 2413032 reaches 2413031, the map said 8379996966646270 (Whitehall Commons, Fountain of Healing)"
+    },
+    {
+      "from": 2413032,
+      "to": 2413031,
+      "action": "southwest",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T06:08: \"southwest\" from 2413032 reaches 2413031, the map said 8379996966646270 (Whitehall Commons, Fountain of Healing)",
+      "add": true
+    },
+    {
+      "from": 2413027,
+      "to": 5857807527956905,
+      "benched": true,
+      "note": "expedition 2026-10-12T06:08: \"northeast\" from 2413027 reaches 2413034, the map said 5857807527956905 (Whitehall Commons, Path of Charity)"
+    },
+    {
+      "from": 2413027,
+      "to": 2413034,
+      "action": "northeast",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T06:08: \"northeast\" from 2413027 reaches 2413034, the map said 5857807527956905 (Whitehall Commons, Path of Charity)",
+      "add": true
+    },
+    {
+      "from": 2220402,
+      "to": 2220435,
+      "benched": true,
+      "note": "expedition 2026-10-12T06:25: \"go pine door\" from 2220402 reaches 2220436, the map said 2220435 (Abyssal Seed, Acolytes' Quarters)"
+    },
+    {
+      "from": 2220402,
+      "to": 2220436,
+      "action": "go pine door",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T06:25: \"go pine door\" from 2220402 reaches 2220436, the map said 2220435 (Abyssal Seed, Acolytes' Quarters)",
+      "add": true
+    },
+    {
+      "from": 2220407,
+      "to": 2220406,
+      "benched": true,
+      "note": "expedition 2026-10-12T07:19: \"north\" from 2220407 reaches 2220408, the map said 2220406 (Abyssal Seed, Dark Hallway)",
+      "optional": true
+    },
+    {
+      "from": 2220407,
+      "to": 2220408,
+      "action": "north",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12T07:19: \"north\" from 2220407 reaches 2220408, the map said 2220406 (Abyssal Seed, Dark Hallway)",
+      "add": true
+    },
+    {
+      "from": 9798030,
+      "to": 9798029,
+      "procedure": "fang-creeper-cave",
+      "cost_ms": 20000,
+      "note": "expedition 2026-10-12 09:56: search creeper, go cave (the map's unsupported Lich script)"
+    },
+    {
+      "from": 3010821,
+      "to": 3010804,
+      "action": "go beach",
+      "cost_ms": 3000,
+      "note": "expedition 2026-10-12 10:43: the pack said \"go the beach\"; the game takes \"go beach\""
+    },
+    {
+      "from": 3101002,
+      "to": 3101003,
+      "procedure": "aesry-climb-stair",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb stair; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101003,
+      "to": 3101002,
+      "procedure": "aesry-climb-stair",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb stair; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101012,
+      "to": 3101013,
+      "procedure": "aesry-climb-stair",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb stair; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101013,
+      "to": 3101012,
+      "procedure": "aesry-climb-stair",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb stair; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101108,
+      "to": 3101109,
+      "procedure": "aesry-climb-stair",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb stair; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101109,
+      "to": 3101108,
+      "procedure": "aesry-climb-stair",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb stair; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101114,
+      "to": 3101115,
+      "procedure": "aesry-climb-stair",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb stair; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101115,
+      "to": 3101114,
+      "procedure": "aesry-climb-stair",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb stair; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101104,
+      "to": 3101105,
+      "procedure": "aesry-climb-stair",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb stair; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101006,
+      "to": 3101007,
+      "procedure": "aesry-climb-step",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb step; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101007,
+      "to": 3101006,
+      "procedure": "aesry-climb-step",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb step; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101016,
+      "to": 3101017,
+      "procedure": "aesry-climb-step",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb step; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101017,
+      "to": 3101016,
+      "procedure": "aesry-climb-step",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb step; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101105,
+      "to": 3101104,
+      "procedure": "aesry-climb-step",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb step; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101118,
+      "to": 3101119,
+      "procedure": "aesry-climb-step",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb step; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101119,
+      "to": 3101118,
+      "procedure": "aesry-climb-step",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb step; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101090,
+      "to": 3117011,
+      "procedure": "aesry-climb-path",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb path; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3117011,
+      "to": 3101090,
+      "procedure": "aesry-climb-path",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb path; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3101102,
+      "to": 3117001,
+      "procedure": "aesry-climb-path",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb path; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3117001,
+      "to": 3101102,
+      "procedure": "aesry-climb-path",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb path; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3117011,
+      "to": 3117020,
+      "procedure": "aesry-climb-lane",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb lane; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 3117020,
+      "to": 3117011,
+      "procedure": "aesry-climb-trail",
+      "note": "Aesry terrace climb (Lich wayto: wait for stamina; climb trail; waitfor Obvious paths), 2026-10-12"
+    },
+    {
+      "from": 2021025,
+      "to": 2022001,
+      "procedure": "wyvern-narrow-path",
+      "note": "Journey's Rest hidden narrow path: go first, search only when it is not there, search once more on a refusal (Croflux 2026-10-13)"
+    },
+    {
+      "from": 6755401185886364,
+      "to": 26001,
+      "benched": true,
+      "note": "Hollow Eve (Brachius 2026-11-03): the Owirvald Auction (h156, entered by the sandalwood caravan on Palace Road, a valid move) does not lead to the Crossing; its sandalwood door to the Amusement Pier was go2's way off the island (Brachius 14:21). Leaving the festival is the dolphin corral only."
+    },
+    {
+      "from": 6755401185886457,
+      "to": 10190,
+      "add": true,
+      "procedure": "andreshlew-dolphin-out",
+      "cost_ms": 15000,
+      "note": "Hollow Eve (Brachius 2026-11-03): every trip off the island goes to the South Dock (h249) and GO CORRAL, the timed dolphin ride to the Crossing Docks, South End (about 10 s, Brachius 13:34 and 13:43)."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+<streamWindow id='main' title='Story' subtitle=' - [Andreshlew, South Dock] (**)'/>
+<component id='room desc'>Overhead, sea plants woven into a mat spread from pillars of coral to provide shade for the visiting land folk.  Small glass and crystal globes hang from the pillars.</component>
+<component id='room objs'>You also see a dolphin corral, a festive gate and a wide barrel full of dark water.</component>
+<component id='room players'></component>
+<component id='room exits'>Obvious paths: <d>west</d>.</component>
+<component id='room extra'></component>
+<resource picture='0'/><style id='roomName' />[Andreshlew, South Dock] (**)
+<style id=''/><preset id='roomDesc'>Overhead, sea plants woven into a mat spread from pillars of coral to provide shade for the visiting land folk.  Small glass and crystal globes hang from the pillars.</preset>
+Obvious paths: <d>west</d>.
+<prompt time='1665949176'>&gt;</prompt>

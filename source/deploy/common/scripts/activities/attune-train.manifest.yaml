@@ -1,0 +1,11 @@
+manifest_version: 1
+script: {id: attune-train, label: Attunement Training, section: magic, section_label: Magic, section_order: 80}
+activity:
+  label: Attunement training
+  description: "Mind locks Attunement by walking the concentration rooms in turn and perceiving in each."
+master_train:
+  options:
+    type: object
+    properties:
+      sacrifice: {type: boolean, label: Sacrifice Attunement and train again}
+      require_gear_set: {type: string, label: Required gear set}

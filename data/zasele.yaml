@@ -1,0 +1,464 @@
+# Hollow Eve (Zasele) settings that change often. Edit freely; the scripts
+# read this file when they start (project copy first, package game-data copy
+# as the fallback). Plain lists, one item per line.
+#
+# keep: the rare materials worth keeping from a Zasele sack, grouped by
+#   family. A sack whose material contains one of these words (case does
+#   not matter) is opened, the material is deeded and the deed goes in the
+#   duffel bag. Two-word names work ("blackwater jet"). To keep nothing of
+#   a family, delete its names (leave the family line, or remove it, either
+#   works).
+#
+# trash: the materials that go in the barrel, sack and all, unopened.
+#   Grouped by family like keep, same matching; keep is checked first. A sack whose
+#   material is on NEITHER list stops the script with the sack in hand:
+#   add the name to keep or trash and restart (Brachius 2026-11-01).
+#
+# keepers: who holds each family of deeds. The sorting party (.deed-sort)
+#   hands every deed to the character listed for its family; a family with
+#   no keeper is left with whoever has it. Placeholders (Brachius 2026-09-24);
+#   change a name here, nothing else.
+#
+# deeds: per family, the words the giver asks for, one at a time:
+#   "get <word> deed from my duffel bag" until "What were you referring
+#   to?". Taken from Brachius's sortdeed scripts. Add a word to hand out a new
+#   material.
+# Data Editor 2026-11-09 00:59: changed cloth
+
+keep:
+  metal:
+    - agonite
+    - audrualm
+    - coralite
+    - damite
+    - glaes
+    - haledroth
+    - haralun
+    - icesteel
+    - kadepa
+    - kelpzyte
+    - kertig
+    - kiralan
+    - krakenite
+    - loimic
+    - platinum
+    - quelium
+    - silversteel
+    - telothian
+    - tyrium
+    - vardite
+  stone:
+    - senci
+  bone:
+    - dragon bone
+    - dragon-bone
+  wood:
+    - bloodwood
+    - copperwood
+    - diamondwood
+    - dragonwood
+    - felwood
+    - finivire
+    - ghostspine
+    - goldwood
+    - greenheart
+    - mistwood
+    - silverwood
+  cloth:
+    - arzumodine
+    - bourde
+    - dergatine
+    - dragonar
+    - farandine
+    - imperial weave
+    - steelsilk
+    - titanese
+    - zenganne
+  leather:
+    - dark dragon-scale
+    - diamond-hide
+    - dragon-scale
+    - mammoth-hide
+    - punka
+    - shadowleaf
+
+trash:
+  metal:
+    - acenite
+    - animite
+    - brass
+    - bronze
+    - coal
+    - copper
+    - darkstone
+    - electrum
+    - gold
+    - indurium
+    - iron
+    - lead
+    - lumium
+    - muracite
+    - nickel
+    - niello
+    - ninium
+    - oravir
+    - orichalcum
+    - pewter
+    - silver
+    - steel
+    - tin
+    - tomiek
+    - yellow gold
+    - zinc
+    - highsteel
+    - covellite
+    - niniam
+    - selatila
+    - blood wolf
+    - atheldalm
+  stone:
+    - alabaster
+    - andesite
+    - anjisis
+    - basalt
+    - belzune
+    - blackwater jet
+    - breccia
+    - diamondique
+    - dolomite
+    - felstone
+    - fulginode
+    - gabbro
+    - granite
+    - jade
+    - limestone
+    - marble
+    - obsidian
+    - onyx
+    - pumice
+    - quartzite
+    - sandstone
+    - schist
+    - serpentine
+    - soapstone
+    - travertine
+    - xenomite
+  bone:
+    - badger-bone
+    - barghest-bone
+    - bear-bone
+    - bison-bone
+    - blackened-bone
+    - bobcat-bone
+    - bulbous-bone
+    - caracal-bone
+    - charred-bone
+    - cougar-bone
+    - crocodile-bone
+    - crystal-bone
+    - deer-bone
+    - demonbone
+    - desumos-bone
+    - fae-bone
+    - frog-bone
+    - ghoul-bone
+    - goblin-bone
+    - horse-bone
+    - jackal-bone
+    - jaguar-bone
+    - kobold-bone
+    - lava drake-bone
+    - leucro-bone
+    - mammoth-bone
+    - moradu-bone
+    - morgawr-bone
+    - prereni-bone
+    - rat-bone
+    - reaver-bone
+    - rotting-bone
+    - serpent-bone
+    - sickle-bone
+    - sluagh-bone
+    - snow goblin-bone
+    - sprite-bone
+    - stalker-bone
+    - troll-bone
+    - wolf-bone
+    - wood drake-bone
+    - wraith-bone
+    - wyvern-bone
+    - zeltfish-bone
+    - zombie-bone
+    - fey-bone
+  wood:
+    - adderwood
+    - aformosia
+    - albarco
+    - alder
+    - alerce
+    - apple
+    - ash
+    - aspen
+    - avodire
+    - azurelle
+    - balsa
+    - bamboo
+    - birch
+    - bocote
+    - cedar
+    - cherry
+    - crabwood
+    - cypress
+    - durian
+    - ebony
+    - elm
+    - fir
+    - hemlock
+    - hickory
+    - ilomba
+    - ironwood
+    - kapok
+    - larch
+    - lelori
+    - macawood
+    - mahogany
+    - mangrove
+    - maple
+    - moabi
+    - oak
+    - osage
+    - pine
+    - ramin
+    - redwood
+    - rockwood
+    - rosewood
+    - sandalwood
+    - smokewood
+    - spruce
+    - tamarak
+    - teak
+    - walnut
+    - willow
+    - yew
+    - darkspine
+  cloth:
+    - burlap
+    - cotton
+    - electroweave
+    - faeweave
+    - felt
+    - jaspe
+    - khaddar
+    - linen
+    - silk
+    - wool
+    - ruazin wool
+    - ruazin
+  leather:
+    - amber-scale
+    - antelope-skin
+    - azure-scale
+    - badger-pelt
+    - bark-hide
+    - bear-pelt
+    - bison-hide
+    - black ape
+    - black goblin
+    - black leucro
+    - black-hide
+    - blood wolf
+    - blue-scale
+    - boar-hide
+    - boar-skin
+    - bronze-leucro
+    - brown poloh'izh
+    - brown-scale
+    - cave troll
+    - cloud-white
+    - clouded arzumos
+    - cobra-skin
+    - corrugated-hide
+    - crimson-scale
+    - crocodile-skin
+    - damaska boar
+    - dark-scale
+    - deer-skin
+    - demonscale
+    - desumos-pelt
+    - droluger-hide
+    - eel-skin
+    - firecat-skin
+    - frog-skin
+    - gargoyle-hide
+    - ghoul-skin
+    - goblin-hide
+    - goblin-skin
+    - gray-scale
+    - green-scale
+    - gryphon-pelt
+    - horse-hide
+    - hound-pelt
+    - inkhorne-skin
+    - jackal-pelt
+    - jaguar-pelt
+    - kobold-skin
+    - la'tami-hide
+    - lava drake-hide
+    - marble-hide
+    - morgawr-scale
+    - ogre-skin
+    - onyx-hide
+    - pivuh-skin
+    - prereni-skin
+    - puffy-white
+    - quartz-hide
+    - rat-pelt
+    - raven
+    - reaver-pelt
+    - red-leucro
+    - red-scale
+    - salt-encrusted
+    - seal-pelt
+    - serpent-skin
+    - serpentine-hide
+    - shalswar-hide
+    - sharkskin
+    - sheepskin
+    - silver-leucro
+    - sluagh-hide
+    - stalker-pelt
+    - storm-bull
+    - storm-scale
+    - troll-skin
+    - trollkin-hide
+    - viper-skin
+    - warcat-pelt
+    - white-pelt
+    - wolf-pelt
+    - wyvern-hide
+    - zombie-skin
+    - korograth-hide
+    - white fox pelt
+    - grey-scale
+    - rat-skin
+    - arzumos-pelt
+    - cougar-skin
+    - crusty barkhide
+    - black-leucro
+    - cougar-pelt
+    - black-goblin
+    - damaska-skin
+    - ape-pelt
+    - blood wolf pelt
+    - caracal-pelt
+    - bobcat-pelt
+
+keepers:
+  metal: Brachius
+  wood: Braxa
+  leather: Dehaka
+  cloth: Alaint
+  bone: Jang
+  stone: Tirax
+
+deeds:
+  metal:
+    - agonite
+    - atheldalm
+    - audrualm
+    - coralite
+    - damite
+    - glaes
+    - gold
+    - haledroth
+    - haralun
+    - icesteel
+    - indurium
+    - kadepa
+    - kelpzyte
+    - kertig
+    - kiralan
+    - krakenite
+    - loimic
+    - lumium
+    - platinum
+    - quelium
+    - selatila
+    - silversteel
+    - telothian
+    - tin
+    - tomiek
+    - tyrium
+    - vardite
+  wood:
+    - avodire
+    - bloodwood
+    - copperwood
+    - crabwood
+    - darkspine
+    - diamondwood
+    - dragonwood
+    - felwood
+    - finivire
+    - ghostspine
+    - goldwood
+    - greenheart
+    - ironwood
+    - lelori
+    - macawood
+    - mistwood
+    - rockwood
+    - silverwood
+    - wood
+  leather:
+    - demonscale
+    - mammoth-hide
+    - puffy-white
+    - serpentine-hide
+    - bark
+    - crusty
+    - cloud-white
+    - corrugated
+    - diamond-hide
+    - korograth
+    - morgawr-scale
+    - punka
+    - shadowleaf
+    - ramin
+  cloth:
+    - arzumodine
+    - bourde
+    - dergatine
+    - dragonar
+    - electroweave
+    - faeweave
+    - farandine
+    - imperial
+    - jaspe
+    - khaddar
+    - ruazin
+    - steelsilk
+    - titanese
+    - zenganne
+  bone:
+    - blackened-bone
+    - bulbous-bone
+    - charred-bone
+    - crystal-bone
+    - demonbone
+    - dragon-bone
+    - fae-bone
+    - fey-bone
+    - mammoth-bone
+    - moradu-bone
+    - morgawr-bone
+    - sickle-bone
+    - sprite-bone
+    - wraith-bone
+  stone:
+    - anjisis
+    - blackwater
+    - diamondique
+    - felstone
+    - fulginode
+    - xenomite

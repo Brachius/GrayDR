@@ -1,0 +1,46 @@
+manifest_version: 1
+script: {id: walkingastro, label: Walking Astrology, section: magic, section_label: Magic, section_order: 82}
+activity:
+  label: Walking astrology
+  description: "Astrology on the side while you hunt or craft: about every three and a half minutes, or when the last observation is pondered, it buffs, takes the telescope out, centres it on a constellation for the time of day, peers, and predicts when a pool is full."
+  argument_help: Optional "debug" prints the toggle states and each decision.
+  argument_example: debug
+fields:
+  - id: activities.walkingastro_startup_delay
+    type: integer
+    scope: both
+    label: Startup delay (seconds)
+    help: Seconds to wait before the first observation, so the script can start with the others.
+    minimum: 0
+    default: 0
+  - id: activities.walkingastro_use_tools
+    type: boolean
+    scope: both
+    label: Predict with the divination tool or bones
+    help: Use the configured divination bones or tool (Astrology page) for predictions instead of "predict future".
+    default: false
+  - id: activities.walkingastro_use_partial_pools
+    type: boolean
+    scope: both
+    label: Predict from partial pools
+    help: Predict as soon as an observation adds to a pool, not only when the pool is full.
+    default: false
+  - id: activities.walkingastro_predict_regardless_of_mindstate
+    type: boolean
+    scope: both
+    label: Predict even when Astrology is above mind state 25
+    help: Keeps predicting for passive tool bonding; pair with partial pools off.
+    default: false
+  - id: activities.walkingastro_analyze_divination_tool
+    type: boolean
+    scope: both
+    label: Analyze the divination tool after every prediction
+    help: Only useful for prediction tracking; no in-game benefit.
+    default: false
+  - id: activities.walkingastro_no_use_scripts
+    type: array
+    scope: both
+    label: Do not observe while these scripts run
+    help: Script names that must not be interrupted by a telescope observation.
+    items: {type: string}
+    default: [alchemy, astrology, athletics, bescort, burgle, buff, carve, combat-trainer, craft, enchant, faskinner, first-aid, forge, go2, hunting-buddy, mech-lore, performance, pick, remedy, safe-room, sew, shape, smelt, smith, steal, study-art, tinker, workorders]

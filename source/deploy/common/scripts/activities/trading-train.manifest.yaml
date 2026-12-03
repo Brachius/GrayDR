@@ -1,0 +1,76 @@
+manifest_version: 1
+script: {id: trading-train, label: Trading Training, section_order: 94, guilds: [Trader]}
+activity:
+  label: Trading Training
+  description: "Trader training: services the Trader kiosk first when one is set up (the crystalline pouches it taps sell with the rest), sells the profit pouches, then runs Mags's nuloe-stem task loop until the skill is done."
+fields:
+  - id: activities.trading_train
+    type: object
+    scope: both
+    label: Trader pouch and task training
+    properties:
+      guild: {type: string, required: true, label: Guild, default: Trader}
+      profit_pouch_adjectives:
+        type: array
+        required: true
+        label: Profit-pouch adjectives
+        items: {type: string}
+      profit_pouch_containers:
+        type: array
+        required: true
+        label: Profit-pouch containers
+        items: {type: string}
+      bags_to_open_and_close:
+        type: array
+        required: true
+        label: Loot bags opened and restored
+        items: {type: string}
+      gem_buyer_room: {type: integer, required: true, minimum: 1, label: Gem buyer room}
+      gem_buyer_entry: {type: string, required: true, label: Gem buyer entry command, default: go door}
+      mags_name: {type: string, required: true, label: Task NPC, default: mags}
+      mags_room: {type: integer, required: true, minimum: 1, label: Mags room}
+      forage_room: {type: integer, required: true, minimum: 1, label: Nuloe forage room}
+      combat_abort_room: {type: integer, required: true, minimum: 1, label: Combat-abort room}
+      task_container: {type: string, required: true, label: Nuloe-stem container, default: backpack}
+      training_pouch: {type: string, required: true, label: Training pouch, default: suede pouch}
+      training_pouch_source: {type: string, required: true, label: Unappraised-pouch container, default: backpack}
+      training_pouch_processed: {type: string, required: true, label: Appraised-pouch container, default: haversack}
+      finesse_spell:
+        type: object
+        required: true
+        label: Finesse spell
+        help: Spell used here, the same block as a Buffs spell.
+        properties:
+          name: {type: string, label: Spell name, help: Full spell name such as Blend or Essence of Yew., order: 1}
+          mana: {type: integer, label: Preparation mana, help: Mana placed directly into the spell preparation. For a tattoo enter the tattoo's fixed base mana., minimum: 1, order: 2}
+          cambrinth: {type: array, label: Cambrinth charge amounts, help: Ordered mana amounts charged into the shared Magic cambrinth item before each cast., order: 3, always_expanded: true, items: {type: integer, minimum: 1, label: Charge amount, help: Mana charged in this step.}}
+          symbiosis: {type: boolean, label: Use Symbiosis, help: Prepare the selected Symbiosis with this training spell., order: 4}
+          tattoo: {type: boolean, label: Cast from tattoo, help: Invoke this spell from a tattoo instead of preparing it normally., order: 5}
+          abbrev: {type: string, label: Custom abbreviation, help: Optional spell abbreviation override. Leave unset to derive it from packaged spell data., order: 20, advanced: true}
+          use_auto_mana: {type: boolean, label: Use automatic mana, help: Advanced legacy option. The persistent trainer normally requires this to remain No., order: 21, advanced: true}
+          ritual: {type: boolean, label: Ritual spell, help: Mark a ritual spell that requires ritual preparation behavior., order: 22, advanced: true}
+          runestone: {type: string, label: Runestone, help: Exact runestone item used to cast this spell., order: 23, advanced: true}
+      kiosk_enabled: {type: boolean, default: false, label: Trader kiosk - keep a kiosk up and sell through it}
+      kiosk_room: {type: integer, minimum: 1, default: 2030017, label: Kiosk room (a cast MOVES the kiosk here)}
+      kiosk_markup: {type: integer, minimum: -10, maximum: 80, default: -10, label: Kiosk markup percent (5 percent steps from -10 to 80)}
+      kiosk_reserve_plats: {type: integer, minimum: 0, default: 200, label: Kiosk platinum Kronars to keep in reserve}
+      kiosk_refill_threshold_plats: {type: integer, minimum: 0, default: 0, label: Kiosk top-up only when the reserve is short by more than this many plats}
+      kiosk_bank_room: {type: integer, minimum: 1, default: 19104, label: Kiosk bank room for Kronars (Crossing)}
+      kiosk_refresh_when_below_minutes: {type: integer, minimum: 5, default: 60, label: Kiosk refresh when fewer minutes than this remain}
+      kiosk_tessera_container: {type: string, default: backpack, label: Container the tessera lives in}
+      kiosk_furrier_room: {type: integer, minimum: 1, default: 2014542, label: Furrier room for crystalline bundles}
+      kiosk_spell:
+        type: object
+        required: false
+        label: Kiosk spell (Prosperity in Absentia)
+        help: Spell used here, the same block as a Buffs spell.
+        properties:
+          name: {type: string, label: Spell name, help: Full spell name such as Blend or Essence of Yew., order: 1}
+          mana: {type: integer, label: Preparation mana, help: Mana placed directly into the spell preparation. For a tattoo enter the tattoo's fixed base mana., minimum: 1, order: 2}
+          cambrinth: {type: array, label: Cambrinth charge amounts, help: Ordered mana amounts charged into the shared Magic cambrinth item before each cast., order: 3, always_expanded: true, items: {type: integer, minimum: 1, label: Charge amount, help: Mana charged in this step.}}
+          symbiosis: {type: boolean, label: Use Symbiosis, help: Prepare the selected Symbiosis with this training spell., order: 4}
+          tattoo: {type: boolean, label: Cast from tattoo, help: Invoke this spell from a tattoo instead of preparing it normally., order: 5}
+          abbrev: {type: string, label: Custom abbreviation, help: Optional spell abbreviation override. Leave unset to derive it from packaged spell data., order: 20, advanced: true}
+          use_auto_mana: {type: boolean, label: Use automatic mana, help: Advanced legacy option. The persistent trainer normally requires this to remain No., order: 21, advanced: true}
+          ritual: {type: boolean, label: Ritual spell, help: Mark a ritual spell that requires ritual preparation behavior., order: 22, advanced: true}
+          runestone: {type: string, label: Runestone, help: Exact runestone item used to cast this spell., order: 23, advanced: true}

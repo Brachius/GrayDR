@@ -1,0 +1,15 @@
+You go southwest.
+<nav rm='2114252'/>
+<streamWindow id='main' title='Story' subtitle=" - [Wyvern Mountain, Snowy Ascent] (2114252)" location='center' target='drop'/>
+<streamWindow id='room' title='Room' subtitle=" - [Wyvern Mountain, Snowy Ascent] (2114252)" location='center' target='drop' ifClosed='' resident='true'/>
+<component id='room desc'>Thick layers of jagged slate stick out horizontally from the cliff, their flat surfaces creating a natural stairway on the mountainside.  A large cluster of broken icicles lies in a pile next to one of the steps, somewhat resembling an elaborate natural crystal formation.  Clear rime forms on the wind-blasted side of rocks, where snow and ice cascade from high stone terraces to land in soft heaps.</component>
+<component id='room objs'>You also see <pushBold/>an ice archon<popBold/>, an icy sword, <pushBold/>an ice archon<popBold/>, a dense unnatural fog, an icy sword, <pushBold/>an ice archon<popBold/>, an icy sword and <pushBold/>an ice archon<popBold/> that is lying down.</component>
+<component id='room players'>Also here: Isthu'rath'a Saar'adu Kzin who has a fiery visage.</component>
+<component id='room exits'>Obvious paths: obscured by a thick fog<compass></compass></component>
+<component id='room extra'></component>
+<resource picture="0"/><style id="roomName" />[Wyvern Mountain, Snowy Ascent] (2114252)
+<style id=""/><preset id='roomDesc'>Thick layers of jagged slate stick out horizontally from the cliff, their flat surfaces creating a natural stairway on the mountainside.  A large cluster of broken icicles lies in a pile next to one of the steps, somewhat resembling an elaborate natural crystal formation.  Clear rime forms on the wind-blasted side of rocks, where snow and ice cascade from high stone terraces to land in soft heaps.</preset>  You also see <pushBold/>an ice archon<popBold/>, an icy sword, <pushBold/>an ice archon<popBold/>, a dense unnatural fog, an icy sword, <pushBold/>an ice archon<popBold/>, an icy sword and <pushBold/>an ice archon<popBold/> that is lying down.
+Also here: Isthu'rath'a Saar'adu Kzin who has a fiery visage.
+Obvious paths: obscured by a thick fog
+<compass></compass><component id='room players'>Also here: Isthu'rath'a Saar'adu Kzin who has a fiery visage.</component>
+<prompt time="1788884538">&gt;</prompt>

@@ -1,0 +1,45 @@
+manifest_version: 1
+script: {id: healme, label: Healme, section: healing, section_label: Healing, section_order: 100}
+activity:
+  label: Healme
+  description: "Empath self-healing: works through your wounds, scars, poison and disease with your healing spells, and brings vitality back, in the order of severity."
+fields:
+  - id: activities.healme
+    type: object
+    scope: both
+    label: Empath self-healing
+    properties:
+      health_threshold: {type: integer, minimum: 0, maximum: 100, label: Minimum vitality percent, default: 60}
+      severity_threshold: {type: integer, minimum: 0, maximum: 13, label: Minimum wound severity, default: 0}
+      max_wounds_to_tend_while_prep_spells: {type: integer, minimum: 0, label: Wounds tended while preparing, default: 1}
+      max_wounds_to_heal_between_perceives: {type: integer, minimum: 1, label: Wounds healed between perceives, default: 3}
+      debug: {type: boolean, label: Debug output, default: false}
+      spells:
+        type: map
+        required: true
+        label: Healing spells
+        values:
+          type: object
+          properties:
+            name: {type: string, label: Spell name}
+            abbrev: {type: string, label: Spell abbreviation}
+            mana: {type: integer, minimum: 1}
+            use_auto_mana: {type: boolean}
+            symbiosis: {type: boolean}
+            ritual: {type: boolean}
+            tattoo: {type: boolean}
+            runestone: {type: string}
+            prep: {type: string}
+            prep_type: {type: string}
+            prep_time: {type: number, minimum: 0}
+            cast: {type: string}
+            before: {type: array, items: {type: string}}
+            after: {type: array, items: {type: string}}
+            cambrinth: {type: any}
+      cast:
+        type: object
+        required: true
+        label: Healing cast settings
+        properties:
+          use_harness_when_arcana_locked: {type: boolean}
+          custom_spell_prep: {type: string}

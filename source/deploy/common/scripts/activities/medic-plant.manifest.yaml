@@ -1,0 +1,5 @@
+manifest_version: 1
+script: {id: medic-plant, label: Medic Plant, section: healing, section_label: Healing, section_order: 100}
+activity:
+  label: Medic Plant
+  description: "Maintains and fully drains the Empath's bonded vela'tohr plant in the medic room."

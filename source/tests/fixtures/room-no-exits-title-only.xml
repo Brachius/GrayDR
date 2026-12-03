@@ -1,0 +1,10 @@
+<streamWindow id='main' title='Story' subtitle=' - [An Empty Clearing] (2099002)'/>
+<component id='room desc'>A quiet clearing rests beneath old trees.</component>
+<component id='room objs'></component>
+<component id='room players'></component>
+<component id='room exits'>Obvious exits: none.</component>
+<component id='room extra'></component>
+<resource picture='0'/><style id='roomName' />[An Empty Clearing] (2099002)
+<style id=''/><preset id='roomDesc'>A quiet clearing rests beneath old trees.</preset>
+Obvious exits: none.
+<prompt time='1700000030'>s&gt;</prompt>

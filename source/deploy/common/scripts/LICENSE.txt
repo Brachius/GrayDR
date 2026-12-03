@@ -1,0 +1,13 @@
+The scripts in this folder are free software: you can redistribute them
+and/or modify them under the terms of the GNU General Public License,
+version 2, as published by the Free Software Foundation. The full text is in
+the licenses folder of the GrayDR release (licenses\GPL-2.0.txt).
+
+Many of these scripts are Lua ports of the community Lich scripts
+(dr-scripts, https://github.com/elanthia-online/dr-scripts), which are
+licensed under the GPL version 2.
+
+These scripts are distributed in the hope that they will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+details.

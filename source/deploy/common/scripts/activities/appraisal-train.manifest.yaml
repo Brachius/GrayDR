@@ -1,0 +1,10 @@
+manifest_version: 1
+script: {id: appraisal-train, label: Appraisal Training}
+activity:
+  label: Appraisal training
+  description: "Appraisal to mind lock: walks to The Broken Blade hallway and assesses a fiddle over and over, playing the zills between assesses until Performance is mind locked too."
+master_train:
+  options:
+    type: object
+    properties:
+      require_gear_set: {type: string, label: Required gear set}

@@ -1,0 +1,24 @@
+# The game's skill names, grouped the way the EXP window groups them.
+# This is the one list the scripts and the configuration check read: a
+# name in a setting (Stop on, the Tarantula cutoff, Weapon training,
+# Combat teaching skill, ...) is accepted only when it is written here
+# exactly as the game prints it (capitals and spaces matter).
+#
+# Edit this file when the game adds or renames a skill. Scripts read it
+# each time they start (no relaunch). Mechanical Lore is not listed: the
+# game removed it. Primary Magic is the EXP window's name for a guild's
+# own magic skill and is accepted for that reason.
+#
+# Backups of this file: D:\LUABackup\data-files
+
+skillsets:
+  Armor: [Shield Usage, Light Armor, Chain Armor, Brigandine, Plate Armor, Defending, Conviction]
+  Weapon: [Parry Ability, Small Edged, Large Edged, Twohanded Edged, Small Blunt, Large Blunt, Twohanded Blunt, Slings, Bow, Crossbow, Staves, Polearms, Light Thrown, Heavy Thrown, Brawling, Offhand Weapon, Melee Mastery, Missile Mastery, Expertise]
+  Magic: [Primary Magic, Lunar Magic, Holy Magic, Life Magic, Elemental Magic, Arcane Magic, Inner Magic, Inner Fire, Attunement, Arcana, Targeted Magic, Augmentation, Debilitation, Utility, Warding, Sorcery, Astrology, Summoning, Theurgy]
+  Survival: [Evasion, Athletics, Perception, Stealth, Locksmithing, Thievery, First Aid, Outdoorsmanship, Skinning, Instinct, Backstab, Thanatology]
+  Lore: [Forging, Engineering, Outfitting, Alchemy, Enchanting, Scholarship, Appraisal, Bardic Lore, Trading, Performance, Tactics, Empathy]
+
+# Skills trained by swinging or firing a weapon. When one of these is in a
+# Stop on list or a Tarantula cutoff, Weapon training must name a weapon
+# for it, or the hunt can never train it to the cutoff.
+trained_with_weapons: [Small Edged, Large Edged, Twohanded Edged, Small Blunt, Large Blunt, Twohanded Blunt, Slings, Bow, Crossbow, Staves, Polearms, Light Thrown, Heavy Thrown, Brawling, Offhand Weapon]

@@ -1,0 +1,136 @@
+manifest_version: 1
+script: {id: workorders, label: Work Orders, section: crafting, section_label: Crafting, section_order: 110}
+activity:
+  label: Work Orders
+  description: "Work orders from start to finish: asks the discipline's NPC for an order, buys the stock, makes each item with the discipline's own script, bundles the pieces into the logbook, turns it in, and can repair the tools afterwards."
+  argument_help: Discipline plus optional repair, turnin, or continue (resume the order the logbook is already tracking).
+  argument_example: tailoring
+  argument_choices: [blacksmithing, armorsmithing, weaponsmithing, tailoring, shaping, carving, tinkering, remedies, artificing, repair, turnin, continue]
+fields:
+  - {id: workorders.min_items, type: integer, scope: both, label: Minimum order size accepted, minimum: 1, default: 2}
+  - {id: workorders.max_items, type: integer, scope: both, label: Maximum order size accepted, minimum: 1, default: 2}
+  - {id: workorders.cash_on_hand_platinum, type: integer, scope: both, label: Platinum kept on hand for stock, help: "Whole platinum kept on hand for crafting materials. When a crafting script is short it goes to the bank, deposits all, and withdraws this much platinum (more only when one purchase costs more).", minimum: 1, default: 1}
+  - id: workorders.diff
+    type: object
+    scope: both
+    label: Work order difficulty
+    help: Choose one default for every discipline, then enable only the discipline overrides that should differ.
+    properties:
+      default: {type: enum, required: true, label: All disciplines, choices: [challenging, easy, hard], default: challenging}
+      blacksmithing: {type: enum, label: Blacksmithing override, choices: [challenging, easy, hard], default: challenging}
+      armorsmithing: {type: enum, label: Armorsmithing override, choices: [challenging, easy, hard], default: challenging}
+      weaponsmithing: {type: enum, label: Weaponsmithing override, choices: [challenging, easy, hard], default: challenging}
+      tailoring: {type: enum, label: Tailoring override, choices: [challenging, easy, hard], default: challenging}
+      shaping: {type: enum, label: Shaping override, choices: [challenging, easy, hard], default: challenging}
+      carving: {type: enum, label: Carving override, choices: [challenging, easy, hard], default: challenging}
+      tinkering: {type: enum, label: Tinkering override, choices: [challenging, easy, hard], default: challenging}
+      remedies: {type: enum, label: Remedies override, choices: [challenging, easy, hard], default: challenging}
+      artificing: {type: enum, label: Artificing override, choices: [challenging, easy, hard], default: challenging}
+  - id: workorders.recipes
+    type: object
+    scope: both
+    label: Accepted recipes per discipline
+    help: Optional recipe-name allow-lists. Leave a discipline unset to accept all of its work-order recipes.
+    properties:
+      blacksmithing: {type: array, label: Blacksmithing, items: {type: string}}
+      armorsmithing: {type: array, label: Armorsmithing, items: {type: string}}
+      weaponsmithing: {type: array, label: Weaponsmithing, items: {type: string}}
+      tailoring: {type: array, label: Tailoring, items: {type: string}}
+      shaping: {type: array, label: Shaping, items: {type: string}}
+      carving: {type: array, label: Carving, items: {type: string}}
+      tinkering: {type: array, label: Tinkering, items: {type: string}}
+      remedies: {type: array, label: Remedies, items: {type: string}}
+      artificing: {type: array, label: Artificing, items: {type: string}}
+  - {id: workorders.craft_max_mindstate, type: integer, scope: both, label: Skip crafting above this mindstate, minimum: 0, maximum: 34, default: 34}
+  - {id: workorders.retain_crafting_materials, type: boolean, scope: both, label: Keep leftover materials, default: false}
+  - {id: workorders.repair, type: boolean, scope: both, label: Repair tools after each order, default: false}
+  - id: workorders.no_repair_tools
+    type: array
+    scope: both
+    label: Tools never sent for repair
+    items: {type: string}
+  - {id: workorders.repair_own_tools, type: boolean, scope: both, label: Repair with own brush and oil, default: false}
+  - {id: workorders.force_heal, type: boolean, scope: both, label: Heal at safe room before starting, default: false}
+  - {id: workorders.carving_material_type, type: choice, scope: both, label: Carving material family, choices: [stone, bone], default: stone}
+  - id: workorders.materials
+    type: object
+    scope: both
+    label: Work order stock materials
+    help: Stock material bought for each crafting family. Defaults match the original workorders script.
+    properties:
+      fabric_type:
+        type: enum
+        label: Fabric
+        default: burlap
+        choices:
+          - {value: burlap, label: Burlap — 10 yards}
+          - {value: linen, label: Linen — 10 yards}
+          - {value: wool, label: Wool — 10 yards}
+          - {value: silk, label: Silk — 10 yards}
+      knit_type:
+        type: enum
+        label: Knitting material
+        default: yarn
+        choices:
+          - {value: yarn, label: Yarn — 100 yards}
+          - {value: thread, label: Thread — 100 yards}
+      metal_type:
+        type: enum
+        label: Forging metal stock
+        default: bronze
+        choices:
+          - {value: bronze, label: Bronze — 5 volumes}
+          - {value: bronze50, label: Bronze — 50 volumes}
+          - {value: bronze100, label: Bronze — 100 volumes}
+          - {value: bronze200, label: Bronze — 200 volumes}
+          - {value: steel, label: Steel — 10 volumes}
+          - {value: steel50, label: Steel — 50 volumes}
+          - {value: steel100, label: Steel — 100 volumes}
+          - {value: steel200, label: Steel — 200 volumes}
+          - {value: iron50, label: Iron — 50 volumes}
+          - {value: iron100, label: Iron — 100 volumes}
+          - {value: iron200, label: Iron — 200 volumes}
+          - {value: tin50, label: Tin — 50 volumes}
+          - {value: tin100, label: Tin — 100 volumes}
+      mechanism_ingot_type:
+        type: enum
+        label: Mechanism metal stock
+        default: bronze
+        choices:
+          - {value: bronze, label: Bronze — 5 volumes}
+          - {value: bronze50, label: Bronze — 50 volumes}
+          - {value: bronze100, label: Bronze — 100 volumes}
+          - {value: bronze200, label: Bronze — 200 volumes}
+          - {value: steel, label: Steel — 10 volumes}
+          - {value: steel50, label: Steel — 50 volumes}
+          - {value: steel100, label: Steel — 100 volumes}
+          - {value: steel200, label: Steel — 200 volumes}
+          - {value: iron50, label: Iron — 50 volumes}
+          - {value: iron100, label: Iron — 100 volumes}
+          - {value: iron200, label: Iron — 200 volumes}
+          - {value: tin50, label: Tin — 50 volumes}
+          - {value: tin100, label: Tin — 100 volumes}
+      wood_type:
+        type: enum
+        label: Wood
+        default: maple
+        choices:
+          - {value: pine, label: Pine — 5 volumes}
+          - {value: maple, label: Maple — 5 volumes}
+          - {value: balsa, label: Balsa — 10 volumes}
+      stone_type:
+        type: enum
+        label: Stone
+        default: alabaster
+        choices:
+          - {value: alabaster, label: Alabaster — 3 volumes}
+          - {value: granite, label: Granite — 3 volumes}
+          - {value: marble, label: Marble — 3 volumes}
+      bone_type:
+        type: enum
+        label: Bone
+        default: wolf
+        choices:
+          - {value: deer, label: Deer bone — 10 volumes}
+          - {value: wolf, label: Wolf bone — 10 volumes}
+  - {id: crafting.outfitting_room, type: integer, refers: room, scope: both, label: Private outfitting room override, minimum: 0, default: 0}

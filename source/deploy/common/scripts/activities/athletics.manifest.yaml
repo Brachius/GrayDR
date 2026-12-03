@@ -1,0 +1,21 @@
+manifest_version: 1
+script: {id: athletics, label: Athletics, section: athletics, section_label: Athletics, section_order: 170}
+activity:
+  label: Athletics
+  description: "Trains Athletics to a goal on a chosen route (wyvern, xalas, undergondola, cliffs) or in place with a rope, then comes back."
+  argument_choices: [max, stationary, skip_magic, wyvern, xalas, undergondola, cliffs]
+  argument_help: max trains to 32 of 34 (otherwise 15 points up, capped at 29); stationary trains in place; skip_magic skips the buffs; wyvern, xalas, undergondola or cliffs picks the route instead of the Athletics route setting.
+master_train:
+  options:
+    type: object
+    properties:
+      sacrifice: {type: boolean, label: Sacrifice Athletics and train again}
+      require_gear_set: {type: string, label: Required gear set}
+fields:
+  - {id: activities.athletics_town, type: text, scope: both, label: Athletics town, default: ""}
+  - {id: activities.athletics_climbing_target, type: text, scope: both, label: Climbing target, default: practice rope}
+  - {id: activities.athletics_swimming_target, type: text, scope: both, label: Swimming target, default: river}
+  - {id: activities.athletics_have_climbing_rope, type: boolean, scope: both, label: Carry a climbing rope, default: false}
+  - {id: activities.athletics_climbing_rope_adjective, type: text, scope: both, label: Climbing rope adjective, default: climbing}
+  - {id: activities.athletics_outdoorsmanship_rooms, type: text, scope: both, label: Outdoorsmanship room IDs, help: Semicolon-delimited stable room IDs., default: ""}
+  - {id: activities.athletics_avoid_justice, type: boolean, scope: both, label: Avoid justice areas, default: false}

@@ -1,0 +1,3416 @@
+# GrayDR spell registry — THE one spell file (2026-09-17).
+# Every spell a script may cast is listed here; a name that is not here (or
+# under `abilities`) stops the script loudly. Edit freely; the library reads
+# this file on the next script start (project copy first, package copy as
+# the fallback). Messages were gathered from live normal logs 2026-09-10 ..
+# 2026-09-17, lines Brachius captured by hand, and Elanthipedia (guild/skill).
+#
+# Fields per spell
+#   abbrev:    the game's abbreviation (PREPARE <abbrev> <mana>)
+#   mana:      default prep mana when the character's configuration gives none
+#   mana_type: life / holy / elemental / lunar / arcane / ap (Analogous Patterns)
+#   prep:      prepare | target (Targeted Magic builds a target pattern)
+#   targeted:  true = cast at a creature (Targeted Magic / Debilitation); the
+#              target-lost failure lines apply and the offensive_spells section
+#              is where it belongs
+#   cyclic:    true = one-at-a-time cyclic (others are released first; the
+#              "mental strain of initiating a cyclic spell so recently" line
+#              is retried)
+#   ritual:    true = ritual spell (focus, fixed prep time)
+#   release_after_training: true = the magic trainers (utility / warding /
+#              augmentation) RELEASE this spell at their wind-down; absent =
+#              leave it up (Brachius's list 2026-09-22: most training spells are
+#              worth keeping; Heal was being released on every .gka)
+#   release:   lines that mean RELEASE of this spell worked; the spell's
+#              wear_off lines count too. A release sent from a before/after
+#              command list ("release shadowling") uses them as well.
+#   release_word: the word RELEASE takes when the spell's name does not
+#              (Essence of Yew: 'release ey' works, the full name answers
+#              'Release what?'; Sanyu Lyba is the reverse, so no default)
+#   harmless:  true = the hunt may cast it when offense is not allowed
+#   autocast:  false = the game does not fire this spell by itself even with
+#              AUTOCAST on (2026-09-24: every character has autocast on; a
+#              plain cast is never sent, the library waits for the outcome
+#              line). Set it on a spell the game turned out not to fire.
+#   invisibility / triggers_justice / expire: Lich flags some scripts read
+#   success:   the lines that mean THE CAST LANDED. The wait for a cast ends
+#              the moment any of these arrives. Each entry is matched as a
+#              literal fragment anywhere in a line (whitespace-flexible), so a
+#              line whose wording varies (creature name, orb name, colour) is
+#              written as its stable part only — see Blur, Stun Foe, Osrel
+#              Meraud. Add a line, never a regex.
+#   refresh:   lines seen ONLY when recast while the spell is already active.
+#              "same" = the game prints the identical success line. Also a
+#              success verdict.
+#   failure:   spell-specific failure lines (only Osrel Meraud today). The
+#              universal ones (no spell prepared, backfire, target lost,
+#              cyclic strain, fatigue, skill, interference, unknown spell) live
+#              in the library and never need repeating here.
+#   hunt_suppress: lines meaning the spell cannot work where the hunt is. The
+#              hunt drops the spell from its buff list for the rest of that
+#              hunt at once and says so; any other script counts the line as
+#              a failed cast. (Swirling Winds' bubbles, 2026-09-26.)
+#   wear_off:  the expiry line (informational). For spells that auto-release
+#              on recast this line immediately precedes the success line.
+#   metaspell: true = a metaspell (modifies another spell, never prepared or
+#              cast by a script); such an entry may have no skill or abbrev
+#   note:      anything a matcher must know.
+#   cast_by:   which scripts cast it (informational).
+# Symbiosis and orb-link lines are in the `modifiers` section; they are NOT
+# cast-success lines. Barbarian forms/berserks/meditations are under
+# `abilities` (activated by their own command, no prepare/cast).
+# Data Editor 2026-10-27 04:44: changed Fire Rain
+
+spells:
+
+  # ---------------------------------------------------------------- Empath
+  Aggressive Stance:
+    guild: Empath
+    skill: Augmentation
+    abbrev: "AGS"
+    mana: 5
+    mana_type: life
+    prep: prepare
+    recast: 1
+    harmless: true
+    cast_by: [Alaint (buffs)]
+    success:
+      - "Your body tenses with a burning, stressful ache as you take on a physiological stance better prepared for combat."
+    refresh:
+      - "Your body abruptly adjusts its stance, causing your heart to skip a beat."
+
+  Embrace of the Vela'Tohr:
+    guild: Empath
+    skill: Utility
+    abbrev: "EV"
+    mana: 300
+    mana_type: life
+    prep: prepare
+    recast: 5
+    ritual: true
+    harmless: true
+    cast_by: [Alaint (buffs)]
+    success:
+      - "As you gesture an ethereal vela'tohr plant forms and grows before you."
+    refresh: same
+    wear_off: "An ethereal vela'tohr plant wilts and fades."
+
+  Fountain of Creation:
+    guild: Empath
+    skill: Utility
+    abbrev: "FOC"
+    mana: 30
+    mana_type: life
+    prep: prepare
+    harmless: true
+    expire: "You no longer feel especially strained from invoking the Fountain of Creation"
+    cast_by: [Alaint (master-train)]
+    note: "heal; two wordings (trickles/rivulets) share this fragment; no active state, no refresh"
+    success:
+      - "spring up from under your feet, enwreathing you with a cool, soothing glow."
+      - "You feel the pattern activate and surge into your body, but it just as quickly collapses as it fails to find any wounds."
+
+  Heal:
+    guild: Empath
+    skill: Utility
+    abbrev: "heal"
+    mana: 15
+    mana_type: life
+    prep: prepare
+    recast: 1
+    harmless: true
+    cast_by: [Alaint (buffs)]
+    success:
+      - "A wave of feverish heat settles into your flesh, the momentary surge of discomfort subsiding slowly into a warm feeling of heightened sensation."
+    refresh:
+      - "A prickly stinging steals through your body as the fresh healing matrix attempts to displace the previous one."
+
+  Iron Constitution:
+    guild: Empath
+    skill: Warding
+    abbrev: "IC"
+    mana: 5
+    mana_type: life
+    prep: prepare
+    recast: 1
+    harmless: true
+    cast_by: [Alaint (buffs)]
+    success:
+      - "The pattern secretes a liquid, dusky light which cascades down your body like thick honey, numbing your skin as it covers you from head to toe before thinning out."
+    refresh: same
+    wear_off: "Your skin loses its protective numbness."
+
+  Perseverance of Peri'el:
+    guild: Empath
+    skill: Warding
+    abbrev: "POP"
+    mana: 300
+    mana_type: life
+    prep: prepare
+    recast: 5
+    ritual: true
+    harmless: true
+    cast_by: [Alaint (buffs)]
+    success:
+      - "You take a few calming breaths, allowing the pattern settle deep within you, creating an inner reserve of vitality."
+    refresh: same
+    wear_off: "You feel the Perseverance of Peri'el pattern diminish and fade away."
+
+  Regenerate:
+    guild: Empath
+    skill: Utility
+    abbrev: "regenerate"
+    mana: 5
+    mana_type: life
+    prep: prepare
+    recast: -1
+    cyclic: true
+    harmless: true
+    cast_by: [Alaint (buffs)]
+    note: cyclic
+    success:
+      - "Rutilant sparks of light encircle you, bathing you in a warm glow as your body begins to tingle with energy."
+    refresh: same
+
+  Vigor:
+    guild: Empath
+    skill: Augmentation
+    abbrev: "VIGOR"
+    mana: 15
+    mana_type: life
+    prep: prepare
+    recast: 1
+    harmless: true
+    cast_by: [Brachius (buffs)]
+    success:
+      - "You close your eyes, drawing on the vitality of your surroundings to enhance yourself. You settle into a graceful stance, able to act more quickly and strongly than usual."
+      # Cast at a pet (Alaint 2026-10-07, "cast warrior"): "...to enhance a
+      # wiry alfar warrior.  It settles into a graceful stance..."
+      - "drawing on the vitality of your surroundings to enhance a"
+    refresh: same
+    autocast: false
+    release_after_training: false
+
+  Lethargy:
+    guild: Empath
+    skill: Debilitation
+    abbrev: "LETHARGY"
+    mana: 1
+    mana_type: life
+    prep: prepare
+    targeted: true
+    harmless: true
+    cast_by: [Alaint (hunt)]
+    note: "targeted; the LAUNCH line is the success (Alaint live 2026-09-17); the lethargy result line follows later or not at all (resisted)"
+    success:
+      - "Red tendrils shoot from your fingertips and arc towards"
+      - "continues to move with a curious lethargy, as if there was some invisible weight on it."
+
+  Paralysis:
+    guild: Empath
+    skill: Targeted Magic
+    abbrev: "PARALYSIS"
+    mana: 2
+    mana_type: life
+    prep: target
+    targeted: true
+    harmless: true
+    cast_by: [Alaint (hunt)]
+    note: "targeted; the LAUNCH line is the success (Alaint log 2026-09-16, Elanthipedia); the two result lines may not arrive at all (resisted)"
+    success:
+      - "A stream of translucent, golden energy shoots from the palm of your hand towards"
+      - "It looks like it just might fall over!"
+      - "It suddenly topples to the ground!"
+
+  # ---------------------------------------------------------------- Ranger
+  Bear Strength:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "BES"
+    mana: 5
+    mana_type: life
+    prep: prepare
+    recast: -1
+    cyclic: true
+    cast_by: [Brachius (buffs)]
+    note: cyclic
+    success:
+      - "You feel stronger and heartier as the spirit of the bear builds within you."
+    refresh: same
+
+  Blend:
+    release_after_training: true
+    guild: Ranger
+    skill: Utility
+    abbrev: "Blend"
+    mana: 15
+    mana_type: life
+    prep: prepare
+    recast: 1
+    invisibility: true
+    cast_by: [Brachius (buffs)]
+    success:
+      - "You blend smoothly into your surroundings, making yourself unseen."
+    refresh: same
+    wear_off: "You reveal yourself."
+
+  Bloodthorns:
+    guild: Ranger
+    skill: Warding
+    abbrev: "blood"
+    mana: 300
+    mana_type: life
+    prep: prepare
+    recast: 2
+    ritual: true
+    cast_by: [Brachius (buffs)]
+    success:
+      - "Sharp pains erupt across your entire body! You watch as slender, blood red thorns push their way out of your flesh without compromising its integrity."
+    refresh:
+      - "Your bloodthorns glisten red as the spell renews their shape."
+
+  Claws of the Cougar:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "COTC"
+    mana: 15
+    mana_type: life
+    prep: prepare
+    recast: 1
+    cast_by: [Brachius (buffs)]
+    success:
+      - "Your fingernails extend into razor-like claws as a flood of feline vigor fills your limbs."
+    refresh:
+      - "Your magic stirs the feline vigor already residing within in your limbs."
+
+  Essence of Yew:
+    release_after_training: true
+    release_word: "ey"
+    guild: Ranger
+    skill: Warding
+    abbrev: "EY"
+    mana: 5
+    mana_type: life
+    prep: prepare
+    recast: 1
+    cast_by: [Brachius (buffs)]
+    success:
+      - "You feel the strength and structure of the Essence of Yew spell build inside you."
+    refresh: same
+    wear_off: "The robust feeling provided by Essence of Yew fades away."
+
+  Hands of Lirisa:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "HOL"
+    mana: 5
+    mana_type: life
+    prep: prepare
+    recast: 1
+    cast_by: [Brachius (buffs)]
+    note: every cast is preceded by "You close your eyes and focus on the old hero, Lirisa."
+    success:
+      - "A sound like a soft murmuring fills your ears and a warm feeling spreads through your hands. You suddenly feel more confident about your skinning and locksmithing abilities."
+    refresh:
+      - "The soft murmur once again fills your ears as a warm feeling spreads through your hands."
+
+  Instinct:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "INST"
+    mana: 5
+    mana_type: life
+    prep: prepare
+    recast: 1
+    cast_by: [Alaint (buffs), Brachius (buffs)]
+    success:
+      - "Your muscles twitch with nervous energy as the spell takes hold. A small part of your mind becomes preoccupied with listing every single way harm could befall you at the moment."
+    refresh:
+      - "You feel momentarily befuddled as one set of prey instincts are abruptly replaced with another."
+
+  Oath of the Firstborn:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "OATH"
+    mana: 15
+    mana_type: life
+    prep: prepare
+    recast: 1
+    cast_by: [Brachius (buffs)]
+    note: every cast is preceded by the spoken line 'You swear, "Ever shall I seek the horizon."'
+    success:
+      - "Your words fill you with an unflagging sense of resolve and purpose."
+    refresh:
+      - "A renewed sense of purpose fills you."
+
+  River in the Sky:
+    guild: Ranger
+    skill: Warding
+    abbrev: "RITS"
+    mana: 15
+    mana_type: life
+    prep: prepare
+    recast: 1
+    cast_by: [Brachius (buffs)]
+    success:
+      - "Your senses wrench terribly for a moment, the world seizing and tilting. Yet after the second passes, you feel far more... more. The shapeshifting magic filling you with a sense of fluidity."
+    refresh: same
+
+  See the Wind:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "STW"
+    mana: 1
+    mana_type: life
+    prep: prepare
+    recast: 1
+    cast_by: [Brachius (buffs)]
+    success:
+      - "As a growing avian sense washes over you, pale glowing lines appear before your eyes, delineating the ever-shifting currents of the wind."
+    refresh:
+      - "A renewed avian sense fills you."
+
+  Senses of the Tiger:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "SOTT"
+    mana: 5
+    mana_type: life
+    prep: prepare
+    recast: 1
+    cast_by: [Brachius (buffs)]
+    success:
+      - "Dark stripes form upon your skin, rippling with feral power. You ache with a newfound reflexiveness! Your senses sharpen considerably, making previously unknown details of the visible world painfully obvious."
+      - "Dark stripes form upon your skin, rippling with feral power. Your legs and arms burn with intense vigor and speed! Your senses sharpen considerably, making previously unknown details of the visible world painfully obvious."
+    refresh:
+      - "The feral power surges within you, barely constrained by your magic."
+
+  Skein of Shadows:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "SKS"
+    mana: 15
+    mana_type: life
+    prep: prepare
+    recast: 1
+    cast_by: [Brachius (buffs)]
+    success:
+      - "The shadows subtly deepen about you as your movements grow still."
+    refresh:
+      - "You renew the shadows and stillness cloaking your movements."
+
+  Stampede:
+    guild: Ranger
+    skill: Targeted Magic
+    abbrev: "STAMPEDE"
+    mana: 2
+    mana_type: life
+    prep: target
+    targeted: true
+    cast_by: [Brachius (hunt)]
+    note: area attack; preceded by "You raise your right hand skyward and make a quick whipping motion."
+    success:
+      - "A thunderous noise builds in the distance, increasing in cadence and intensity as it hammers into the area!"
+
+  Swarm:
+    guild: Ranger
+    skill: Debilitation
+    abbrev: "SWARM"
+    mana: 10
+    mana_type: life
+    prep: prepare
+    targeted: true
+    harmless: true
+    cast_by: [Brachius (hunt)]
+    note: preceded by "A circle of blue and green light radiates outward from you."
+    success:
+      - "Almost immediately, hundreds of stinging insects explode from their hiding places, heeding your summons!"
+
+  # --------------------------------------------------------------- Paladin
+  Aspirant's Aegis:
+    guild: Paladin
+    skill: Warding
+    abbrev: "AA"
+    mana: 1
+    mana_type: holy
+    prep: prepare
+    recast: 1
+    cast_by: [Braxa (buffs)]
+    note: "recast while active either drops it first (wear-off line, then the initial line) or renews in place (Braxa in combat 2026-09-17)"
+    success:
+      - "A comforting opalescent glow momentarily illuminates you before sinking into your skin."
+    refresh:
+      - "Your skin momentarily glows an opalescent hue as your spell is renewed."
+    wear_off: "You sense the invisible magic guarding you fade."
+
+  Divine Armor:
+    guild: Paladin
+    skill: Utility
+    abbrev: "DA"
+    mana: 15
+    mana_type: holy
+    prep: prepare
+    recast: 1
+    cast_by: [Braxa (buffs, utility-train)]
+    note: "with armor on there is no single spell line, only one line per piece (Your mail helm feels much more substantial. / Your greaves feel ...) - the fragment below covers them (Braxa live 2026-09-18); without armor the no-effect line"
+    success:
+      - "much more substantial."
+      - "You are not wearing any armor, so the spell does nothing."
+      - "blend with the weave of your Divine Armor spell"
+    refresh:
+      - "The armor-strengthening forces upon you are refreshed."
+
+  Righteous Wrath:
+    guild: Paladin
+    skill: Augmentation
+    abbrev: "RW"
+    mana: 5
+    mana_type: holy
+    prep: prepare
+    recast: 1
+    cast_by: [Braxa (buffs)]
+    success:
+      - "Your blood begins to boil and with a mighty shout you allow the rage within to flow outward for all to see."
+    refresh:
+      - "The spell pulses through your soul, rekindling your holy rage."
+
+  Sentinel's Resolve:
+    guild: Paladin
+    skill: Augmentation
+    abbrev: "SR"
+    mana: 5
+    mana_type: holy
+    prep: prepare
+    recast: 1
+    cast_by: [Braxa (buffs)]
+    note: initial and refresh are identical (Brachius, live, 2026-09-17)
+    success:
+      - "You sense a familiar wave of righteousness lend its protection to you once more."
+    refresh: same
+
+  Soldier's Prayer:
+    release_after_training: true
+    guild: Paladin
+    skill: Warding
+    abbrev: "SP"
+    mana: 15
+    mana_type: holy
+    prep: prepare
+    recast: 1
+    cast_by: [Braxa (buffs)]
+    success:
+      - "You weave a simple barrier out of invisible strands of Holy energy and then focus inward. Spiritual heat surges from your sanctified soul, tempering the pattern."
+    refresh: same
+    wear_off: "The power of the Soldier's Prayer slips away from you"
+
+  Truffenyi's Rally:
+    guild: Paladin
+    skill: Augmentation
+    abbrev: "TR"
+    mana: 5
+    mana_type: holy
+    prep: prepare
+    recast: -1
+    cyclic: true
+    cast_by: [Braxa (buffs)]
+    note: preceded by "You speak a few words of righteousness in Truffenyi's name."
+    success:
+      - "The spell takes hold, and your voice is amplified tenfold as it echoes off to the distance, punctuated by a loud rallying call!"
+    refresh: same
+
+  Stun Foe:
+    guild: Paladin
+    skill: Debilitation
+    abbrev: "SF"
+    mana: 1
+    mana_type: holy
+    prep: prepare
+    targeted: true
+    harmless: true
+    cast_by: [Braxa (hunt)]
+    note: targeted; creature name varies; followed by 'As the light silently explodes, you could swear you hear a voice whisper the word "Justice".'
+    success:
+      - "A brilliant stream of pure white light jumps from you to"
+
+  Rebuke:
+    guild: Paladin
+    skill: Targeted Magic
+    abbrev: "REB"
+    mana: 10
+    mana_type: holy
+    prep: target
+    targeted: true
+    cast_by: [Braxa (hunt)]
+    note: "the rebuke line is the launch; a coloured 'Waves of ... light ... crash over' line follows"
+    success:
+      - "You rebuke a"
+      - "You rebuke an"
+
+  # ---------------------------------------------------------- Warrior Mage
+  Swirling Winds:
+    guild: Warrior Mage
+    skill: Augmentation
+    abbrev: "SW"
+    mana: 5
+    mana_type: elemental
+    prep: prepare
+    recast: 1
+    cast_by: [Croflux (buffs, hunt)]
+    note: auto-releases on recast, then prints the same success line (Brachius, live, 2026-09-17)
+    success:
+      - "You harness the currents of air and channel them around yourself.  They mold to your body, allowing you to dodge more easily."
+    refresh: same
+    wear_off: "You feel the winds surrounding you disperse."
+    # Croflux in the Shard croc sewer, 2026-09-26: 12 of 13 casts in one hunt
+    # ended with this line and the recast loop starved Fire Shards and Arc
+    # Light. Brachius: suppress it for the rest of that hunt.
+    hunt_suppress:
+      - "Bubbles form all around you, but nothing else happens."
+
+  Sure Footing:
+    guild: Warrior Mage
+    skill: Augmentation
+    abbrev: "SUF"
+    mana: 5
+    mana_type: elemental
+    prep: prepare
+    recast: 1
+    cast_by: [Croflux (buffs, hunt, magic-training)]
+    note: auto-releases on recast, then prints the same success line (Brachius, live, 2026-09-17)
+    success:
+      - "You feel steadier."
+    refresh: same
+    wear_off: "You feel less steady, and realize that your Sure Footing spell has worn off."
+
+  Tailwind:
+    guild: Warrior Mage
+    skill: Augmentation
+    abbrev: "TW"
+    mana: 5
+    mana_type: elemental
+    prep: prepare
+    recast: 1
+    cast_by: [Croflux (buffs, hunt)]
+    success:
+      - "The wind begins to shift until it blows gently from behind your back."
+    refresh:
+      - "The wind blowing from behind you falters for a moment, then picks up again."
+
+  Air Bubble:
+    guild: Warrior Mage
+    skill: Utility
+    abbrev: "AB"
+    mana: 5
+    mana_type: elemental
+    prep: prepare
+    recast: 1
+    cast_by: [Croflux (magic-training)]
+    success:
+      - "A large bubble of fresh air forms around your head."
+    refresh:
+      - "The air in the bubble around your head seems fresher."
+
+  Ethereal Shield:
+    release_after_training: true
+    guild: Warrior Mage
+    skill: Warding
+    abbrev: "ES"
+    mana: 1
+    mana_type: elemental
+    prep: prepare
+    recast: 1
+    cast_by: [Croflux (magic-training)]
+    success:
+      - "A shimmering ethereal shield surrounds you."
+    refresh:
+      - "The ethereal shield surrounding you shimmers slightly."
+    wear_off: "The shimmering ethereal shield fades from around you."
+
+  Ethereal Fissure:
+    guild: Warrior Mage
+    skill: Utility
+    abbrev: "ETF"
+    mana: 15
+    mana_type: elemental
+    prep: prepare
+    recast: 1
+    expire: "fissure collapses in on itself, winking out of existence"
+    cast_by: [Croflux (magic-training)]
+    # Brachius 2026-09-30: cast as "cast fire". The fissure is not in the Active
+    # Spells window; CONC reports it ("...infusing the available mana streams
+    # with a <size> amount of extra elemental energy." / "The Ethereal
+    # Fissure should last for approximately <N> roisaen."). Sizes seen, big
+    # to small: staggering, very large, large, good, decent, small, minute.
+    # A second cast on a live fissure grows it (the refresh line); a third,
+    # or a cast too soon after CLOSE FISSURE, is refused with the failure
+    # line below. It is never RELEASEd: "close fissure" ends it (lib/46-fissure).
+    note: cast as "cast fire"; two casts at 44 reach staggering; the third is refused
+    success:
+      - "The spherical ellipse of vivid blue aether flattens and expands. A fine mist covers the ellipse, which clears on a gust of wind leaving a fissure in its place."
+    refresh:
+      - "A loud ripping sound emanates from the fiery fissure as it grows larger."
+    failure:
+      - "The fissure's spell matrix looks too unstable to attempt stacking another Ethereal Fissure spell on top of it."
+    wear_off: "The fiery fissure collapses in on itself, winking out of existence."
+
+  Ignite:
+    guild: Warrior Mage
+    skill: Utility
+    abbrev: "ignite"
+    mana: 5
+    mana_type: elemental
+    prep: prepare
+    recast: -1
+    cast_by: [Croflux (magic-training)]
+    note: weapon name varies
+    success:
+      - "Tendrils of flame dart along your hand toward"
+
+  Arc Light:
+    guild: Warrior Mage
+    skill: Debilitation
+    abbrev: "AL"
+    mana: 1
+    mana_type: elemental
+    prep: prepare
+    targeted: true
+    harmless: true
+    cast_by: [Croflux (hunt)]
+    note: "preceded by 'You gesture at a granite gargoyle.'; 'The bright flash disorients the granite gargoyle.' follows (Croflux log 2026-09-17)"
+    success:
+      - "A flash of electrical light issues from your hands!"
+
+  Fire Shards:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "FS"
+    mana: 1
+    mana_type: elemental
+    prep: target
+    targeted: true
+    cast_by: [Croflux (hunt)]
+    note: "NOT yet seen live (both 2026-09-17 casts lost their target first); the launch line is from Elanthipedia ('Several shards of elemental flame fly at a kobold!'), creature name varies"
+    success:
+      - "shards of elemental flame fly at"
+
+  # ------------------------------------------------------------- Moon Mage
+  Read the Ripples:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "RtR"
+    mana: 300
+    mana_type: lunar
+    prep: prepare
+    ritual: true
+    expire: "The world dulls almost imperceptibly as the last remnants of the Read the Ripples ritual fade from your mind's eye"
+    cast_by: [Draegoth (astrology)]
+    note: "NO success line captured yet (nobody has cast it under GrayDR); the library stops loudly at the cast until one is added here"
+    success: []
+
+  Psychic Shield:
+    autocast: false   # Brachius 2026-09-24: prep too short, the game fires it before the charges; AUTOCAST PSY OFF in game, cast by hand here
+    release_after_training: true
+    guild: Moon Mage
+    skill: Warding
+    abbrev: "PSY"
+    mana: 5
+    mana_type: lunar
+    prep: prepare
+    recast: 1
+    cast_by: [Draegoth (spells)]
+    success:
+      - "You sense forces gathering about you to protect you from harm."
+    refresh: same
+    wear_off: "Your Psychic Shield wears off."
+
+  Piercing Gaze:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "PG"
+    mana: 5
+    mana_type: lunar
+    prep: prepare
+    recast: 1
+    cast_by: [Draegoth (spells, buffs)]
+    success:
+      - "The center of your vision loses its color. Adjusting your sight, you notice that objects you focus on become grey and gain a murky transparency."
+    refresh:
+      - "The world around you wavers briefly, then regains its murky transparency."
+
+  Clear Vision:
+    guild: Moon Mage
+    skill: Augmentation
+    abbrev: "CV"
+    mana: 1
+    mana_type: lunar
+    prep: prepare
+    recast: 1
+    cast_by: [Draegoth (spells), Braxa (buffs)]
+    success:
+      - "You feel more aware of your environment."
+    refresh:
+      - "You briefly feel less aware of your environment, then feel more aware again."
+
+  Calm:
+    guild: Moon Mage
+    skill: Debilitation
+    abbrev: "calm"
+    mana: 1
+    mana_type: lunar
+    prep: prepare
+    targeted: true
+    harmless: true
+    cast_by: [Draegoth (hunt)]
+    note: "targeted pacify; no launch line of its own (only the generic You gesture at ...), so both results are the cast completing: pacified, or resisted (Draegoth live 2026-09-18)"
+    success:
+      - "It suddenly looks rather passive."
+      - "It pauses for a brief moment, but is otherwise unaffected."
+
+  Dinazen Olkar:
+    guild: Moon Mage
+    skill: Targeted Magic
+    abbrev: "DO"
+    mana: 2
+    mana_type: lunar
+    prep: target
+    targeted: true
+    cast_by: [Draegoth (hunt)]
+    note: targeted; creature name varies
+    success:
+      - "A noose of darkest shadows forms in your hands. With a flick of your wrist, you send it flying at"
+
+  Shadows:
+    release_after_training: true
+    guild: Moon Mage
+    skill: Augmentation
+    abbrev: "shadows"
+    mana: 1
+    mana_type: lunar
+    prep: prepare
+    recast: 1
+    cast_by: [Tirax (magic-training, from a spell tattoo)]
+    success:
+      - "There is a subtle change in the lighting around you.  You should find it easier to skulk in the shadows now."
+    refresh:
+      - "You notice the shadows about you briefly lightening, then they quickly darken once more."
+    wear_off: "You notice the shadows about you lightening, making it harder to conceal yourself."
+
+  # ---------------------------------------------------------------- Trader
+  Blur:
+    guild: Trader
+    skill: Augmentation
+    abbrev: "blur"
+    mana: 5
+    mana_type: lunar
+    prep: prepare
+    recast: 1
+    starlight_threshold: 0
+    cast_by: [Jang (buffs)]
+    note: "the first word changes with the sky (radiance / starlight / moonlight); the fragment skips it"
+    success:
+      - "becomes shimmering liquid afterimages that stretch away from your body like a clingy rainbow haze."
+    refresh:
+      - "The blurry afterimages surrounding your body dissolve into near-nothingness before reshaping themselves anew."
+    wear_off: "The blurry afterimages fade from around your body."
+
+  Finesse:
+    guild: Trader
+    skill: Augmentation
+    abbrev: "FIN"
+    mana: 5
+    mana_type: lunar
+    prep: prepare
+    recast: 1
+    cast_by: [Jang (buffs)]
+    success:
+      - "Sharpened beneath the spell pattern's lens, your proprioception and social instincts burgeon in phrenic harmony. The consequence of each tiny movement and mannerism is suddenly easier to anticipate, leaving you feeling empowered with outward grace and charm."
+    refresh:
+      - "Your enhanced situational awareness wavers for a moment, then feels refreshed."
+
+  Prosperity in Absentia:
+    guild: Trader
+    skill: Augmentation
+    abbrev: "PRIA"
+    mana: 50
+    mana_type: lunar
+    prep: prepare
+    recast: -1
+    cast_by: [Jang (kiosk)]
+    note: "the Trader kiosk. The tessera must be HELD for the cast; a cast in another room MOVES the kiosk there; logging out destroys the kiosk (coin stays on the tessera). Adjectives are random - match crystalline kiosk only. Live captures 2026-09-18."
+    success:
+      - "crystalline kiosk unfolds from nothingness"
+    refresh:
+      - "as the spell pattern is refreshed"
+    failure:
+      - "requires you hold your tessera to link with"
+      - "too many other manifestations of the Prosperity in Absentia"
+    wear_off:
+      - "crystalline kiosk shatters into evaporating mist"
+
+  Last Gift of Vithwok IV:
+    guild: Trader
+    skill: Augmentation
+    abbrev: "LGV"
+    mana: 5
+    mana_type: lunar
+    prep: prepare
+    recast: 1
+    cast_by: [Jang (buffs)]
+    success:
+      - "Your skull throbs with a pounding, almost musical ache as you begin to experience an irrational affinity for shields. The headache passes."
+    refresh:
+      - "Your defensive self-compulsion is rekindled."
+    wear_off: "A momentary mistrust of shields comes over you."
+
+  Trabe Chalice:
+    guild: Trader
+    skill: Warding
+    abbrev: "TRC"
+    mana: 1
+    mana_type: lunar
+    prep: prepare
+    recast: 1
+    starlight_threshold: 0
+    cast_by: [Jang (buffs)]
+    note: auto-releases on recast, then prints the same success line (Brachius, live, 2026-09-17)
+    success:
+      - "Clear blue light falls about you in the contours of an upended cup."
+    refresh: same
+    wear_off:
+      - "The security of your Trabe Chalice melts away."
+      - "The remnants of your Trabe Chalice melt away."
+
+  Noumena:
+    guild: Trader
+    skill: Utility
+    abbrev: "NOU"
+    mana: 1
+    mana_type: lunar
+    prep: prepare
+    recast: 1
+    cast_by: [Jang (magic-training, buffs)]
+    success:
+      - "The spell imbues you with an artificial sense of revelation. The world around you seems somehow both more and less real at the same time, trapped behind an unbreachable wall of perception."
+    refresh:
+      - "The spell reaffirms its hold on your psyche."
+      - "The clouds are no match for your revelation. Though they may hinder you, they do not extinguish the stars. The subtle energies continue to flow over Elanthia, suffusing your aura."
+      - "The Sun also fails to hide the cold reality of the stars. The truth of the Heavens still flows, and so your aura is enriched."
+
+  Nonchalance:
+    release_after_training: true
+    guild: Trader
+    skill: Warding
+    abbrev: "NON"
+    mana: 5
+    mana_type: lunar
+    prep: prepare
+    recast: 1
+    cast_by: [Jang (magic-training)]
+    success:
+      - "A comforting sense of nepenthean detachment bubbles to the forefront of your mind, shielding you against trickery and emotional manipulation."
+    refresh:
+      - "You feel momentarily on edge as your sense of nepenthean detachment wanes and then resurges."
+    wear_off: "comforting sense of nepenthean detachment slips from your mind"
+
+  Fluoresce:
+    guild: Trader
+    skill: Debilitation
+    abbrev: "fluoresce"
+    mana: 1
+    mana_type: lunar
+    prep: prepare
+    starlight_threshold: 0
+    targeted: true
+    harmless: true
+    cast_by: [Jang (magic-training)]
+    note: untargeted training cast; followed by "Sadly, no one got to appreciate it."
+    success:
+      - "You yoke your imagination to the dreams of grandeur that trickle down from soul into illusion. Colors become paint, and paint becomes art."
+
+  # ------------------------------------------------------------------ Bard
+  Aura of Tongues:
+    guild: Bard
+    skill: Utility
+    abbrev: "AOT"
+    mana: 1
+    mana_type: elemental
+    prep: prepare
+    recast: 1
+    cast_by: [Alaint (buffs)]
+    success:
+      - "A myriad of disjointed sounds seem to linger aimlessly in the air for a few moments before they blend together into whispered phrases that you manage to recognize."
+    refresh: same
+
+  Aether Wolves:
+    guild: Bard
+    skill: Debilitation
+    abbrev: "AEWO"
+    mana: 2
+    mana_type: elemental
+    prep: prepare
+    targeted: true
+    harmless: true
+    cast_by: [Matza (hunt)]
+    note: followed by the wolves line, e.g. "An eerie keening chorus of howls surrounds a rock troll, but it trails off into silence."
+    success:
+      - "You release an accompaniment of elemental aether into your singing, intensifying the richly somber introduction. Upwardly cascading notes quickly pull away from the somber notes of the introduction, erupting into a jarring tumble of haunting sound."
+
+  Breath of Storms:
+    guild: Bard
+    skill: Targeted Magic
+    abbrev: "BOS"
+    mana: 2
+    mana_type: elemental
+    prep: target
+    targeted: true
+    cast_by: [Matza (hunt)]
+    note: followed by "The air around you stirs in response, crackling with untamed energy, as a bolt of lightning strikes at a rock troll!"
+    success:
+      - "You listen intently to the air about you before voicelessly calling the ever-changing storm."
+
+  Caress of the Sun:
+    guild: Bard
+    skill: Utility
+    abbrev: "CARE"
+    mana: 1
+    mana_type: elemental
+    prep: prepare
+    recast: 1
+    cast_by: [Matza (magic-training)]
+    note: the fire line comes first, the "air shifts" line is always last; the "stills and begins to cool" line appears only on a recast while active
+    success:
+      - "You release an accompaniment of elemental fire into the music, as your chanting intensifies. The skipping, sparkling rhythm entices the air around you to shed moisture and to warm as if under a summer sun."
+      - "The air shifts as the persuasive melody of the enchante surrounds you, and suddenly the area seems hotter and drier."
+    refresh:
+      - "The warm air swirling around you stills and begins to cool."
+
+  Eillie's Cry:
+    release_after_training: true
+    guild: Bard
+    skill: Augmentation
+    abbrev: "ECRY"
+    mana: 1
+    mana_type: elemental
+    prep: prepare
+    recast: 1
+    cast_by: [Brachius (buffs), Matza (magic-training)]
+    success:
+      - "The spell leaves you oddly moved, as though a sublime utterance is within your grasp, yet not easily expressed."
+    refresh:
+      - "The potential cry within you shifts and longs for expression."
+    wear_off: "You feel Eillie's Cry dissipate, leaving you before it could be expressed."
+
+  Hodierna's Lilt:
+    guild: Bard
+    skill: Utility
+    abbrev: "HODI"
+    mana: 5
+    mana_type: elemental
+    prep: prepare
+    recast: -1
+    cyclic: true
+    cast_by: [Matza (buffs)]
+    note: "sustained song. PREPARE prints the introduction line (You begin to sing, a gentle arpeggio ... introduction to Hodierna's Lilt.); the CAST line is the accompaniment (Matza live 2026-09-17). Verse lines recur while it plays (Your voice soars to the high reaches..., Your soothing melody relaxes your weariness.)"
+    success:
+      - "You release an accompaniment of elemental air into your song"
+
+  Rage of the Clans:
+    guild: Bard
+    skill: Augmentation
+    abbrev: "RAGE"
+    mana: 15
+    mana_type: elemental
+    prep: prepare
+    recast: 1
+    cast_by: [Matza (buffs)]
+    success:
+      - "Your blood rises as images of ferocious battles play across your mind. You feel the fervor of combat grip you."
+    refresh: same
+
+  Redeemer's Pride:
+    release_after_training: true
+    guild: Bard
+    skill: Warding
+    abbrev: "REPR"
+    mana: 5
+    mana_type: elemental
+    prep: prepare
+    recast: 1
+    cast_by: [Matza (magic-training)]
+    success:
+      - "You feel indomitable as Redeemer's Pride takes hold of you, bolstering you with unshakeable confidence."
+    refresh: same
+    wear_off: "You feel the fearlessness endowed by Redeemer's Pride ebb away."
+
+  # ---------------------------------------------------------------- Cleric
+  Benediction:
+    guild: Cleric
+    skill: Augmentation
+    abbrev: "Benediction"
+    mana: 15
+    mana_type: holy
+    prep: prepare
+    recast: 1
+    cast_by: ["Tirax (buffs, via the Osrel Meraud orb - touch orb)"]
+    success:
+      - "You suddenly feel more limber, your reflexes charged with a massive energy."
+      - "Suddenly your muscles flood with energy, singing with a massive vigor."
+      - "A surge of massive energy tingles through every nerve in your body, leaving you feeling more dexterous."
+
+  Bless:
+    guild: Cleric
+    skill: Utility
+    abbrev: "bless"
+    mana: 1
+    mana_type: holy
+    prep: prepare
+    recast: 1
+    cast_by: [Jang (magic-training), Tirax (by hand, on wine)]
+    note: "on self the glow line; on an object the object is named ('A brilliant silver glow surrounds a flute of silver wine ...') and a second RNG line may follow"
+    success:
+      - "A brilliant silver glow enwreathes your body."
+      - "A brilliant silver glow surrounds"
+      - "fizzes with brilliant silver sparkles"
+
+  Centering:
+    guild: Cleric
+    skill: Augmentation
+    abbrev: "centering"
+    mana: 1
+    mana_type: holy
+    prep: prepare
+    recast: 1
+    cast_by: [Tirax (buffs, via the orb)]
+    source: skill, refresh and release lines from Brachius 2026-09-29
+    success:
+      - "The ceaseless ebb and flow of your spirit palpably quiets, granting you an enhanced grounding in your body."
+    refresh: same
+    wear_off: "The sense of spiritual centering leaves you."
+
+  Fists of Faenella:
+    guild: Cleric
+    skill: Targeted Magic
+    abbrev: "FF"
+    mana: 2
+    mana_type: holy
+    prep: target
+    targeted: true
+    cast_by: [Tirax (hunt)]
+    note: targeted; creature name varies
+    success:
+      - "Several globes of ethereal silver-grey light surge outward from your hand in rapid succession, hurtling toward"
+
+  Hydra Hex:
+    guild: Cleric
+    skill: Debilitation
+    abbrev: "HYH"
+    mana: 6
+    mana_type: holy
+    prep: prepare
+    recast: -1
+    targeted: true
+    cyclic: true
+    harmless: true
+    triggers_justice: true
+    cast_by: [Tirax (hunt)]
+    note: cyclic; ongoing proc "A cage of shadowy tendrils coalesces around an adult wyvern." is not a cast line
+    success:
+      - "Swirls of malefic darkness gather in a wide matrix near your body, continuously drawing brief-lived iterations of the Malediction pattern to malign your enemies' offensive and defensive abilities."
+
+  Mass Rejuvenation:
+    guild: Cleric
+    skill: Utility
+    abbrev: "MRE"
+    mana: 15
+    mana_type: holy
+    prep: prepare
+    cast_by: [Tirax (magic-training)]
+    success:
+      - "A cloud of silver-grey mist churns into being, glistening with an unearthly radiance from within its depths."
+    refresh:
+      - "Polychromatic streaks of light flare brilliantly between the two clouds, which are then impelled to merge together. Once the streaks fade, the mist turns silver-grey again, seeming more intensely saturated in hue than before."
+
+  Osrel Meraud:
+    guild: Cleric
+    skill: Utility
+    abbrev: "OM"
+    mana: 30
+    mana_type: holy
+    prep: prepare
+    recast: 1
+    cast_by: [Tirax (magic-training infuses it; buffs link spells through it)]
+    note: >-
+      First cast captured live on Tirax (debug log 2026-08-24 07:42). The
+      orb's proper name and the light colour vary per orb (Tirax: "Kerenhappuch
+      orb" / "rainbowed light"; an earlier orb of his: "memory orb"; the wiki
+      example: "Meraud orb" / "brilliant light"), so match on the fixed text:
+      "Crackling waves of" ... "swirl over the surface of the" ... "orb!" ...
+      "rises from your palm, into the air!". The gesture line precedes the
+      success line. The status line's colour phrase varies the same way.
+      The infusion line's amount word varies (vast / moderate / minor).
+      Orb link lines are under `modifiers`.
+    prepare_line: "You begin chanting a mantra to invoke the Osrel Meraud spell."
+    cast_prelude: "You gesture over the Kerenhappuch orb, muttering tones of enchantment!"
+    success:
+      - "swirl over the surface of the"
+    failure:
+      - "Fingers of crackling blue essence swirl over the memory orb briefly, but fade away benignly."
+      - "You can't cast that at yourself!"
+    infuse:
+      - "You concentrate intently, attempting to infuse a vast amount of your harnessed mana into your active Osrel Meraud spell pattern."
+      - "You concentrate intently, attempting to infuse a moderate amount of your harnessed mana into your active Osrel Meraud spell pattern."
+      - "You concentrate intently, attempting to infuse a minor amount of your harnessed mana into your active Osrel Meraud spell pattern."
+      - "You sense that you were able to channel most of your infusion's power into a luminous orb of coruscating rainbowed light. A faint tugging sensation emanates from the orb, as if it hungers for more."
+      - "You sense that you were able to channel most of your infusion's power into a luminous orb of coruscating rainbowed light. A faint tingle washes through you as some of the energy is diffused, the orb having reached its full capacity."
+    active_status: "You sense your Osrel Meraud spell linking you to a luminous orb of coruscating rainbowed light, which should last until you release it."
+
+  Persistence of Mana:
+    guild: Cleric
+    skill: Augmentation
+    abbrev: "POM"
+    mana: 150
+    mana_type: holy
+    prep: prepare
+    recast: 2
+    ritual: true
+    cast_by: [Tirax (buffs, via the orb; prepared with the triquetra focus)]
+    note: "a long multi-line cast; the earlier lines (ritual focus eases the strain, searing pain, pain bores deeper, magical senses torn asunder) are progress, only the last line completes the cast"
+    success:
+      - "Your spell finally takes full shape, and a vast aural emptiness blots out the pain as quickly as it had come."
+
+  Sanyu Lyba:
+    release_after_training: true
+    guild: Cleric
+    skill: Warding
+    abbrev: "SL"
+    mana: 30
+    mana_type: holy
+    prep: prepare
+    recast: 1
+    cast_by: [Tirax (magic-training)]
+    success:
+      - "A sheet of lustrous silver liquid snaps into being vertically in front of you, its pristine surface animated with placid ripples and bubbles. You take a single step through it, guiding the beckoned entity beyond the planar boundary with you. As the silvery sheet is dragged along with the incomer, it wraps and defines the vaguely humanoid form of a bright-eyed watchsoul."
+    refresh:
+      - "You reestablish your link to a bright-eyed watchsoul."
+    wear_off: "Your Sanyu Lyba spell dissipates."
+
+  Shield of Light:
+    guild: Cleric
+    skill: Augmentation
+    abbrev: "SOL"
+    mana: 15
+    mana_type: holy
+    prep: prepare
+    recast: 3
+    cast_by: [Tirax (buffs)]
+    note: "the shield adjective varies (gleaming / coruscating / illuminated / sparkling / shimmering / glowing) and the hand can differ"
+    success:
+      - "tower shield appears in your"
+    refresh:
+      - "A fiery blaze covers your shield arm like a vambrace of solid sunlight."
+
+  Starry Waters:
+    guild: Cleric
+    skill: Augmentation
+    abbrev: "STAW"
+    mana: 5
+    mana_type: holy
+    prep: prepare
+    recast: 1
+    cast_by: [Tirax (buffs, via the orb)]
+    success:
+      - "A bright silver nimbus roars up around you as lights the hue of cambrinth dust descend in a chime-soft waterfall."
+      - "A sense of calm focus takes hold as the luminous pattern washes over you. You feel a great deal more able to avoid attacks with your energized joints."
+
+  Visage:
+    guild: Cleric
+    skill: Warding
+    abbrev: "VISAGE"
+    mana: 1
+    mana_type: holy
+    prep: prepare
+    recast: 1
+    cast_by: [Tirax (buffs, via the orb)]
+    success:
+      - "You are bathed in a soft silver glow. For a moment, you hear sonorously chanting monks."
+
+  # --------------------------------------------- shared (Analogous Patterns)
+  Manifest Force:
+    guild: any (scroll spell, Analogous Patterns)
+    skill: Warding
+    abbrev: "MAF"
+    mana: 5
+    mana_type: ap
+    prep: prepare
+    recast: 1
+    harmless: true
+    cast_by: [Braxa, Croflux, Jang, Matza, Tirax (buffs)]
+    note: "the glow colour varies (blinding yellow luminescence / bright yellow glow); the 'solidifies ... intercepts the attack' lines are damage-absorb procs, not casts"
+    success:
+      - "The scintillating light writhes and twists, abruptly coalescing into a translucent field before blinking out of sight."
+    refresh:
+      - "The force previously protecting you shudders as it is displaced."
+
+  Strange Arrow:
+    guild: any (scroll spell, Analogous Patterns)
+    skill: Targeted Magic
+    abbrev: "STRA"
+    mana: 1
+    mana_type: ap
+    prep: target
+    targeted: true
+    cast_by: [Jang (hunt)]
+    note: targeted; preceded by "You gesture at an adult wyvern."; misses print "An adult wyvern manages to avoid the crackling cloud..." or "The crackling cloud misses completely..."
+    success:
+      - "A crackling yellow haze forms up around your body, quickly pooling up into a small, cohesive cloud in front of you."
+
+# ---------------------------------------------------------------------------
+# NOT cast-success lines. A matcher must not treat these as a spell landing.
+
+  # ---- Every DragonRealms spell, from Elanthipedia (2026-09-21) ----
+  # Name, guild and abbreviation only: NO cast messages, so nothing
+  # here can be cast until its lines are added. They exist so any
+  # field that names a spell (Tirax's scroll keep list first) accepts
+  # every real spell name or abbreviation. A one-word spell has no
+  # separate abbreviation: its name is what PREPARE takes.
+
+  Abandoned Heart:
+    guild: Bard
+    skill: Targeted Magic
+    abbrev: "ABAN"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Albreda's Balm:
+    guild: Bard
+    skill: Debilitation
+    abbrev: "ALB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Beckon the Naga:
+    guild: Bard
+    skill: Targeted Magic
+    abbrev: "BTN"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Blessing of the Fae:
+    guild: Bard
+    skill: Augmentation
+    abbrev: "BOTF"
+    release_word: "botf"
+    mana: 5
+    mana_type: elemental
+    prep: prepare
+    recast: -1
+    cyclic: true
+    cast_by: [Matza (buffs)]
+    note: cyclic; lines from Brachius 2026-09-30
+    success:
+      - "You release an accompaniment of elemental aether into your singing, broadening the gentle introduction. The melodic tones of the opening theme quickly build into a luscious lyrical theme."
+    refresh: same
+    wear_off: "The final, quiet notes of Blessing of the Fae stir the air gently, and die away."
+
+  Damaris' Lullaby:
+    guild: Bard
+    skill: Debilitation
+    abbrev: "DALU"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Demrris' Resolve:
+    guild: Bard
+    skill: Debilitation
+    abbrev: "DMRS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Desert's Maelstrom:
+    guild: Bard
+    skill: Debilitation
+    abbrev: "DEMA"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Drums of the Snake:
+    guild: Bard
+    skill: Augmentation
+    abbrev: "DRUM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Echoes of Aether:
+    guild: Bard
+    skill: Augmentation
+    abbrev: "ECHO"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Eye of Kertigen:
+    guild: Bard
+    skill: Utility
+    abbrev: "EYE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Faenella's Grace:
+    guild: Bard
+    skill: Augmentation
+    abbrev: "FAE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Failure of the Forge:
+    guild: Bard
+    skill: Warding
+    abbrev: "FOTF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Glythtide's Joy:
+    guild: Bard
+    skill: Warding
+    abbrev: "GJ"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Harmony:
+    guild: Bard
+    skill: Augmentation
+    abbrev: "HARM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Misdirection:
+    guild: Bard
+    skill: Augmentation
+    abbrev: "MIS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Naming of Tears:
+    guild: Bard
+    skill: Warding
+    abbrev: "NAME"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Nexus:
+    guild: Bard
+    skill: Utility
+    abbrev: "NEXUS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Phoenix's Pyre:
+    guild: Bard
+    skill: Targeted Magic
+    abbrev: "PYRE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Resonance:
+    guild: Bard
+    skill: Utility
+    abbrev: "RESONANCE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Sanctuary:
+    guild: Bard
+    skill: Utility
+    abbrev: "SANCTUARY"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Soul Ablaze:
+    guild: Bard
+    skill: Augmentation
+    abbrev: "SOUL"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Whispers of the Muse:
+    guild: Bard
+    skill: Augmentation
+    abbrev: "WOTM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Will of Winter:
+    guild: Bard
+    skill: Augmentation
+    abbrev: "WILL"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Words of the Wind:
+    guild: Bard
+    skill: Augmentation
+    abbrev: "WORD"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Aesrela Everild:
+    guild: Cleric
+    skill: Targeted Magic
+    abbrev: "AE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Aspects of the All-God:
+    guild: Cleric
+    skill: Augmentation
+    abbrev: "ALL"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Auspice:
+    guild: Cleric
+    skill: Augmentation
+    abbrev: "AUSPICE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Beshrew:
+    guild: Cleric
+    skill: Debilitation
+    abbrev: "BESHREW"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Bitter Feast:
+    guild: Cleric
+    skill: Utility
+    metaspell: true
+    abbrev: "BF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Chill Spirit:
+    guild: Cleric
+    skill: Targeted Magic
+    abbrev: "CHS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Curse of Zachriedek:
+    guild: Cleric
+    skill: Debilitation
+    abbrev: "COZ"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Divine Radiance:
+    guild: Cleric
+    skill: Utility
+    abbrev: "DR"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Eylhaar's Feast:
+    guild: Cleric
+    skill: Utility
+    abbrev: "EF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Fire of Ushnish:
+    guild: Cleric
+    skill: Targeted Magic
+    abbrev: "FOU"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Ghost Shroud:
+    guild: Cleric
+    skill: Warding
+    abbrev: "GHS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Glythtide's Gift:
+    guild: Cleric
+    skill: Augmentation
+    abbrev: "GG"
+    mana: 5
+    mana_type: holy
+    prep: prepare
+    cast_by: [Tirax (theurgy, the Truffenyi offering via CAST DRINK)]
+    note: "CAST DRINK conjures a drink into a hand (the Truffenyi offering); a plain CAST is the Wisdom buff only, no item; CAST FOOD is refused. Lines from Brachius's live casts on Tirax 2026-09-27"
+    success:
+      - "hearty chuckle as"
+      - "the nectar of knowledge nourishes your mind"
+      - "you feel wiser than before"
+    failure:
+      - "If you are trying to summon a drink, CAST DRINK"
+
+  Halo:
+    guild: Cleric
+    skill: Debilitation
+    abbrev: "HALO"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Hand of Tenemlor:
+    guild: Cleric
+    skill: Targeted Magic
+    abbrev: "HOT"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Harm Evil:
+    guild: Cleric
+    skill: Targeted Magic
+    abbrev: "HE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Harm Horde:
+    guild: Cleric
+    skill: Targeted Magic
+    abbrev: "HH"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Heavenly Fires:
+    guild: Cleric
+    skill: Targeted Magic
+    metaspell: true
+    abbrev: "HF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Horn of the Black Unicorn:
+    guild: Cleric
+    skill: Targeted Magic
+    abbrev: "HORN"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Huldah's Pall:
+    guild: Cleric
+    skill: Debilitation
+    abbrev: "HULP"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Idon's Theft:
+    guild: Cleric
+    skill: Debilitation
+    abbrev: "IT"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Malediction:
+    guild: Cleric
+    skill: Debilitation
+    abbrev: "MALEDICTION"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Meraud's Cry:
+    guild: Cleric
+    skill: Debilitation
+    abbrev: "MC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Murrula's Flames:
+    guild: Cleric
+    skill: Utility
+    abbrev: "MF"
+    mana: 300
+    mana_type: holy
+    prep: prepare
+    recast: 5
+    success:
+      - "sensation of security floods your bones"
+    refresh:
+      - "spectral flame whorl"
+    wear_off:
+      - "warm sensation of Murrula's wings wanes"
+    targeted: false
+    cyclic: false
+    ritual: true
+    autocast: true
+    release_after_training: false
+    cast_by: [Tirax, Buffs, Hunt]
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Phelim's Sanction:
+    guild: Cleric
+    skill: Debilitation
+    abbrev: "PS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Protection from Evil:
+    guild: Cleric
+    skill: Warding
+    abbrev: "PFE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Rejuvenation:
+    guild: Cleric
+    skill: Utility
+    abbrev: "REJUV"
+    mana: 5
+    mana_type: holy
+    prep: prepare
+    cast_by: [Tirax (rezz)]
+    note: "cast at a body; the nimbus colour follows the mana (black, blue, violet, red, pink, orange, yellow, golden, silver); silver has no 'for a brief moment' (Tirax on Croflux, 2026-09-25). The game refuses AUTOCAST for it."
+    success:
+      - "nimbus surrounds"
+
+  Resurrection:
+    guild: Cleric
+    skill: Utility
+    abbrev: "REZZ"
+    mana: 5
+    mana_type: holy
+    prep: prepare
+    cyclic: true
+    recast: -1
+    cast_by: [Tirax (rezz)]
+    note: "autocasts; 'The supernatural sight granted to you fades, returning your vision to normal.' when released (Tirax 2026-09-25)"
+    success:
+      - "A pale blue nimbus explodes outward, enshrouding your body like a ghostly blanket."
+
+  Revelation:
+    guild: Cleric
+    skill: Utility
+    abbrev: "REV"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Sanctify Pattern:
+    guild: Cleric
+    skill: Augmentation
+    abbrev: "SAP"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Soul Attrition:
+    guild: Cleric
+    skill: Targeted Magic
+    abbrev: "SA"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Soul Bonding:
+    guild: Cleric
+    skill: Debilitation
+    abbrev: "SB"
+    mana: 1
+    mana_type: holy
+    prep: prepare
+    cast_by: [Tirax (rezz)]
+    note: "cast at a body during a rezz: 'Croflux is outlined by a silvery corona for a moment.' (Tirax 2026-09-25); AUTOCAST SB OFF on Tirax"
+    success:
+      - "is outlined by a silvery corona for a moment"
+
+  Soul Shield:
+    guild: Cleric
+    skill: Warding
+    abbrev: "SOS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Soul Sickness:
+    guild: Cleric
+    skill: Debilitation
+    abbrev: "SICK"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Spite of Dergati:
+    guild: Cleric
+    skill: Debilitation
+    abbrev: "SPIT"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Time of the Red Spiral:
+    guild: Cleric
+    skill: Targeted Magic
+    metaspell: true
+    abbrev: "TOTRS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Uncurse:
+    guild: Cleric
+    skill: Utility
+    abbrev: "UNCURSE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Vigil:
+    guild: Cleric
+    skill: Utility
+    abbrev: "VIGIL"
+    mana: 5
+    mana_type: holy
+    prep: prepare
+    cast_by: [Tirax (rezz)]
+    note: "cast at a body; the pulse later prints 'A faint tugging sensation emanates from your spiritual link with Croflux.' (Tirax 2026-09-25). The game refuses AUTOCAST for it."
+    success:
+      - "A shaft of pure white light pools in your hands and streaks out toward"
+
+  Absolution:
+    guild: Empath
+    skill: Utility
+    abbrev: "ABSOLUTION"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Adaptive Curing:
+    guild: Empath
+    metaspell: true
+    abbrev: "ADC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Aesandry Darlaeth:
+    guild: Empath
+    skill: Augmentation
+    abbrev: "AD"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Awaken:
+    guild: Empath
+    skill: Utility
+    abbrev: "AWAKEN"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Blood Staunching:
+    guild: Empath
+    skill: Utility
+    abbrev: "BS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Calculated Rage:
+    guild: Empath
+    skill: Targeted Magic
+    abbrev: "CR"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Circle of Sympathy:
+    guild: Empath
+    skill: Utility
+    abbrev: "COS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Compel:
+    guild: Empath
+    skill: Debilitation
+    abbrev: "COMPEL"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Cure Disease:
+    guild: Empath
+    skill: Utility
+    abbrev: "CD"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Flush Poisons:
+    guild: Empath
+    skill: Utility
+    abbrev: "FP"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Gift of Life:
+    guild: Empath
+    skill: Augmentation
+    abbrev: "GOL"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Guardian Spirit:
+    guild: Empath
+    skill: Utility
+    abbrev: "GS"
+    mana: 5
+    mana_type: life
+    prep: prepare
+    recast: 0
+    success:
+      - "heart skips a beat as your spell sends a subtle jingling"
+    wear_off:
+      - "sense your hold on your Guardian Spirit weaken, then evaporate"
+      - "appears suddenly less real"
+    targeted: false
+    cyclic: true
+    ritual: false
+    harmless: false
+    autocast: true
+    release_after_training: true
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Heal Scars:
+    guild: Empath
+    skill: Utility
+    abbrev: "HS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Heal Wounds:
+    guild: Empath
+    skill: Utility
+    abbrev: "HW"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Heart Link:
+    guild: Empath
+    skill: Utility
+    abbrev: "HL"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Icutu Zaharenela:
+    guild: Empath
+    skill: Targeted Magic
+    abbrev: "IZ"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Innocence:
+    guild: Empath
+    skill: Utility
+    abbrev: "INNOCENCE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Mental Focus:
+    guild: Empath
+    skill: Augmentation
+    abbrev: "MEF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Nissa's Binding:
+    guild: Empath
+    skill: Debilitation
+    abbrev: "NB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Raise Power:
+    guild: Empath
+    skill: Utility
+    abbrev: "RP"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Refresh:
+    guild: Empath
+    skill: Augmentation
+    abbrev: "REFRESH"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Tranquility:
+    guild: Empath
+    skill: Warding
+    abbrev: "TRANQUILITY"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Vitality Healing:
+    guild: Empath
+    skill: Utility
+    abbrev: "VH"
+    mana_type: life
+    prep: prepare
+    success:
+      - "With a wave of your hand, your vitality is fully"
+      - "sense of vitality floods up inside"
+    autocast: true
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Artificer's Eye:
+    guild: Moon Mage
+    skill: Augmentation
+    abbrev: "ART"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Aura Sight:
+    guild: Moon Mage
+    skill: Augmentation
+    abbrev: "AUS"
+    mana_type: lunar
+    prep: prepare
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill and cast lines from Brachius 2026-09-29
+    success:
+      - "Your color vision blossoms with new depth"
+    refresh:
+      - "The auras in your vision blur and dance before resolving again"
+    wear_off: "Your color vision returns to normal, causing the auras you see to dim and vanish."
+
+  Braun's Conjecture:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "BC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Burn:
+    guild: Moon Mage
+    skill: Targeted Magic
+    abbrev: "BURN"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Cage of Light:
+    guild: Moon Mage
+    skill: Warding
+    abbrev: "COL"
+    mana_type: lunar
+    prep: prepare
+    autocast: false
+    release_after_training: true
+    release_word: "col"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill and cast lines from Brachius 2026-09-29 (ambient and Katamba only; Xibar and Yavash success lines not captured yet)
+    success:
+      - "Soft beams of ambient light swirl around you, covering you in a barrier"
+      - "nearby shadows thicken and ooze toward you, covering you in a barrier"
+    refresh: same
+    failure:
+      - "is on the wrong side of Elanthia and is not visible"
+    wear_off: "Your barrier of light dims and gently fades away."
+
+  Contingency:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "CONTINGENCY"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Dazzle:
+    guild: Moon Mage
+    skill: Debilitation
+    abbrev: "DAZZLE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Destiny Cipher:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "DC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Distant Gaze:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "DG"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Empower Moonblade:
+    guild: Moon Mage
+    metaspell: true
+    abbrev: "EMMO"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Focus Moonbeam:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "FM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Hypnotize:
+    guild: Moon Mage
+    metaspell: true
+    abbrev: "HYPNOTIZE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Invocation of the Spheres:
+    guild: Moon Mage
+    skill: Augmentation
+    abbrev: "IOTS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Iyqaromos Fire-Lens:
+    guild: Moon Mage
+    metaspell: true
+    abbrev: "IFL"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Locate:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "LOCATE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Machinist's Touch:
+    guild: Moon Mage
+    skill: Augmentation
+    abbrev: "MT"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Mental Blast:
+    guild: Moon Mage
+    skill: Debilitation
+    abbrev: "MB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Mind Shout:
+    guild: Moon Mage
+    skill: Debilitation
+    abbrev: "MS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Moonblade:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "MOONBLADE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Moongate:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "MG"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Partial Displacement:
+    guild: Moon Mage
+    skill: Targeted Magic
+    abbrev: "PD"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Refractive Field:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "RF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Rend:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "REND"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Riftal Summons:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "RS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Ripplegate Theory:
+    guild: Moon Mage
+    metaspell: true
+    abbrev: "RT"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Saesordian Compass:
+    guild: Moon Mage
+    skill: Augmentation
+    abbrev: "SCO"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Seer's Sense:
+    guild: Moon Mage
+    skill: Augmentation
+    abbrev: "SEER"
+    mana_type: lunar
+    prep: prepare
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill and cast lines from Brachius 2026-09-29
+    success:
+      - "You feel oddly in tune with the web of fate"
+    refresh:
+      - "You renew your attunement to the web of fate"
+    wear_off: "You no longer feel as strong a connection to the web of fate."
+
+  Sever Thread:
+    guild: Moon Mage
+    skill: Debilitation
+    abbrev: "SET"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Shadewatch Mirror:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "SHM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Shadow Servant:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "SS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Shadow Web:
+    guild: Moon Mage
+    skill: Debilitation
+    abbrev: "SHW"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Shadowling:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "SHADOWLING"
+    mana: 15
+    mana_type: lunar
+    prep: prepare
+    recast: 5
+    success:
+      - "shadows pool into existence swiftly shaping"
+    refresh:
+      - "same"
+    wear_off:
+      - "shadowling growls slightly and fades away, returning to the shadows"
+      - "depths of your shadow as the shadowling bound to it returns to whence"
+    targeted: false
+    cyclic: false
+    ritual: false
+    autocast: true
+    release_after_training: false
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Shape Moonblade:
+    guild: Moon Mage
+    metaspell: true
+    abbrev: "SHMO"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Shear:
+    guild: Moon Mage
+    skill: Warding
+    abbrev: "SHEAR"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Shift Moonbeam:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "SM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Sleep:
+    guild: Moon Mage
+    skill: Debilitation
+    abbrev: "SLEEP"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Sorrow:
+    guild: Moon Mage
+    skill: Targeted Magic
+    abbrev: "SORROW"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Sovereign Destiny:
+    guild: Moon Mage
+    skill: Debilitation
+    abbrev: "SOD"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Starlight Sphere:
+    guild: Moon Mage
+    skill: Targeted Magic
+    abbrev: "SLS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Steps of Vuan:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "SOV"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Tangled Fate:
+    guild: Moon Mage
+    skill: Debilitation
+    abbrev: "TF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Telekinetic Shield:
+    guild: Moon Mage
+    skill: Warding
+    abbrev: "TKSH"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Telekinetic Storm:
+    guild: Moon Mage
+    skill: Targeted Magic
+    abbrev: "TKS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Telekinetic Throw:
+    guild: Moon Mage
+    skill: Targeted Magic
+    abbrev: "TKT"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Teleport:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "TELEPORT"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Tenebrous Sense:
+    guild: Moon Mage
+    skill: Augmentation
+    abbrev: "TS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Tezirah's Veil:
+    guild: Moon Mage
+    skill: Augmentation
+    abbrev: "TV"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Thoughtcast:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "TH"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Unleash:
+    guild: Moon Mage
+    skill: Utility
+    abbrev: "UNLEASH"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Whole Displacement:
+    guild: Moon Mage
+    skill: Warding
+    abbrev: "WD"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Acid Splash:
+    guild: Necromancer
+    skill: Targeted Magic
+    abbrev: "ACS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Alkahest Edge:
+    guild: Necromancer
+    metaspell: true
+    abbrev: "ALK"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Blood Burst:
+    guild: Necromancer
+    skill: Targeted Magic
+    abbrev: "BLB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Book Burning:
+    guild: Necromancer
+    skill: Utility
+    abbrev: "BB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Butcher's Eye:
+    guild: Necromancer
+    skill: Augmentation
+    abbrev: "BUE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Calcified Hide:
+    guild: Necromancer
+    skill: Warding
+    abbrev: "CH"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Call from Beyond:
+    guild: Necromancer
+    skill: Utility
+    abbrev: "CFB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Call from Within:
+    guild: Necromancer
+    skill: Utility
+    abbrev: "CFW"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Chirurgia:
+    guild: Necromancer
+    metaspell: true
+    abbrev: "CHIR"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Consume Flesh:
+    guild: Necromancer
+    skill: Utility
+    abbrev: "CF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Covetous Rebirth:
+    guild: Necromancer
+    metaspell: true
+    abbrev: "CRE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Devour:
+    guild: Necromancer
+    skill: Utility
+    abbrev: "DEVOUR"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Ebon Blood of the Scorpion:
+    guild: Necromancer
+    metaspell: true
+    abbrev: "EBOTS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Emuin's Candlelight:
+    guild: Necromancer
+    skill: Augmentation
+    abbrev: "EMC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Eyes of the Blind:
+    guild: Necromancer
+    skill: Utility
+    abbrev: "EOTB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Ghoulflesh:
+    guild: Necromancer
+    skill: Warding
+    abbrev: "GHOULFLESH"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Heighten Pain:
+    guild: Necromancer
+    skill: Debilitation
+    abbrev: "HP"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Ivory Mask:
+    guild: Necromancer
+    skill: Augmentation
+    abbrev: "IVM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Kura-Silma:
+    guild: Necromancer
+    skill: Augmentation
+    abbrev: "KS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Liturgy:
+    guild: Necromancer
+    metaspell: true
+    abbrev: "LITURGY"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Necrotic Reconstruction:
+    guild: Necromancer
+    skill: Utility
+    abbrev: "NR"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Obfuscation:
+    guild: Necromancer
+    skill: Augmentation
+    abbrev: "OBFUSCATION"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Petrifying Visions:
+    guild: Necromancer
+    skill: Debilitation
+    abbrev: "PV"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Philosopher's Preservation:
+    guild: Necromancer
+    skill: Augmentation
+    abbrev: "PHP"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Puppetmaster:
+    guild: Necromancer
+    metaspell: true
+    abbrev: "PUPPETMASTER"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Quicken the Earth:
+    guild: Necromancer
+    skill: Utility
+    abbrev: "QE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Relight:
+    guild: Necromancer
+    metaspell: true
+    abbrev: "RELIGHT"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Researcher's Insight:
+    guild: Necromancer
+    skill: Augmentation
+    abbrev: "REI"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Resection:
+    guild: Necromancer
+    skill: Utility
+    abbrev: "RESECTION"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Reverse Putrefaction:
+    guild: Necromancer
+    skill: Augmentation
+    abbrev: "RPU"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Rite of Contrition:
+    guild: Necromancer
+    skill: Utility
+    abbrev: "ROC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Rite of Forbearance:
+    guild: Necromancer
+    skill: Utility
+    abbrev: "ROF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Rite of Grace:
+    guild: Necromancer
+    skill: Utility
+    abbrev: "ROG"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Siphon Vitality:
+    guild: Necromancer
+    skill: Targeted Magic
+    abbrev: "SV"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Solace:
+    guild: Necromancer
+    skill: Warding
+    abbrev: "SOLACE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Spiteful Rebirth:
+    guild: Necromancer
+    metaspell: true
+    abbrev: "SRE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Universal Solvent:
+    guild: Necromancer
+    skill: Targeted Magic
+    abbrev: "USOL"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Viscous Solution:
+    guild: Necromancer
+    skill: Debilitation
+    abbrev: "VS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Visions of Darkness:
+    guild: Necromancer
+    skill: Debilitation
+    abbrev: "VOD"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Vivisection:
+    guild: Necromancer
+    skill: Targeted Magic
+    abbrev: "VIVISECTION"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Worm's Mist:
+    guild: Necromancer
+    skill: Warding
+    abbrev: "WORM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Alamhif's Gift:
+    guild: Paladin
+    skill: Utility
+    abbrev: "AG"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Anti-Stun:
+    guild: Paladin
+    skill: Utility
+    abbrev: "AS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Banner of Truce:
+    guild: Paladin
+    skill: Utility
+    abbrev: "BOT"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Bond Armaments:
+    guild: Paladin
+    skill: Utility
+    abbrev: "BA"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Clarity:
+    guild: Paladin
+    skill: Augmentation
+    abbrev: "CLARITY"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Courage:
+    guild: Paladin
+    skill: Warding
+    abbrev: "COURAGE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Crusader's Challenge:
+    guild: Paladin
+    skill: Augmentation
+    abbrev: "CRC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Divine Guidance:
+    guild: Paladin
+    skill: Augmentation
+    abbrev: "DIG"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Footman's Strike:
+    guild: Paladin
+    skill: Targeted Magic
+    abbrev: "FST"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Halt:
+    guild: Paladin
+    skill: Debilitation
+    abbrev: "HALT"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Hands of Justice:
+    guild: Paladin
+    skill: Utility
+    abbrev: "HOJ"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Heroic Strength:
+    guild: Paladin
+    skill: Augmentation
+    abbrev: "HES"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Holy Warrior:
+    guild: Paladin
+    skill: Warding
+    abbrev: "HOW"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Marshal Order:
+    guild: Paladin
+    skill: Augmentation
+    abbrev: "MO"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Rutilor's Edge:
+    guild: Paladin
+    skill: Utility
+    abbrev: "RUE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Shatter:
+    guild: Paladin
+    skill: Debilitation
+    abbrev: "SHATTER"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Sidasas Sedra:
+    guild: Paladin
+    metaspell: true
+    abbrev: "SIS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Smite Horde:
+    guild: Paladin
+    skill: Targeted Magic
+    abbrev: "SMH"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Tamsine's Kiss:
+    guild: Paladin
+    skill: Warding
+    abbrev: "TK"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Vessel of Salvation:
+    guild: Paladin
+    skill: Utility
+    abbrev: "VOS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Veteran Insight:
+    guild: Paladin
+    metaspell: true
+    abbrev: "VETERAN"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Athleticism:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "ATHLETICISM"
+    prep: prepare
+    source: Elanthipedia 2026-09-21 (name and abbreviation); cast lines and skill from Brachius 2026-09-29
+    success:
+      - "Energy rushes into you and you feel as if you could"
+    refresh:
+      - "You feel a renewed rush of energy"
+
+  Awaken Forest:
+    guild: Ranger
+    skill: Utility
+    abbrev: "AF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Carrion Call:
+    guild: Ranger
+    skill: Targeted Magic
+    abbrev: "CAC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Cheetah Swiftness:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "CS"
+    prep: prepare
+    cast_by: [Brachius (buffs)]
+    success:
+      - "You feel lighter on your feet as the spirit of the cheetah pulses through you."
+    cyclic: true
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; success line from Brachius live 2026-10-04
+
+  Compost:
+    guild: Ranger
+    skill: Utility
+    abbrev: "COMPOST"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Curse of the Wilds:
+    guild: Ranger
+    skill: Debilitation
+    abbrev: "COTW"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Deadfall:
+    guild: Ranger
+    skill: Debilitation
+    abbrev: "DF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Devitalize:
+    guild: Ranger
+    skill: Targeted Magic
+    abbrev: "DEVI"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Devolve:
+    guild: Ranger
+    skill: Debilitation
+    abbrev: "DE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Eagle's Cry:
+    guild: Ranger
+    skill: Targeted Magic
+    abbrev: "EC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Earth Meld:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "EM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Electrogenesis:
+    guild: Ranger
+    metaspell: true
+    abbrev: "ELECTROGENESIS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Embed the Cycle:
+    guild: Ranger
+    skill: Warding
+    abbrev: "ETC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Forestwalker's Boon:
+    guild: Ranger
+    skill: Warding
+    abbrev: "FWB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Grizzly Claws:
+    guild: Ranger
+    skill: Debilitation
+    abbrev: "GRIZ"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Harawep's Bonds:
+    guild: Ranger
+    skill: Debilitation
+    abbrev: "HB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Memory of Nature:
+    guild: Ranger
+    skill: Utility
+    abbrev: "MON"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Plague of Scavengers:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "PLS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Syamelyo Kuniyo:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "SK"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Wisdom of the Pack:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "WOTP"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Wolf Scent:
+    guild: Ranger
+    skill: Augmentation
+    abbrev: "WS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Aegis of Granite:
+    guild: Warrior Mage
+    skill: Augmentation
+    abbrev: "AEG"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Aether Cloak:
+    guild: Warrior Mage
+    skill: Warding
+    abbrev: "AC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Aethrolysis:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "AETHROLYSIS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Air Lash:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "ALA"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Anther's Call:
+    guild: Warrior Mage
+    skill: Debilitation
+    abbrev: "ANC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Blufmor Garaen:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "BG"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Chain Lightning:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "CL"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Dragon's Breath:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "DB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Electrostatic Eddy:
+    guild: Warrior Mage
+    skill: Debilitation
+    abbrev: "EE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Elementalism:
+    guild: Warrior Mage
+    metaspell: true
+    abbrev: "ELEMENTALISM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Expansive Infusions:
+    guild: Warrior Mage
+    metaspell: true
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Fiery Infusions:
+    guild: Warrior Mage
+    metaspell: true
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Fire Ball:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "FB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Fire Lion Reborn:
+    guild: Warrior Mage
+    metaspell: true
+    abbrev: "FLR"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Fire Rain:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "FR"
+    mana: 7
+    mana_type: elemental
+    prep: prepare
+    success:
+      - "Swirls of ash, dust and vapor begin to erupt"
+    wear_off:
+      - "Your link to the Fire Rain"
+    targeted: false
+    cyclic: true
+    ritual: false
+    harmless: false
+    autocast: true
+    release_after_training: true
+    release_word: release fr
+    cast_by: [Croflux]
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Flame Shockwave:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    metaspell: true
+    abbrev: "FLS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Fortress of Ice:
+    guild: Warrior Mage
+    skill: Utility
+    abbrev: "FOI"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Frost Scythe:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "FRS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Frostbite:
+    guild: Warrior Mage
+    skill: Debilitation
+    abbrev: "FROSTBITE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Gam Irnan:
+    guild: Warrior Mage
+    skill: Warding
+    abbrev: "GI"
+    mana: 5
+    mana_type: elemental
+    prep: prepare
+    recast: 5
+    success:
+      - "cross-patterns of brittle salt crystals grow rapidly"
+    refresh:
+      - "same"
+    wear_off:
+      - "Gam Irnan pattern crumbles away"
+    targeted: false
+    cyclic: false
+    ritual: false
+    autocast: true
+    release_after_training: false
+    cast_by: [Croflux for buffs]
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Gar Zeng:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "GZ"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Geyser:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "GEYSER"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Grounding Field:
+    guild: Warrior Mage
+    skill: Warding
+    abbrev: "GF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Ice Patch:
+    guild: Warrior Mage
+    skill: Debilitation
+    abbrev: "IP"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Icy Infusions:
+    guild: Warrior Mage
+    metaspell: true
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Ignition Point:
+    guild: Warrior Mage
+    metaspell: true
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Lightning Bolt:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "LB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Magnetic Ballista:
+    guild: Warrior Mage
+    skill: Utility
+    abbrev: "MAB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Mantle of Flame:
+    guild: Warrior Mage
+    skill: Augmentation
+    abbrev: "MOF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Mark of Arhat:
+    guild: Warrior Mage
+    skill: Debilitation
+    abbrev: "MOA"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Paeldryth's Wrath:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "PW"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Quick Infusions:
+    guild: Warrior Mage
+    metaspell: true
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Reinforced Infusions:
+    guild: Warrior Mage
+    metaspell: true
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Rimefang:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "RIM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Ring of Spears:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "ROS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Rising Mists:
+    guild: Warrior Mage
+    skill: Utility
+    abbrev: "RM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Shocking Infusions:
+    guild: Warrior Mage
+    metaspell: true
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Shockwave:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "SHOCKWAVE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Stone Strike:
+    guild: Warrior Mage
+    skill: Targeted Magic
+    abbrev: "STS"
+    mana: 6
+    mana_type: elemental
+    prep: target
+    targeted: true
+    cast_by: [Croflux (hunt)]
+    note: multi-strike; the stone, shard count and hit lines vary with mana and target. "The final shard" ends every cast (Brachius, live, 2026-09-26, at 1/6/20/30 mana).
+    success:
+      - "The final shard"
+
+  Substratum:
+    guild: Warrior Mage
+    skill: Augmentation
+    abbrev: "SUBSTRATUM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Thunderclap:
+    guild: Warrior Mage
+    skill: Debilitation
+    abbrev: "TC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Tingle:
+    guild: Warrior Mage
+    skill: Debilitation
+    abbrev: "TI"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Tremor:
+    guild: Warrior Mage
+    skill: Debilitation
+    abbrev: "TREM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Veil of Ice:
+    guild: Warrior Mage
+    skill: Warding
+    abbrev: "VOI"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Vertigo:
+    guild: Warrior Mage
+    skill: Debilitation
+    abbrev: "VERTIGO"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Ward Break:
+    guild: Warrior Mage
+    skill: Debilitation
+    abbrev: "WB"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Y'ntrel Sechra:
+    guild: Warrior Mage
+    skill: Augmentation
+    abbrev: "YS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Zephyr:
+    guild: Warrior Mage
+    skill: Utility
+    abbrev: "ZEPHYR"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Arbiter's Stylus:
+    guild: Trader
+    skill: Targeted Magic
+    abbrev: "ARS"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Avren Aevareae:
+    guild: Trader
+    skill: Debilitation
+    abbrev: "AVA"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Avtalia Array:
+    guild: Trader
+    metaspell: true
+    abbrev: "AVTA"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Bespoke Regalia:
+    guild: Trader
+    metaspell: true
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Crystal Dart:
+    guild: Trader
+    skill: Targeted Magic
+    abbrev: "CRD"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Elision:
+    guild: Trader
+    skill: Warding
+    abbrev: "ELI"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Enrichment:
+    guild: Trader
+    skill: Augmentation
+    abbrev: "ENRICHMENT"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Iridius Rod:
+    guild: Trader
+    skill: Warding
+    abbrev: "IR"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Mask of the Moons:
+    guild: Trader
+    skill: Warding
+    abbrev: "MOM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Membrach's Greed:
+    guild: Trader
+    skill: Augmentation
+    abbrev: "MEG"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Ouroboral Thoughts:
+    guild: Trader
+    skill: Warding
+    abbrev: "OT"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Platinum Hands of Kertigen:
+    guild: Trader
+    skill: Augmentation
+    abbrev: "PHK"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Prosperity Everlasting:
+    guild: Trader
+    metaspell: true
+    abbrev: "PREV"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Prosperity in Darkness:
+    guild: Trader
+    metaspell: true
+    abbrev: "PRDA"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Regalia:
+    guild: Trader
+    skill: Utility
+    abbrev: "REGA"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Resumption:
+    guild: Trader
+    metaspell: true
+    abbrev: "RESUM"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Starcrash:
+    guild: Trader
+    skill: Targeted Magic
+    abbrev: "STAR"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Starforged Regalia:
+    guild: Trader
+    metaspell: true
+    abbrev: "SFR"
+    source: Elanthipedia 2026-09-21 (name and abbreviation only; no cast lines)
+
+  Stellar Collector:
+    guild: Trader
+    skill: Utility
+    abbrev: "STC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Turmar Illumination:
+    guild: Trader
+    skill: Augmentation
+    abbrev: "TURI"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Burden:
+    guild: Analogous Patterns
+    skill: Debilitation
+    abbrev: "BURDEN"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Dispel:
+    guild: Analogous Patterns
+    skill: Utility
+    abbrev: "DISPEL"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Ease Burden:
+    guild: Analogous Patterns
+    skill: Augmentation
+    abbrev: "EASE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Gauge Flow:
+    guild: Analogous Patterns
+    skill: Utility
+    abbrev: "GAF"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Imbue:
+    guild: Analogous Patterns
+    skill: Utility
+    abbrev: "IMBUE"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Lay Ward:
+    guild: Analogous Patterns
+    skill: Warding
+    abbrev: "LW"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+  Seal Cambrinth:
+    guild: Analogous Patterns
+    skill: Utility
+    abbrev: "SEC"
+    source: Elanthipedia 2026-09-21 (name and abbreviation); skill from Lich base-spells.yaml 2026-09-29; no cast lines
+
+modifiers:
+  symbiosis:
+    prepare:
+      - "You recall the exact details of the Avoid symbiosis, preparing to integrate it with the next spell you cast."
+      - "You recall the exact details of the Chaos symbiosis, preparing to integrate it with the next spell you cast."
+    on_cast:
+      - "Familiar streams of magic blend with the weave of your <SPELL> spell and you feel your reflex increase."   # Avoid
+      - "You twist the mana streams of your <SPELL> spell in a chaotic motion, inciting them into unpredictable patterns."   # Chaos, fires on initial casts too
+  osrel_meraud_orb_link:
+    - "You reach up with open palms and cradle the floating rainbow orb, allowing its light to ripple over your entire body. You sense a tugging sensation from the center of the orb, pulling at your consciousness."
+    - "You sense the rainbow orb attempting to absorb the spell in your mind. You successfully weave the <SPELL> spell into the receptive aura of the orb, and feel the energies seeping down into the magic of its core!"
+
+# ---------------------------------------------------------------------------
+# Abilities are NOT spells: no prepare/cast, no mana, no backfire. The library
+# routes a configured name here when it is in this list and not under spells.
+# activated / expired are regex fragments (Lich community data): a leading ^
+# anchors the line start, .* is a wildcard.
+abilities:
+  Python:
+    kind: form
+    start: "form python"
+    activated: "imitating the cunning ways of the python"
+    expired: "finish practicing the Form of the Python"
+  Piranha:
+    kind: form
+    start: "form piranha"
+    activated: "rapid rhythm of the piranha"
+    expired: "finish practicing the Form of the Piranha"
+  Monkey:
+    kind: form
+    start: "form monkey"
+    activated: "you assume the movements of an agile monkey"
+    expired: "finish practicing the Form of the Monkey"
+  Bear:
+    kind: form
+    start: "form bear"
+    activated: "you assume the movements of a hungry bear"
+    expired: "finish practicing the Form of the Bear"
+  Turtle:
+    kind: form
+    start: "form turtle"
+    activated: "you prepare to deflect incoming magical attacks"
+    expired: "finish practicing the Form of the Turtle"
+  Badger:
+    kind: form
+    start: "form badger"
+    activated: "You lower your head slightly and snarl unconsciously as the fierce tenacity of the Badger"
+    expired: "finish practicing the Form of the Badger"
+  Swan:
+    kind: form
+    start: "form swan"
+    activated: "you maneuver against the very integrity of mana"
+    expired: "finish practicing the Form of the Swan"
+  Wolverine:
+    kind: form
+    start: "form wolverine"
+    activated: "power of the Wolverine swells inside you"
+    expired: "finish practicing the Form of the Wolverine"
+  Dragon:
+    kind: form
+    start: "form dragon"
+    activated: "the Form of the Dragon consumes you"
+    expired: "finish practicing the Form of the Dragon"
+  Eagle:
+    kind: form
+    start: "form eagle"
+    activated: "Scanning the distance"
+    expired: "finish practicing the Form of the Eagle"
+  Panther:
+    kind: form
+    start: "form panther"
+    activated: "you assume the movements of an alert Panther"
+    expired: "finish practicing the Form of the Panther"
+  Owl:
+    kind: form
+    start: "form owl"
+    activated: "transfix upon the surrounding shadows"
+    expired: "finish practicing the Form of the Owl"
+  Toad:
+    kind: form
+    start: "form toad"
+    activated: "your body slips into the resilient Form of the Toad"
+    expired: "finish practicing the Form of the Toad"
+  Buffalo:
+    kind: form
+    start: "form buffalo"
+    activated: "Lurching forward, you reposition your burden and mimic"
+    expired: "finish practicing the Form of the Buffalo"
+  Heitak:
+    kind: form
+    start: "form heitak"
+    activated: "Every fiber cries out to leap, to stomp!"
+    expired: "finish practicing the Form of the Heitak"
+  Drought:
+    kind: berserk
+    start: "berserk drought"
+    activated: "A supernatural strength and need"
+    expired: "your foes inhabiting you wanes"
+  Earthquake:
+    kind: berserk
+    start: "berserk earthquake"
+    activated: "You form the epicenter of a violent rage"
+    expired: "before your fury crashes to a sudden halt"
+  Tsunami:
+    kind: berserk
+    start: "berserk tsunami"
+    activated: "hands shake in anticipation of releasing the fury"
+    expired: "The massive wall of rage within you crashes"
+  Avalanche:
+    kind: berserk
+    start: "berserk avalanche"
+    activated: "rage of the avalanche replenishes your energy"
+    expired: "avalanche of rage within you crashes"
+  Wildfire:
+    kind: berserk
+    start: "berserk wildfire"
+    activated: "and explode in a wild rage of dangerous power"
+    expired: "wild fire powering your limbs flickers"
+  Landslide:
+    kind: berserk
+    start: "berserk landslide"
+    activated: "steadying your reaction against reflex based contests"
+    expired: "your limbs suddenly feel strangely awkward"
+  Flashflood:
+    kind: berserk
+    start: "berserk flashflood"
+    activated: "your body fills with a flood of resilient rage"
+    expired: "fury recede as your rage crashes to a sudden halt"
+  Famine:
+    kind: berserk
+    start: "berserk famine"
+    activated: "you feel yourself growing healthier"
+    expired: "ravenous hunger of your rage has slaked its thirst"
+  Volcano:
+    kind: berserk
+    start: "berserk volcano"
+    activated: "momentus eruption of the volcano hardens you against damage"
+    expired: "undulating wellspring of rage within you crashes to a sudden halt"
+  Tornado:
+    kind: berserk
+    start: "berserk tornado"
+    activated: "expanding your focus and steadying your shield arm"
+    expired: "the furious maelstrom empowering your limbs dissipates"
+  Cyclone:
+    kind: berserk
+    start: "berserk cyclone"
+    activated: "^Fury storming forth"
+    expired: "cyclone of fury drifts away"
+  Blizzard:
+    kind: berserk
+    start: "berserk blizzard"
+    activated: "^Unleashing a blizzard of hate"
+    expired: "^Your blizzard of hate melts away, leaving you deflated"
+  Hurricane:
+    kind: berserk
+    start: "berserk hurricane"
+    activated: "^Fury wells up from within and swirls into a raging hurricane"
+    expired: "^Your rage dissipates, pulling you away from your focused center of fury"
+  Contemplation:
+    kind: meditation
+    start: "meditate contemplation"
+    activated: "^You .* to meditate"
+    expired: "contemplate enhanced defensive strategies drifts"
+  Bastion:
+    kind: meditation
+    start: "meditate bastion"
+    activated: "^You .* to meditate"
+    expired: "bastion of strength slips from your mind"
+  Tenacity:
+    kind: meditation
+    start: "meditate tenacity"
+    activated: "^You .* to meditate"
+    expired: "leaving you vulnerable to physical harm"
+  Serenity:
+    kind: meditation
+    start: "meditate serenity"
+    activated: "^You .* to meditate"
+    expired: "leaving you vulnerable to magic"
+  Focus:
+    kind: meditation
+    start: "meditate focus"
+    activated: "^You .* to meditate"
+    expired: "Focus meditation slips away from your mind"
+  Staunch:
+    kind: meditation
+    start: "meditate staunch"
+    activated: "^You .* to meditate"
+    expired: "heart quickens and blood rushes back"
+  Unyielding:
+    kind: meditation
+    start: "meditate unyielding"
+    activated: "^You .* to meditate"
+  Seek:
+    kind: meditation
+    start: "meditate seek"
+    activated: "^You .* to meditate"
+    expired: "enhanced understanding of the natural world vanishes"
+  Axis:
+    kind: meditation
+    start: "meditate axis"
+    activated: "^You .* to meditate"
+    expired: "The rhythm of the Axis in your core dissolves"
+
+# Configured names that are NOT spells (excluded above):
+#   Barbarian berserks/meditations (Piranha, Monkey, Avalanche, Tornado, Earthquake, Wildfire, Tenacity) are under `abilities` below.
+#   Thief khri (Ratti): dampen, darken, hasten, terrify
+#   Bard: Scream (mojo, not a spell)
+# Spells present only in the old waggle_sets and cast by nobody: Enrichment, Protection from Evil.
+
+# ---------------------------------------------------------------------------
+# Thief khri names. The game checks a khri when it is started (a wrong name
+# answers "You need to either START, DELAY start, STOP, or CHECK your khri"),
+# so this list is only for the configuration check: a buff-set entry that is
+# neither a spell, an ability, nor a khri here is reported before it is saved.
+# Written the way the game names them (a buff entry may be lowercase, or
+# "Khri Focus Sight" for several at once; Adaptation takes a damage type).
+# Add a name here if the game adds a khri.
+khri: [Adaptation, Avoidance, Awareness, Calm, Cunning, Dampen, Darken, Elusion, Eliminate, Endure, Flight, Focus, Guile, Harrier, Hasten, Intimidate, Plunder, Prowess, Safe, Sagacity, Sensing, Serenity, Shadowstep, Sight, Silence, Slight, Steady, Strike, Terrify, Vanish, Vigor]

@@ -1,0 +1,7 @@
+manifest_version: 1
+script: {id: healing-services, label: Healing and Study, section: healing, section_label: Healing, section_order: 100}
+fields:
+  - {id: activities.tome_while_healing, type: boolean, scope: both, label: Study Tome while healing, default: false}
+  - {id: activities.healing_plant_adjectives, type: text, scope: both, label: Healing plant adjectives, help: Semicolon-delimited adjectives., default: "vela'tohr; swaying"}
+  - {id: activities.healing_plant_nouns, type: text, scope: both, label: Healing plant nouns, help: Semicolon-delimited nouns., default: "briar; bush; plant; shrub; thicket; thornbush"}
+  - {id: activities.empath_plant_room, type: text, refers: room, scope: both, label: Empath plant room, help: Room number or room name where the Empath keeps the vela'tohr plant. Hospital healing goes there first and falls back to Quentin. Leave blank to go straight to Quentin., default: ""}

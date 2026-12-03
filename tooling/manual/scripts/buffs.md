@@ -1,0 +1,2 @@
+Group: Buffs
+Casts a named buff set once. `.buffs` casts the set called default, `.buffs hunt` casts the set called hunt. Add `force` to recast everything even if it is active, `strict` to keep going until every buff sticks, `list` to show this character's sets, or `set=name` to list the spells in one set. The sets come from the Buff configuration on the Magic page. Master Train uses the same activity for pre-hunt buffing.

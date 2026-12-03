@@ -1,0 +1,11 @@
+manifest_version: 1
+script: {id: aug-train, label: Augmentation Magic Training, section: magic, section_label: Magic, section_order: 80}
+activity:
+  label: Augmentation magic
+  description: Train Augmentation magic using the script-owned spell configuration (the Augmentation entry under Training spells); stops at mind lock like utility-train and ward-train.
+master_train:
+  options:
+    type: object
+    properties:
+      sacrifice_arcana: {type: boolean, label: Sacrifice Arcana after training, help: After Augmentation reaches mind lock attempt one Arcana sacrifice, then continue to the next Master Train activity.}
+      require_gear_set: {type: string, label: Required gear set, help: Gear set that must be equipped before this Augmentation activity starts. Leave blank for no requirement.}

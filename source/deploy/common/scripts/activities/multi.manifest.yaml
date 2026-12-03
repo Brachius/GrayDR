@@ -1,0 +1,15 @@
+manifest_version: 1
+script:
+  id: multi
+  label: Multi
+  description: Repeat an ordered mixture of game commands and child scripts.
+  section: utilities
+  section_label: Utilities
+  section_order: 180
+activity:
+  label: Multi
+  description: "Repeats a list of game commands and scripts in order. Separate the entries with commas, or with semicolons when no entry has a comma in it."
+  argument_help: Put the repeat count first or last. Prefix child scripts with a colon or semicolon; separate entries with commas, or use semicolons when no commas are present.
+  argument_example: 2,cough,:wait 1,sneeze
+  custom_argument_prompt: Count and command sequence
+fields: []

@@ -1,0 +1,8 @@
+<pushStream id='logons'>
+Lich connection established.
+Your scripting session is ready.
+<popStream/>
+<pushStream id='combat'>
+<pushBold/>You strike at a stone golem.<popBold/> The blow lands hard.
+<popStream/>
+<prompt time='1700000020'>s&gt;</prompt>

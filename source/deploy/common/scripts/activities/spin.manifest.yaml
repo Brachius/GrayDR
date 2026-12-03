@@ -1,0 +1,16 @@
+manifest_version: 1
+script:
+  id: spin
+  label: Spin Thread
+  description: Buy fibers and spin them into thread at a town tailoring society.
+  section: crafting
+  section_label: Crafting
+  section_order: 110
+activity:
+  label: Spin Thread
+  description: "Buys fibers at the tailoring society and spins them into one thread item on the society's spinning wheel."
+  argument_help: Choose a material. Add fine, thin, average, thick, heavy, or yarn after it to change the wheel setting; heavy is the default.
+  argument_example: burlap heavy
+  argument_choices: [silk, cotton, linen, wool, burlap]
+  custom_argument_prompt: Material and optional weight
+fields: []

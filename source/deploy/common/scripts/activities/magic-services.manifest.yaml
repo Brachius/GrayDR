@@ -1,0 +1,320 @@
+manifest_version: 1
+script: {id: magic-services, label: Magic, section: magic, section_label: Magic, section_order: 80}
+fields:
+  - {id: magic.mana_harnessing, type: boolean, scope: both, label: Mana harnessing, help: "Choose Yes to let the scripts harness mana and send RELEASE MANA. Choose No (the default) and no script harnesses or releases mana; the harness settings below and in the hunt then do nothing.", default: false}
+  - {id: magic.use_harness_when_arcana_locked, type: boolean, scope: both, label: Harness when Arcana is locked, help: Choose Yes to allow spellcasting scripts to harness mana when Arcana can no longer gain experience., default: false}
+  - {id: magic.waggle_force_cambrinth, type: boolean, scope: both, label: Force cambrinth use, help: Choose Yes to use configured cambrinth charges even when the spell could be prepared without them., default: false}
+  - {id: magic.runestone_storage, type: text, scope: both, label: Runestone storage container, help: Exact adjective and noun of the container holding runestones., default: ""}
+  - id: magic.cambrinth
+    type: text
+    scope: both
+    label: Cambrinth item
+    help: The exact item name every spellcasting script uses when charging and invoking cambrinth. Leave blank to cast without cambrinth.
+    default: ""
+  - id: magic.cambrinth_cap
+    type: integer
+    scope: both
+    label: Cambrinth capacity
+    help: Maximum mana the configured cambrinth item can hold. Every spellcasting script uses this same capacity.
+    minimum: 0
+    default: 0
+  - id: magic.cambrinth_invoke_exact_amount
+    type: boolean
+    scope: both
+    label: Invoke exact amount
+    help: Choose Yes to invoke only the amount requested by the spell instead of draining all mana held by the cambrinth item.
+    default: false
+  - id: stored_cambrinth
+    type: boolean
+    scope: both
+    label: Cambrinth stored in container
+    help: Choose Yes when this character keeps the cambrinth item in a container instead of wearing it. Casting and combat scripts then get the cambrinth before charging and put it away after invoking. Choose No when the cambrinth is worn.
+    default: false
+  - id: magic.ritual_focus
+    type: object
+    scope: both
+    label: Ritual focus
+    help: The one item every ritual spell is focused through (Embrace of the Vela'Tohr, Perseverance of Peri'el, Bloodthorns, Read the Ripples, Persistence of Mana). Buffs, magic training, healing and the hunt all use it. Leave the noun blank to cast rituals without a focus.
+    properties:
+      adjective: {type: string, label: Adjective, help: "The item's adjective, for example platinum. Leave blank when it has none.", order: 1}
+      noun: {type: string, label: Noun, help: "The item's noun, for example owl.", order: 2}
+      stored: {type: boolean, label: Stored in container, help: "No: the item is worn (remove, invoke, wear). Yes: it is kept in a container (get, invoke, stow).", order: 3, default: false}
+  - id: character.trash_container
+    type: text
+    scope: both
+    section: character
+    section_label: Character
+    section_order: 10
+    field_order: 60
+    label: Trash container
+    help: Exact adjective and noun of the character's general trash container. Spellcasting uses it for spent runestones. Leave blank to use ordinary disposal behavior.
+    default: ""
+  - id: character.trash_container_verb
+    type: text
+    scope: both
+    section: character
+    section_label: Character
+    section_order: 10
+    field_order: 61
+    label: Trash container activation verb
+    help: Optional verb run after putting trash in the character's container, for example TURN. Leave blank when the container needs no activation.
+    default: ""
+  - id: magic.training
+    type: object
+    scope: both
+    label: Utility, Warding, Sorcery, and Augmentation training
+    help: Configure one training spell for each magic skill. Open a named trainer to edit its normal fields; uncommon controls stay under Advanced options.
+    properties:
+      room:
+        type: string
+        refers: room
+        label: Training room
+        help: GrayDR room UID or configured room name used by all three magic trainers, such as safe_room or magic_room. Leave blank to retain the current compatibility room.
+        order: 1
+      mana_threshold: {type: integer, label: Mana threshold, help: Wait until personal mana reaches this percentage before the next training cast., minimum: 0, maximum: 100, default: 40, order: 2, advanced: true}
+      concentration_threshold: {type: integer, label: Concentration threshold, help: Wait until concentration reaches this percentage before the next training cast., minimum: 0, maximum: 100, default: 80, order: 3, advanced: true}
+      use_harness_when_arcana_locked: {type: boolean, label: Harness when Arcana is locked, help: Allow these trainers to harness mana after Arcana can no longer gain experience., order: 4, advanced: true}
+      custom_spell_prep: {type: string, label: Custom preparation command, help: Advanced replacement for the normal PREPARE command for these trainers., order: 5, advanced: true}
+      release_buffs_after:
+        type: enum
+        label: Release buff set after
+        help: The one trainer that releases the "Cast before" buff set when it finishes; the other trainers leave the buffs up. Only spells showing in Active Spells are released (a fissure is not). Leave unset to release nothing.
+        order: 6
+        advanced: true
+        choices:
+          - {value: Utility, label: Utility}
+          - {value: Warding, label: Warding}
+          - {value: Sorcery, label: Sorcery}
+          - {value: Augmentation, label: Augmentation}
+      release_before:
+        type: array
+        label: Release before training
+        help: Spells every magic trainer (utility, ward, sorcery, aug) releases at its start when Active Spells shows them, before its buffs and first cast. A listed spell that is not up is skipped. Use it for wards or other spells the training spell cannot stack with.
+        order: 7
+        items: {type: string, refers: spell}
+      invoke_spell: {type: boolean, label: Invoke cambrinth with SPELL, help: "Choose Yes when this character's cambrinth can only be invoked for the prepared spell (the feat bards have): the magic trainers and automana then send INVOKE <cambrinth> SPELL with no amount, even when Invoke exact amount is Yes. Other scripts are not affected.", default: false, order: 8}
+      spells:
+        type: map
+        label: Training spells
+        help: One spell configuration for each trainer. The internal Utility, Warding, Sorcery, and Augmentation keys are supplied automatically; aug-train uses the Augmentation entry.
+        order: 10
+        fixed_keys:
+          - {value: Utility, label: Utility}
+          - {value: Warding, label: Warding}
+          - {value: Sorcery, label: Sorcery}
+          - {value: Augmentation, label: Augmentation}
+        values:
+          type: object
+          help: Spell used by this trainer.
+          properties:
+            name: {type: string, refers: spell, label: Spell name, help: Full spell name such as Blend or Essence of Yew., order: 1}
+            mana: {type: integer, label: Preparation mana, help: Mana placed directly into the spell preparation. For a tattoo enter the tattoo's fixed base mana., minimum: 1, order: 2}
+            cambrinth: {type: array, label: Cambrinth charge amounts, help: Ordered mana amounts charged into the shared Magic cambrinth item before each cast., order: 3, always_expanded: true, items: {type: integer, minimum: 1, label: Charge amount, help: Mana charged in this step.}}
+            symbiosis: {type: boolean, label: Use Symbiosis, help: Prepare the selected Symbiosis with this training spell., order: 4}
+            tattoo: {type: boolean, label: Cast from tattoo, help: Invoke this spell from a tattoo instead of preparing it normally., order: 5}
+            abbrev: {type: string, label: Custom abbreviation, help: Optional spell abbreviation override. Leave unset to derive it from packaged spell data., order: 20, advanced: true}
+            use_auto_mana: {type: boolean, label: Use automatic mana, help: Advanced legacy option. The persistent trainer normally requires this to remain No., order: 21, advanced: true}
+            ritual: {type: boolean, label: Ritual spell, help: Mark a ritual spell that requires ritual preparation behavior., order: 22, advanced: true}
+            runestone: {type: string, label: Runestone, help: Exact runestone item used to cast this spell., order: 23, advanced: true}
+            prep: {type: string, label: Preparation command, help: Per-spell replacement for the normal preparation command., order: 25, advanced: true}
+            prep_type: {type: string, label: Preparation type, help: Optional preparation style passed to the spellcasting service., order: 26, advanced: true}
+            prep_time: {type: number, label: Preparation time, help: Optional fixed preparation time in seconds., minimum: 0, order: 27, advanced: true}
+            cast: {type: string, label: Cast command override, help: Raw game command used instead of CAST for this spell., order: 28, advanced: true}
+            before_prep: {type: array, label: Commands before each prepare, help: Raw game commands run right before every PREPARE of this spell; unlike Commands before each cast they leave autocast on (release a spell here)., order: 29, advanced: true, items: {type: string}}
+            before: {type: array, label: Commands before each cast, help: Raw game commands run immediately before every cast., order: 29, advanced: true, items: {type: string}}
+            after: {type: array, label: Commands after each cast, help: Raw game commands run immediately after every cast., order: 30, advanced: true, items: {type: string}}
+            day: {type: boolean, label: Day only, help: Use this spell only during daytime., order: 31, advanced: true}
+            night: {type: boolean, label: Night only, help: Use this spell only during nighttime., order: 32, advanced: true}
+  - id: magic.buff_configuration
+    type: object
+    scope: both
+    section: buffs
+    section_label: Buffs
+    section_order: 90
+    label: Buff configuration
+    help: The one shared buff list used by the Buffs activity, pre-hunt buffing, and Combat Trainer's in-combat buff maintenance.
+    properties:
+      inner_fire_threshold: {type: integer, minimum: 0, label: Inner Fire threshold, help: Minimum Inner Fire percentage before Barbarian non-spell buffs are attempted.}
+      sets:
+        type: map
+        label: Buff sets
+        help: Named buff lists. A spell buff fills in mana/recast/cambrinth as needed; a Barbarian ability is just its name with everything else left unset.
+        # HISTORY (2026-08-29): Barbarian abilities used to be PLAIN
+        # STRINGS ("- Piranha"); typing entries as objects broke Dehaka at
+        # master-train startup because validation runs at READ time. The
+        # string entries were migrated to name-only objects (behavior
+        # identical: every consumer reads `entry.name or entry`), so
+        # object typing is safe now. If a bare-string entry ever comes
+        # back (hand-edited YAML, restored backup), it will fail with
+        # invalid_value at read — migrate it to `name: X`, don't untype
+        # this schema.
+        values:
+          type: object
+          label: Buff set
+          help: Which scripts cast this set before they work, and the buffs in it. The set named "default" is the hunt's (in combat and, with a Buffing room set, once before the walk to the zone); a set named "astrology" is astrology's. Any other set is cast only before the scripts listed here.
+          properties:
+            cast_before:
+              type: array
+              order: 1
+              unordered: true
+              label: Cast before
+              help: The scripts this set is cast before. Leave empty for a set only the hunt (default) or astrology uses.
+              items:
+                type: enum
+                label: Script
+                choices:
+                  - {value: utility_train, label: Utility magic training}
+                  - {value: ward_train, label: Warding magic training}
+                  - {value: aug_train, label: Augmentation magic training}
+                  - {value: sorcery_train, label: Sorcery magic training}
+                  - {value: astrology, label: Astrology}
+                  - {value: walkingastro, label: Walking astrology}
+                  - {value: athletics, label: Athletics}
+                  - {value: outdoorsmanship, label: Outdoorsmanship (rock collecting)}
+                  - {value: pick, label: Locksmithing (pick)}
+                  - {value: forge, label: Forge}
+                  - {value: smith, label: Smith}
+                  - {value: sew, label: Sew}
+                  - {value: shape, label: Shape}
+                  - {value: carve, label: Carve}
+                  - {value: tinker, label: Tinker}
+                  - {value: enchant, label: Enchant}
+                  - {value: remedy, label: Remedy}
+            buffs:
+              type: array
+              order: 2
+              label: Buffs in this set
+              items:
+                type: object
+                label: Buff
+                properties:
+                  name:
+                    type: string
+                    refers: buff
+                    order: 10
+                    required: true
+                    label: Spell or ability
+                    help: Spell name exactly as the Active Spells window shows it, or the Barbarian ability name. For a Barbarian ability this is the only field to set.
+                  recast:
+                    type: integer
+                    order: 20
+                    label: Recast at minutes remaining
+                    help: Recast when this many minutes or fewer remain. Leave unset to cast only when the spell is not active at all; use a negative value to never recast a non-cyclic spell.
+                  mana:
+                    type: integer
+                    minimum: 0
+                    order: 30
+                    label: Mana
+                    help: Mana used to prepare the spell.
+                  cambrinth:
+                    type: array
+                    order: 40
+                    label: Cambrinth charges
+                    help: Charge amounts pushed into the cambrinth item before invoking, in order.
+                    items: {type: integer, minimum: 0}
+                  use_auto_mana:
+                    type: boolean
+                    order: 50
+                    label: Use auto mana
+                    help: Let the magic system choose the mana instead of the fixed amount above.
+                  symbiosis:
+                    type: boolean
+                    order: 60
+                    advanced: true
+                    label: Symbiosis
+                    help: Cast as a Symbiosis.
+                  cyclic:
+                    type: boolean
+                    order: 70
+                    advanced: true
+                    label: Cyclic
+                    help: Treat as a cyclic spell. Only one cyclic can be active at a time.
+                  omit_mana:
+                    type: boolean
+                    order: 80
+                    advanced: true
+                    label: Omit mana from prepare
+                    help: Prepare without naming a mana amount.
+                  cast:
+                    type: string
+                    order: 90
+                    advanced: true
+                    label: Custom cast command
+                    help: Sent instead of a plain CAST, for example "cast fire" for Ethereal Fissure. Leave blank for a normal cast.
+                  casts:
+                    type: integer
+                    minimum: 1
+                    order: 91
+                    advanced: true
+                    label: Casts when the spell is not up
+                    help: How many times to cast when the spell needs casting. Ethereal Fissure needs 2 (the second cast grows it; a third is refused). Leave blank for 1.
+                  before_prep:
+                    type: array
+                    order: 92
+                    advanced: true
+                    label: Commands before each prepare
+                    help: Raw game commands sent right before every PREPARE of this buff. Unlike Commands before each cast they leave autocast on, so a release goes here.
+                    items: {type: string}
+                  before:
+                    type: array
+                    order: 92
+                    advanced: true
+                    label: Commands before each cast
+                    help: Raw game commands sent right before every cast of this buff.
+                    items: {type: string}
+                  after:
+                    type: array
+                    order: 93
+                    advanced: true
+                    label: Commands after each cast
+                    help: Raw game commands sent right after every cast of this buff.
+                    items: {type: string}
+                  kneel_if_refused:
+                    type: boolean
+                    order: 94
+                    advanced: true
+                    label: Kneel if the khri is refused
+                    help: "Thief khri only. Yes: when the game answers that you lack the skill to begin the khri (kneeling makes it easier), retreat, kneel, start it again, then stand. Not done under 75% health. Refused while kneeling = no more tries for the rest of that hunt."
+                  pet_type:
+                    type: string
+                    order: 95
+                    advanced: true
+                    label: Pet
+                    help: "Hunt only. Cast this buff on your pet, for example warrior (with Custom cast command: cast warrior). It is cast while that pet is in the room, every 'Recast every' seconds, and its Commands after each cast are sent only once the pet is in the room. The same spell can also be in the set for you."
+                  recast_every:
+                    type: integer
+                    minimum: 1
+                    order: 96
+                    advanced: true
+                    label: Recast every (seconds)
+                    help: "Hunt only. Cast again after this many seconds instead of watching Active Spells; needed for a pet buff, for example 2100 (35 minutes)."
+                  expire:
+                    type: string
+                    order: 97
+                    advanced: true
+                    label: Recast when this line shows
+                    help: "Hunt only. A game line that means the buff is gone, for example: appears suddenly less real (Guardian Spirit's warrior)."
+                  fissure_min_size:
+                    type: enum
+                    order: 94
+                    advanced: true
+                    label: Fissure - keep when at least this size
+                    help: Ethereal Fissure only. CONC sizes, biggest first. A fissure at least this big AND with at least the roisaen below is kept; anything less is closed and cast again.
+                    choices: [staggering, very large, large, good, decent, small, minute]
+                  fissure_min_roisaen:
+                    type: integer
+                    minimum: 1
+                    order: 95
+                    advanced: true
+                    label: Fissure - keep when at least this many roisaen remain
+                    help: Ethereal Fissure only. Leave blank for 15.
+  - id: activities.buffing_room
+    type: text
+    refers: room
+    scope: both
+    section: buffs
+    section_label: Buffs
+    section_order: 90
+    label: Buffing room
+    help: Room used whenever scripts travel somewhere to apply buffs, including pre-hunt buffing. Enter a GrayDR room UID or configured name such as safe_room or magic_room.
+    default: ""

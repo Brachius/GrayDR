@@ -1,0 +1,3 @@
+manifest_version: 1
+script: {id: carve, label: Carving, section: crafting, section_label: Crafting, section_order: 110}
+activity: {label: Carving, description: "Carves a stone or bone piece with the carving tools from your belt and bag.", argument_help: "The chapter, the recipe in quotes, the material, how it comes (deed, stack, rock, stone, pebble or boulder) and the noun; or resume, bone or stone, and the noun.", argument_example: '5 "stone bowl" alabaster deed bowl'}

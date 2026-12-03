@@ -1,0 +1,15 @@
+manifest_version: 1
+script: {id: barb-magic, label: Barbarian Magic, section: buffs, section_label: Buffs, section_order: 90, guilds: [Barbarian]}
+activity: {label: Barbarian Magic, description: Activate an ordered list of Barbarian abilities for training.}
+fields:
+  - id: activities.barb_magic
+    type: object
+    scope: both
+    label: Barbarian training abilities
+    properties:
+      abilities:
+        type: array
+        required: true
+        label: Abilities in activation order
+        items: {type: string}
+      sit_to_meditate: {type: boolean, label: Sit for meditations, default: false}

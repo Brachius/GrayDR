@@ -1,0 +1,20 @@
+manifest_version: 1
+script:
+  id: room-aliases
+  label: Named Rooms
+  description: Reusable room names for Master Train and other activities.
+  section: character
+  section_label: Character
+  section_order: 10
+fields:
+  - id: room_aliases
+    label: Named rooms
+    help: Define reusable names for GrayDR room UIDs. Enter a name such as enchanting_room here once, then use that name in any Master Train Room field. Built-in names such as safe_room, magic_room, engineering_room, outfitting_room, and picking_room resolve from their existing settings without being repeated here.
+    type: map
+    scope: character
+    field_order: 11
+    values:
+      type: integer
+      refers: room
+      label: GrayDR room UID
+      minimum: 1

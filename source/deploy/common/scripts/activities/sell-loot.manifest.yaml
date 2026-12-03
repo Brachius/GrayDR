@@ -1,0 +1,26 @@
+manifest_version: 1
+script: {id: sell-loot, label: Sell Loot, section: loot, section_label: Loot, section_order: 120}
+activity: {label: Sell Loot, description: "Sells what the hunt brought back (bundle, gems, metals and stones, trap parts) and banks the money, keeping the platinum you set on hand."}
+fields:
+  - {id: activities.sell_town, type: text, scope: both, label: Selling town, default: ""}
+  - {id: activities.sell_bundle_to_kiosk, type: boolean, scope: both, label: Sell bundles to the Trader kiosk, help: "When on, a full skin bundle is taken to the kiosk room first and offered to the kiosk. If no kiosk stands there, its quoted markup is not the one accepted below, or it cannot pay for the whole bundle, the bundle is sold at the furrier as usual. Leave this off for the Trader who owns the kiosk.", default: false}
+  - {id: activities.kiosk_room, type: integer, refers: room, scope: both, label: Trader kiosk room, help: "The room number where the Trader kiosk stands.", minimum: 0, default: 2030017}
+  - {id: activities.sell_kiosk_markup, type: integer, scope: both, label: Kiosk markup accepted (percent), help: "The kiosk markup, as a percentage, that this character accepts. Enter -10 for -10%. The kiosk quotes its markup when the bundle is offered; with Strict markup off any quote at or below this number is accepted, so 0 accepts 0, -5 and -10. A quote outside that is not our kiosk and the bundle is sold at the furrier instead.", minimum: -10, maximum: 80, default: 0}
+  - {id: activities.sell_kiosk_strict_markup, type: boolean, scope: both, label: Strict markup, help: "When on, the kiosk must show exactly the accepted markup and nothing lower. When off, anything at or below the accepted markup is fine.", default: false}
+  - {id: activities.sell_skip_bank, type: boolean, scope: both, label: Skip bank, default: false}
+  - {id: activities.sell_skip_exchange, type: boolean, scope: both, label: Skip currency exchange, default: false}
+  - {id: activities.sell_exchange_all, type: boolean, scope: both, label: Exchange all currencies, help: "On exchanges every foreign currency into the town's own, whatever the three boxes below say. Off lets the boxes choose.", default: true}
+  - {id: activities.sell_exchange_kronars, type: boolean, scope: both, label: Exchange Kronars, help: "Used only when Exchange all currencies is off. The town's own currency is never exchanged, so this does nothing in a Kronar town.", default: false}
+  - {id: activities.sell_exchange_lirums, type: boolean, scope: both, label: Exchange Lirums, help: "Used only when Exchange all currencies is off.", default: false}
+  - {id: activities.sell_exchange_dokoras, type: boolean, scope: both, label: Exchange Dokoras, help: "Used only when Exchange all currencies is off.", default: false}
+  - {id: activities.sell_skip_pouch_close, type: boolean, scope: both, label: Leave gem pouch open, default: false}
+  - {id: activities.sell_metals_and_stones, type: boolean, scope: both, label: Sell metals and stones, default: false}
+  - {id: activities.sell_metals_and_stones_containers, type: text, scope: both, label: Metal and stone containers, help: Semicolon-delimited container names., default: ""}
+  - {id: activities.sell_ignored_metals_and_stones, type: text, scope: both, label: Ignored metals and stones, help: Semicolon-delimited material names., default: ""}
+  - {id: activities.sell_traps, type: boolean, scope: both, label: Sell trap components, default: false}
+  - {id: activities.autoloot_metals, type: boolean, scope: both, label: Autoloot metals, default: false}
+  - {id: activities.autoloot_container, type: text, scope: both, label: Autoloot material container, default: ""}
+  - {id: activities.bankbot_enabled, type: boolean, scope: both, label: Use bank bot, default: false}
+  - {id: activities.bankbot_name, type: text, scope: both, label: Bank bot character, default: ""}
+  - {id: activities.bankbot_room, type: integer, refers: room, scope: both, label: Bank bot room, minimum: 0, default: 0}
+  - {id: activities.bankbot_keep_platinum, type: integer, scope: both, label: Bank bot platinum kept on hand, help: Whole platinum kept on you when tipping the rest of your coin to the bank bot., minimum: 0, default: 0}

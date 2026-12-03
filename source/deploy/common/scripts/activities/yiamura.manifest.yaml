@@ -1,0 +1,11 @@
+manifest_version: 1
+script:
+  id: yiamura
+  label: Yiamura
+  description: "Operates a worn yiamura: .yiamura raise, point, observe, invoke or reset."
+  section: training
+  section_label: Training
+  section_order: 400
+  argument_help: Leave blank for status, or choose an operation.
+  argument_choices: [raise, point, observe, invoke, reset]
+fields: []

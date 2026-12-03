@@ -1,0 +1,2056 @@
+# Multi-step game passages, written as data (crossingprocedures.h).
+# Every command and game message here is evidence-backed:
+# bescort-route-evidence.md, movement-notes.md, catalog-verification.md,
+# elanthipedia Citizenship (night gate admission is an Ilithi-citizen
+# benefit). Edit here, never in the engine.
+schema_version: 1
+# Roundtime rebuffs ("...wait N seconds") and the typeahead throttle are
+# handled by the engine's send layer alone: it re-sends the rejected
+# command and holds the crossing's wait open until the re-send answers.
+# No procedure reacts to those lines (user law 2026-09-15).
+procedures:
+  # Shard's North/South/West gates. Day: walking through works for
+  # everyone ("You pass"). Night (live-captured 2026-08-13 at the North
+  # and West gates with a non-citizen): "The gate is closed.  Try
+  # KNOCKing instead." — ANYONE may knock; the Sentinel does the
+  # citizenship check himself and refuses non-citizens with the quoted
+  # line below (wording identical at both gates; only the guard's name
+  # varies). So no configured facts are needed here: knock once and the
+  # game's own answer decides. Citizen admission live-captured too
+  # (Jang, North gate): "...opens the door just enough to let you slip
+  # through." followed by the room change.
+  - name: shard-gate
+    steps:
+      - send: "go gate"
+      - expect:
+          - { kind: prefix, text: "You pass", outcome: proceed }
+          - { kind: fragment, text: "a wanted criminal", outcome: unavailable, reason: wanted }
+          - { kind: fragment, text: "KNOCK", outcome: branch, branch: knock }
+          - { kind: fragment, text: "errant shadow", outcome: proceed }
+      - arrive: {}
+    branches:
+      knock:
+        steps:
+          - send: "unhide"
+          - send: "knock gate"
+          - expect:
+              - { kind: fragment, text: "Sorry, you're not a citizen", outcome: unavailable, reason: citizenship }
+              - { kind: fragment, text: "opens the door just enough to let you slip through", outcome: proceed }
+            on_room_change: proceed
+          - arrive: { timeout_ms: 30000 }
+
+  # Shard's sewer gap (Brachius 2026-09-25, Croflux live): "go gap" at the
+  # Broken Grate (2021207) is one long blind swim to the Sewer (2021300),
+  # 52 s measured from the dive line to the room block, with only prose
+  # in between ("You push onward through the water..."). "go sewer grate"
+  # back is 36 s and costs health ("your life force begins to drain",
+  # "You panic suddenly, struggling and swallowing water"). As plain moves
+  # both timed out on the 15 s step budget; the walk then re-sent "go gap"
+  # underwater and gave up with no route. A procedure paces itself.
+  # The dive lands in a real in-between room the story never titles,
+  # "[Lake of Tears, Underwater] (2021999)", both ways, a fraction of a
+  # second after the command (Croflux 16:04 and 16:05): an arrive right
+  # after the dive line took THAT as the arrival. So: wait for the
+  # arrival prose, then arrive fresh (the ferries' shape).
+  - name: shard-sewer-gap-in
+    steps:
+      - send: "go gap"
+      - expect:
+          - { kind: prefix, text: "You take a deep breath and hope it will last", outcome: proceed }
+      - wait_for:
+          any:
+            - { kind: fragment, text: "you sense a light growing stronger ahead, and find yourself" }
+          timeout_ms: 120000
+      - arrive: { timeout_ms: 15000, fresh: true }
+
+  - name: shard-sewer-grate-out
+    steps:
+      - send: "go sewer grate"
+      - expect:
+          - { kind: prefix, text: "You throw yourself into the water rushing through the grate", outcome: proceed }
+      - wait_for:
+          any:
+            - { kind: fragment, text: "you surface to see" }
+          timeout_ms: 120000
+      - arrive: { timeout_ms: 15000, fresh: true }
+
+  # Wyvern Mountain crawl (Jang live 2026-09-30, on the way to the Shard
+  # favor puzzle): from the Wyvern Trail Clearing (2022006) "look under
+  # brush" shows the low opening, "lie", "go open" -> "Wriggling on your
+  # stomach, you crawl into a low opening." then an untitled in-between
+  # room ("An oppressive darkness surrounds you...", Obvious exits: none)
+  # with prose every few seconds ("You continue crawling toward the
+  # distant light...", "The light brightens as you near the end of the
+  # tunnel...") and NOTHING to send (a typed "go passage" answered "What
+  # were you referring to?"). About 70 s later: "After a seemingly
+  # interminible length of time, you crawl out of the passage into ..."
+  # and the Cavern (2022010) room block. As a plain move it timed out on
+  # the 15 s step budget mid-crawl. Same shape as the sewer gap. The way
+  # back (from the cavern, "lie" then "go open") is assumed to end on the
+  # same crawl-out line: not yet captured live.
+  - name: wyvern-crawl-in
+    steps:
+      - send: "look under brush"
+      - expect:
+          - { kind: fragment, text: "you see a low opening", outcome: proceed }
+      - send: "lie"
+      - expect:
+          - { kind: prefix, text: "You lie down", outcome: proceed }
+          - { kind: fragment, text: "already lying down", outcome: proceed }
+      - send: "go open"
+      - expect:
+          - { kind: prefix, text: "Wriggling on your stomach, you crawl into a low opening", outcome: proceed }
+      - wait_for:
+          any:
+            - { kind: fragment, text: "you crawl out of the passage into" }
+          timeout_ms: 120000
+      - arrive: { timeout_ms: 15000, fresh: true }
+
+  - name: wyvern-crawl-out
+    steps:
+      - send: "lie"
+      - expect:
+          - { kind: prefix, text: "You lie down", outcome: proceed }
+          - { kind: fragment, text: "already lying down", outcome: proceed }
+      - send: "go open"
+      - expect:
+          - { kind: prefix, text: "Wriggling on your stomach, you crawl into a low opening", outcome: proceed }
+      - wait_for:
+          any:
+            - { kind: fragment, text: "you crawl out of the passage into" }
+          timeout_ms: 120000
+      - arrive: { timeout_ms: 15000, fresh: true }
+
+  # Alfren's Ferry across the Segoltha: Crossing south dock (uid
+  # 241002) <-> Segoltha South Bank (uid 241003), the only overland
+  # link between Zoluren and the southern trade route. Evidence:
+  # bescort-route-evidence.md section 21 (take_xing_ferry) — boarding,
+  # refusal, and missed-ferry texts verbatim from the script's
+  # matchers; ~4 minute ride (community timeto 240s). Fare 35 coppers,
+  # waived for Zoluren citizens; fare recovery is the traveler's
+  # problem, never the crossing's. The docking-announcement texts in
+  # the await branch are UNVERIFIED for this ferry (copied from the
+  # Faldesu pattern) — correct them from the live journal when first
+  # exercised.
+  - name: segoltha-ferry
+    maximum_restarts: 5
+    # Fare (user 2026-09-16, live paste): "The Captain stops you and
+    # requests a transportation fee of 35 kronars" on BOTH docks (both are
+    # Zoluren). Travel reports this on any route that boards the ferry and
+    # the walk scripts settle it first: hold at least the round trip in
+    # Kronars, else visit the money-changer and spend the `exchange`
+    # amount of the character's own coin (1 silver Dokoras -> ~131 copper
+    # Kronars, fee ~5.5%), withdrawing that much first when on-hand
+    # Dokoras are below minimum_copper (Shard bank; the only account these
+    # characters have). A band-aid by design: no rate tables, every number
+    # lives here.
+    fare:
+      currency: kronars
+      copper: 35
+      round_trip: true
+      exchange:
+        spend: "1 silver dok"
+        minimum_copper: 100
+        withdraw: "1 silver dok"
+    steps:
+      - send: "go ferry"
+      - expect:
+          - { kind: fragment, text: "The Captain gives you a little nod", outcome: branch, branch: ride }
+          - { kind: fragment, text: "You hand him", outcome: branch, branch: ride }
+          - { kind: fragment, text: "Come back when you can afford the fare", outcome: unavailable, reason: fare }
+          - { kind: fragment, text: "ferry has just pulled away", outcome: branch, branch: await }
+          - { kind: fragment, text: "There is no ferry here to go aboard", outcome: branch, branch: await }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+    branches:
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "pulls into the dock" }
+                - { kind: fragment, text: "pulls up to the dock" }
+                - { kind: fragment, text: "ferry arrives" }
+              timeout_ms: 300000
+          - restart: true
+      ride:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "reaches the dock and its crew ties the ferry off" }
+              timeout_ms: 300000
+          - arrive: { timeout_ms: 15000, fresh: true, auto_disembark: true, manual_exit: "go dock" }
+
+  # The Hibarnhvidar <-> Ain Ghazal ferry (two boats, "Damaris' Kiss"
+  # and "Evening Star"). Evidence: bescort-route-evidence.md section 22
+  # (take_ain_ghazal_ferry) — all texts verbatim from the script's
+  # matchers, NOT yet live-verified here. Fare 31 (silver-family)
+  # coins; the Ain Ghazal side has no reachable bank, so a fare
+  # refusal is terminal for the traveler to solve. Ride ends with
+  # "You come to a very soft stop"; the crossing/docking announcement
+  # in the await branch is the unload/landing line the script blocks
+  # on. Ride duration is an ESTIMATE (240s, like the Segoltha) until
+  # timed live.
+  - name: ain-ghazal-ferry
+    maximum_restarts: 5
+    steps:
+      - send: "go ferry"
+      - expect:
+          - { kind: fragment, text: "You hand him", outcome: branch, branch: ride }
+          - { kind: fragment, text: "Come back when you can afford the fare", outcome: unavailable, reason: fare }
+          - { kind: fragment, text: "Sorry, but we cannot take any more passengers", outcome: branch, branch: await }
+          - { kind: fragment, text: "The ferry has just pulled away from the dock", outcome: branch, branch: await }
+          - { kind: fragment, text: "is steadily approaching", outcome: branch, branch: await }
+          - { kind: fragment, text: "You see that the", outcome: branch, branch: await }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+    branches:
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "comes to an easy landing at the dock" }
+              timeout_ms: 300000
+          - restart: true
+      ride:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "You come to a very soft stop" }
+              timeout_ms: 300000
+          - arrive: { timeout_ms: 15000, fresh: true, auto_disembark: true, manual_exit: "go dock" }
+
+  # The Riverhaven <-> Throne City barge: Salt Yard Barge Dock (uid
+  # 1411105) <-> Stone Docks Covered Shore (uid 1411401). Evidence:
+  # bescort-route-evidence.md section 24 (take_haven_throne_ferry),
+  # texts verbatim, NOT yet live-verified. TWO named barges serve the
+  # run — "Imperial Glory" (go glory) and "Riverhawk" (go riverhawk) —
+  # so boarding tries glory first and falls through to riverhawk on a
+  # parser miss; neither present means wait for "A barge pulls into
+  # the dock" and start over. Fee 120 lirums taken on boarding.
+  - name: haven-throne-barge
+    maximum_restarts: 5
+    steps:
+      - send: "go glory"
+      - expect:
+          - { kind: fragment, text: "requests a transportation fee", outcome: branch, branch: ride }
+          - { kind: fragment, text: "You hand him", outcome: branch, branch: ride }
+          - { kind: fragment, text: "Come back when you can afford the fare", outcome: unavailable, reason: fare }
+          - { kind: fragment, text: "What were you referring to", outcome: branch, branch: try-riverhawk }
+          - { kind: fragment, text: "You can't do that", outcome: branch, branch: try-riverhawk }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: try-riverhawk }
+    branches:
+      try-riverhawk:
+        steps:
+          - send: "go riverhawk"
+          - expect:
+              - { kind: fragment, text: "requests a transportation fee", outcome: branch, branch: ride }
+              - { kind: fragment, text: "You hand him", outcome: branch, branch: ride }
+              - { kind: fragment, text: "Come back when you can afford the fare", outcome: unavailable, reason: fare }
+              - { kind: fragment, text: "What were you referring to", outcome: branch, branch: await }
+              - { kind: fragment, text: "You can't do that", outcome: branch, branch: await }
+              - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "A barge pulls into the dock" }
+              timeout_ms: 300000
+          - restart: true
+      ride:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "pulls into dock and its crew quickly ties the barge off" }
+              timeout_ms: 600000
+          - arrive: { timeout_ms: 15000, fresh: true, auto_disembark: true, manual_exit: "go dock" }
+
+  # The Velaka sand barge: one shared line serving Hvaral Dry Dock
+  # (uid 1045006), the Desert Oasis (northbound platform 1045009,
+  # southbound 1045008), and the Muspar'i Barge Platform (1045005).
+  # Direction is chosen by WHICH platform the traveler boards from, so
+  # one procedure per DESTINATION suffices; the oasis announces itself
+  # with different text than the two docks, so a through ride
+  # correctly ignores the intermediate stop. Evidence:
+  # bescort-route-evidence.md section 17 (sandbarge), texts verbatim,
+  # NOT yet live-verified. The script had no fare handling; the fare
+  # refusal matcher here is defensive.
+  - name: sand-barge-to-hvaral
+    maximum_restarts: 5
+    steps:
+      - send: "go barge"
+      - expect:
+          - { kind: fragment, text: "One of the barge's crew members watching", outcome: branch, branch: ride }
+          - { kind: fragment, text: "Come back when you can afford the fare", outcome: unavailable, reason: fare }
+          - { kind: fragment, text: "What were you referring to", outcome: branch, branch: await }
+          - { kind: fragment, text: "You can't do that right now", outcome: branch, branch: await }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+    branches:
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "A sand barge pulls" }
+              timeout_ms: 600000
+          - restart: true
+      ride:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "The sand barge pulls into dock" }
+              timeout_ms: 900000
+          - arrive: { timeout_ms: 15000, fresh: true, auto_disembark: true, manual_exit: "go dock" }
+
+  - name: sand-barge-to-muspari
+    maximum_restarts: 5
+    steps:
+      - send: "go barge"
+      - expect:
+          - { kind: fragment, text: "One of the barge's crew members watching", outcome: branch, branch: ride }
+          - { kind: fragment, text: "Come back when you can afford the fare", outcome: unavailable, reason: fare }
+          - { kind: fragment, text: "What were you referring to", outcome: branch, branch: await }
+          - { kind: fragment, text: "You can't do that right now", outcome: branch, branch: await }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+    branches:
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "A sand barge pulls" }
+              timeout_ms: 600000
+          - restart: true
+      ride:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "The sand barge pulls into dock" }
+              timeout_ms: 900000
+          - arrive: { timeout_ms: 15000, fresh: true, auto_disembark: true, manual_exit: "go platform" }
+
+  - name: sand-barge-to-oasis
+    maximum_restarts: 5
+    steps:
+      - send: "go barge"
+      - expect:
+          - { kind: fragment, text: "One of the barge's crew members watching", outcome: branch, branch: ride }
+          - { kind: fragment, text: "Come back when you can afford the fare", outcome: unavailable, reason: fare }
+          - { kind: fragment, text: "What were you referring to", outcome: branch, branch: await }
+          - { kind: fragment, text: "You can't do that right now", outcome: branch, branch: await }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+    branches:
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "A sand barge pulls" }
+              timeout_ms: 600000
+          - restart: true
+      ride:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "The sand barge pulls up to a desert oasis" }
+              timeout_ms: 900000
+          - arrive: { timeout_ms: 15000, fresh: true, auto_disembark: true, manual_exit: "go oasis" }
+
+  # The Faldesu ferry near Riverhaven (30 lirums, live-confirmed
+  # 2026-08-13). If the ferry is away, wait for its docking
+  # announcement and try again. Fare refusal is reported, not solved
+  # here — recovering money is the traveler's decision, not the
+  # crossing's. Arrival uses the game's automatic disembark when the
+  # character has it toggled on, with "go dock" as the manual fallback.
+  - name: faldesu-ferry
+    maximum_restarts: 5
+    steps:
+      - send: "go ferry"
+      - expect:
+          - { kind: fragment, text: "climb aboard", outcome: branch, branch: ride }
+          - { kind: exact, text: "Come back when you can afford the fare", outcome: unavailable, reason: fare }
+          - { kind: fragment, text: "not here", outcome: branch, branch: await }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+          - { kind: fragment, text: "stuck here until the next one arrives", outcome: branch, branch: await }
+    branches:
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "pulls into the dock" }
+                - { kind: fragment, text: "pulls up to the dock" }
+              timeout_ms: 300000
+          - restart: true
+      ride:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "reaches the dock and its crew ties the ferry off" }
+              timeout_ms: 300000
+          - arrive: { timeout_ms: 15000, fresh: true, auto_disembark: true, manual_exit: "go dock" }
+
+  # The Shard<->Hibarnhvidar ice road (Himineldar Shel): Mountain Road
+  # uid 4401502 <-> Rope Bridge uid 4401515, 12 unmapped ice rooms
+  # between. DECIDED with the user 2026-08-14: copy bescort's iceroad
+  # contract verbatim — nobody knows how the game measures speed, so
+  # the rock-collect throttle stays. With skates worn the crossing is
+  # fast; ANY ritual failure (no footwear fact, skates missing, wear
+  # refused, unrecognized reply) degrades to the careful crawl — never
+  # a refusal. The four warning lines drop to careful permanently even
+  # mid-crossing, skates or not (bescort's matchers verbatim). Skateless
+  # falls CAN KILL — the careful branch is the safety, do not trim it.
+  # Footwear is the per-character traveler fact `footwear` (engine.yaml);
+  # characters who wear none simply skip those steps. Move lists are
+  # bescort's $ICE_PATH_SHARD / $ICE_PATH_HIB verbatim. Wear
+  # success/failure matchers come from Lich's canonical
+  # WEAR_ITEM_SUCCESS_PATTERNS / WEAR_ITEM_FAILURE_PATTERNS
+  # (lib/dragonrealms/commons/common-items.rb) — the community's
+  # accumulated wear phrasings, foot-relevant subset. LIVE-VERIFIED
+  # 2026-08-14 (user, Brachius' skates): "You slide your ice skates on
+  # your feet and tightly tie the laces" — the "You slide" prefix
+  # matches. A miss on other skates only means a needlessly careful
+  # (safe) ride.
+  - name: ice-road-to-shard
+    steps:
+      - send: "remove my ${footwear}"
+      - send: "stow my ${footwear}"
+      - send: "get my skates"
+      - send: "wear my skates"
+      - expect:
+          - { kind: prefix, text: "You put", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You pull", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You slip", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You slide", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You strap", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You squeeze", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You struggle", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You manage", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You work your way into", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You reach down and step into", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You lean over and slip your feet into", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "Gritting your teeth", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You are already wearing", outcome: branch, branch: fast-cross }
+          - { kind: fragment, text: "slide effortlessly onto your", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You can't wear", outcome: branch, branch: careful-cross }
+          - { kind: prefix, text: "Wear what", outcome: branch, branch: careful-cross }
+          - { kind: prefix, text: "I could not", outcome: branch, branch: careful-cross }
+          - { kind: prefix, text: "What were you", outcome: branch, branch: careful-cross }
+        on_timeout: { outcome: branch, branch: careful-cross }
+    branches:
+      fast-cross:
+        steps:
+          - traverse:
+              moves: [southeast, east, east, northeast, southeast, southwest, southwest, southwest, west, southwest, southwest, southeast]
+              move_delay_ms: 500
+              move_timeout_ms: 60000
+              careful_move_delay_ms: 3000
+              careful_commands: ["collect rock", "kick pile"]
+              careful_triggers:
+                - { kind: prefix, text: "You had better slow down!" }
+                - { kind: prefix, text: "At the speed you are traveling, you are going to slip and fall sooner" }
+                - { kind: prefix, text: "Your excessive speed causes you to lose your footing" }
+                - { kind: prefix, text: "Falling down you" }
+          - send: "remove my skates"
+          - send: "stow my skates"
+          - send: "get my ${footwear}"
+          - send: "wear my ${footwear}"
+          - arrive: { timeout_ms: 10000 }
+      careful-cross:
+        steps:
+          - traverse:
+              moves: [southeast, east, east, northeast, southeast, southwest, southwest, southwest, west, southwest, southwest, southeast]
+              start_careful: true
+              move_delay_ms: 500
+              move_timeout_ms: 60000
+              careful_move_delay_ms: 3000
+              careful_commands: ["collect rock", "kick pile"]
+              careful_triggers:
+                - { kind: prefix, text: "You had better slow down!" }
+                - { kind: prefix, text: "At the speed you are traveling, you are going to slip and fall sooner" }
+                - { kind: prefix, text: "Your excessive speed causes you to lose your footing" }
+                - { kind: prefix, text: "Falling down you" }
+          - send: "remove my skates"
+          - send: "stow my skates"
+          - send: "get my ${footwear}"
+          - send: "wear my ${footwear}"
+          - arrive: { timeout_ms: 10000 }
+
+  - name: ice-road-to-hibarnhvidar
+    steps:
+      - send: "remove my ${footwear}"
+      - send: "stow my ${footwear}"
+      - send: "get my skates"
+      - send: "wear my skates"
+      - expect:
+          - { kind: prefix, text: "You put", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You pull", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You slip", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You slide", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You strap", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You squeeze", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You struggle", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You manage", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You work your way into", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You reach down and step into", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You lean over and slip your feet into", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "Gritting your teeth", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You are already wearing", outcome: branch, branch: fast-cross }
+          - { kind: fragment, text: "slide effortlessly onto your", outcome: branch, branch: fast-cross }
+          - { kind: prefix, text: "You can't wear", outcome: branch, branch: careful-cross }
+          - { kind: prefix, text: "Wear what", outcome: branch, branch: careful-cross }
+          - { kind: prefix, text: "I could not", outcome: branch, branch: careful-cross }
+          - { kind: prefix, text: "What were you", outcome: branch, branch: careful-cross }
+        on_timeout: { outcome: branch, branch: careful-cross }
+    branches:
+      fast-cross:
+        steps:
+          - traverse:
+              moves: [northwest, northeast, northeast, east, northeast, northeast, northeast, northwest, southwest, west, west, northwest]
+              move_delay_ms: 500
+              move_timeout_ms: 60000
+              careful_move_delay_ms: 3000
+              careful_commands: ["collect rock", "kick pile"]
+              careful_triggers:
+                - { kind: prefix, text: "You had better slow down!" }
+                - { kind: prefix, text: "At the speed you are traveling, you are going to slip and fall sooner" }
+                - { kind: prefix, text: "Your excessive speed causes you to lose your footing" }
+                - { kind: prefix, text: "Falling down you" }
+          - send: "remove my skates"
+          - send: "stow my skates"
+          - send: "get my ${footwear}"
+          - send: "wear my ${footwear}"
+          - arrive: { timeout_ms: 10000 }
+      careful-cross:
+        steps:
+          - traverse:
+              moves: [northwest, northeast, northeast, east, northeast, northeast, northeast, northwest, southwest, west, west, northwest]
+              start_careful: true
+              move_delay_ms: 500
+              move_timeout_ms: 60000
+              careful_move_delay_ms: 3000
+              careful_commands: ["collect rock", "kick pile"]
+              careful_triggers:
+                - { kind: prefix, text: "You had better slow down!" }
+                - { kind: prefix, text: "At the speed you are traveling, you are going to slip and fall sooner" }
+                - { kind: prefix, text: "Your excessive speed causes you to lose your footing" }
+                - { kind: prefix, text: "Falling down you" }
+          - send: "remove my skates"
+          - send: "stow my skates"
+          - send: "get my ${footwear}"
+          - send: "wear my ${footwear}"
+          - arrive: { timeout_ms: 10000 }
+
+  # Seord Kerwaith <-> Cragstone Vale links on the Ilithi->Forfedhdar
+  # mountain road (evidence: community map wayto scripts, decoded
+  # 2026-08-14; NOT yet live-verified). The gorge hole is a drop —
+  # go hole, then stand. The stone wall is a hidden door: try it, and
+  # if the game cannot find it, turn the crank (basin on the Seord
+  # side, torch on the Cragstone side) and go again.
+  - name: gorge-hole
+    steps:
+      - send: "go hole"
+      - send: "stand"
+      - arrive: { timeout_ms: 15000 }
+
+  - name: cragstone-wall
+    steps:
+      - send: "go stone wall"
+      - expect:
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: crank }
+        on_room_change: proceed
+        on_timeout: { outcome: branch, branch: crank }
+      - arrive: { timeout_ms: 10000 }
+    branches:
+      crank:
+        steps:
+          - send: "turn basin"
+          - send: "go stone wall"
+          - arrive: { timeout_ms: 15000 }
+
+  - name: seord-wall
+    steps:
+      - send: "go stone wall"
+      - expect:
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: crank }
+        on_room_change: proceed
+        on_timeout: { outcome: branch, branch: crank }
+      - arrive: { timeout_ms: 10000 }
+    branches:
+      crank:
+        steps:
+          - send: "turn torch"
+          - send: "go stone wall"
+          - arrive: { timeout_ms: 15000 }
+
+  # Archer's Ford (Hawstkaal Road): the two four-move wades across the
+  # river, straight from the community map's fput sequences (four nw /
+  # four se with roundtime waits between). The catalog-wide "...wait"
+  # resend covers the wading roundtime; each move confirms by room
+  # change like every traverse.
+  - name: archers-ford-north
+    steps:
+      - traverse:
+          moves: [northwest, northwest, northwest, northwest]
+          move_timeout_ms: 30000
+          move_delay_ms: 1000
+      - arrive: { timeout_ms: 10000 }
+
+  - name: archers-ford-south
+    steps:
+      - traverse:
+          moves: [southeast, southeast, southeast, southeast]
+          move_timeout_ms: 30000
+          move_delay_ms: 1000
+      - arrive: { timeout_ms: 10000 }
+
+  # Generic one-move wades: a single direction move that the game may
+  # answer with a roundtime rebuff ("...wait N seconds.") — the
+  # catalog-wide resend repeats it until it lands (live 2026-08-14:
+  # the Western Road stream ate a plain 'west' step this way; plain
+  # steps have no resend, procedures do). Reusable for any edge whose
+  # move happens under roundtime.
+  - name: wade-north
+    steps:
+      - traverse: { moves: [north], move_timeout_ms: 30000 }
+      - arrive: { timeout_ms: 10000 }
+  - name: wade-south
+    steps:
+      - traverse: { moves: [south], move_timeout_ms: 30000 }
+      - arrive: { timeout_ms: 10000 }
+  - name: wade-east
+    steps:
+      - traverse: { moves: [east], move_timeout_ms: 30000 }
+      - arrive: { timeout_ms: 10000 }
+  - name: wade-west
+    steps:
+      - traverse: { moves: [west], move_timeout_ms: 30000 }
+      - arrive: { timeout_ms: 10000 }
+  - name: wade-northwest
+    steps:
+      - traverse: { moves: [northwest], move_timeout_ms: 30000 }
+      - arrive: { timeout_ms: 10000 }
+  - name: wade-southeast
+    steps:
+      - traverse: { moves: [southeast], move_timeout_ms: 30000 }
+      - arrive: { timeout_ms: 10000 }
+
+  # Shard Thieves' Guild: Undershard, Dark Hallway (uid 2017410) -> the
+  # guild (uid 2017411). Evidence: bescort.lic enter_thief_guild, texts
+  # verbatim (2026-09-13). A password ritual: KNOCK; when a slit opens,
+  # SAY the password; GO DOOR; if a voice chuckles, SAY it again and GO
+  # DOOR. The password is the character's Traveler facts entry
+  # shard_thief_password=<word> (Configuration Studio, Character page).
+  # A wrong word is refused in text ("You say ..."); a missing one skips
+  # the say and the door stays shut, which the journal shows.
+  - name: shard-thief-guild
+    steps:
+      - send: "knock"
+      - expect:
+          - { kind: prefix, text: "A moment later, a slit opens in the door at eye level", outcome: branch, branch: password }
+          - { kind: prefix, text: "You wait, but nothing happens", outcome: proceed }
+          # Live 2026-10-12 (Braxa, a Paladin): "...a slit opens up in the
+          # doorway, and then slams shut in your face. A gruff voice calls
+          # out, \"<Name>, I thought I told you to go away...\"" -- refused.
+          - { kind: fragment, text: "slams shut in your face", outcome: unavailable, reason: refused }
+      - send: "go door"
+      - expect:
+          - { kind: fragment, text: "From behind the doorway you hear a faint chuckle", outcome: branch, branch: second_password }
+        on_room_change: proceed
+      - arrive: { timeout_ms: 15000 }
+    branches:
+      password:
+        steps:
+          - send: "say ${shard_thief_password}"
+          - expect:
+              - { kind: fragment, text: "You lean towards the doorway", outcome: proceed }
+              - { kind: prefix, text: "You say", outcome: unavailable, reason: password }
+          - send: "go door"
+          - expect:
+              - { kind: fragment, text: "From behind the doorway you hear a faint chuckle", outcome: branch, branch: second_password }
+            on_room_change: proceed
+          - arrive: { timeout_ms: 15000 }
+      second_password:
+        steps:
+          - send: "say ${shard_thief_password}"
+          - expect:
+              - { kind: fragment, text: "You lean towards the doorway", outcome: proceed }
+              - { kind: prefix, text: "You say", outcome: unavailable, reason: password }
+          - send: "go door"
+          - arrive: { timeout_ms: 15000 }
+
+  # The Shard <-> Leth Deriel gondola over Obsidian Pass: south
+  # platform uid 2029011 <-> north platform uid 2029008. Evidence:
+  # bescort-route-evidence.md section 15 (gondola), texts verbatim, NOT
+  # yet live-verified. Board the cab (a room change), send the
+  # direction to start the ride, wait for the soft bump, step out. If
+  # the cab is not docked, wait for it to stop on the platform and
+  # start over. No fare.
+  - name: gondola-north
+    maximum_restarts: 5
+    steps:
+      - send: "go gondola"
+      - expect:
+          - { kind: fragment, text: "There is no wooden gondola here", outcome: branch, branch: await }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+        on_room_change: proceed
+      - send: "north"
+      - wait_for:
+          any:
+            - { kind: fragment, text: "With a soft bump, the gondola comes to a stop at its destination" }
+          timeout_ms: 300000
+      - send: "out"
+      - arrive: { timeout_ms: 15000, fresh: true }
+    branches:
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "The gondola stops on the platform and the door silently swings open" }
+              timeout_ms: 300000
+          - restart: true
+
+  - name: gondola-south
+    maximum_restarts: 5
+    steps:
+      - send: "go gondola"
+      - expect:
+          - { kind: fragment, text: "There is no wooden gondola here", outcome: branch, branch: await }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+        on_room_change: proceed
+      - send: "south"
+      - wait_for:
+          any:
+            - { kind: fragment, text: "With a soft bump, the gondola comes to a stop at its destination" }
+          timeout_ms: 300000
+      - send: "out"
+      - arrive: { timeout_ms: 15000, fresh: true }
+    branches:
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "The gondola stops on the platform and the door silently swings open" }
+              timeout_ms: 300000
+          - restart: true
+
+  # River swims (user 2026-08-14: swimming is the PRIMARY way his
+  # characters cross; athletics >= 1000 swims untouched — below that
+  # the planner routes to the ferry instead; gear removal waits for
+  # the gear system). Repeat traverses mirror bescort's
+  # swim-until-the-water-ends staging: each stroke repeats until the
+  # game refuses it, then the next stroke takes over; landing rooms
+  # are mapped, so an off-target landing self-heals by re-planning.
+  # Faldesu entry/exit verbatim from bescort (dive river / climb
+  # bridge); Segoltha staging APPROXIMATED from bescort's drift
+  # corrections — refine from the live journal on first swim.
+  - name: faldesu-swim-south
+    steps:
+      - send: "dive river"
+      - traverse:
+          # Order is load-bearing (live 2026-08-15): the middle stroke
+          # must fight the eastward current or the swimmer drifts
+          # downriver forever (southeast always succeeds, never ends).
+          moves: [south, southwest, southeast]
+          repeat: true
+          repeat_end:
+            - { kind: prefix, text: "You can't swim in that direction" }
+            - { kind: prefix, text: "You can't go there" }
+            - { kind: exact, text: "You can't go in that direction." }
+          move_timeout_ms: 30000
+          # Strokes carry 1s roundtime announced only via the quantized
+          # meter (no "Roundtime:" text line, live 04:54) — pace to it.
+          move_delay_ms: 1100
+      - send: "climb bridge"
+      - arrive: { timeout_ms: 15000, fresh: true }
+
+  - name: faldesu-swim-north
+    steps:
+      - send: "dive river"
+      - traverse:
+          # Order is load-bearing (live 2026-08-15): with-current
+          # strokes (northeast) always succeed, so leading with them
+          # drifts downriver without end. The rejection-driven switch
+          # north->northwest->northeast is how the passage steers and
+          # detects the bank; the two mid-river rejections are the
+          # price of that design, not waste.
+          moves: [north, northwest, northeast]
+          repeat: true
+          repeat_end:
+            - { kind: prefix, text: "You can't swim in that direction" }
+            - { kind: prefix, text: "You can't go there" }
+            - { kind: exact, text: "You can't go in that direction." }
+          move_timeout_ms: 30000
+          # Same roundtime pacing as faldesu-swim-south.
+          move_delay_ms: 1100
+      - send: "climb bridge"
+      - arrive: { timeout_ms: 15000, fresh: true }
+
+  - name: segoltha-swim-north
+    steps:
+      - traverse:
+          moves: [north, west, north, west, north]
+          repeat: true
+          repeat_end:
+            - { kind: prefix, text: "You can't swim in that direction" }
+            - { kind: prefix, text: "You can't go there" }
+            - { kind: exact, text: "You can't go in that direction." }
+          move_timeout_ms: 30000
+          move_delay_ms: 0
+      - arrive: { timeout_ms: 15000 }
+
+  - name: segoltha-swim-south
+    steps:
+      - traverse:
+          moves: [south, west, south, west, south]
+          repeat: true
+          repeat_end:
+            - { kind: prefix, text: "You can't swim in that direction" }
+            - { kind: prefix, text: "You can't go there" }
+            - { kind: exact, text: "You can't go in that direction." }
+          move_timeout_ms: 30000
+          move_delay_ms: 0
+      - arrive: { timeout_ms: 15000 }
+
+  # The Riverhaven <-> Langenfirth barge (bescort section 23,
+  # take_rh_lang_barge; texts verbatim, unverified; fee 65 lirums on
+  # boarding). The Riverhaven-side dock has NO game uid — its edge is
+  # keyed by the pack's deterministic synthetic key in the overrides.
+  # Exit differs per side: Langenfirth wharf vs Riverhaven pier.
+  - name: lang-barge-north
+    maximum_restarts: 5
+    steps:
+      - send: "go barge"
+      - expect:
+          - { kind: fragment, text: "requests a transportation fee", outcome: branch, branch: ride }
+          - { kind: fragment, text: "You hand him", outcome: branch, branch: ride }
+          - { kind: fragment, text: "Come back when you can afford the fare", outcome: unavailable, reason: fare }
+          - { kind: fragment, text: "isn't docked, so you're stuck here", outcome: branch, branch: await }
+          - { kind: fragment, text: "has just pulled away from the dock", outcome: branch, branch: await }
+          - { kind: exact, text: "There is no ferry here to go aboard.", outcome: branch, branch: await }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+    branches:
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "pulls into the dock" }
+                - { kind: fragment, text: "comes to an easy landing" }
+              timeout_ms: 600000
+          - restart: true
+      ride:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "reaches its dock and its crew ties the barge off" }
+              timeout_ms: 600000
+          - arrive: { timeout_ms: 15000, fresh: true, auto_disembark: true, manual_exit: "go wharf" }
+
+  - name: lang-barge-south
+    maximum_restarts: 5
+    steps:
+      - send: "go barge"
+      - expect:
+          - { kind: fragment, text: "requests a transportation fee", outcome: branch, branch: ride }
+          - { kind: fragment, text: "You hand him", outcome: branch, branch: ride }
+          - { kind: fragment, text: "Come back when you can afford the fare", outcome: unavailable, reason: fare }
+          - { kind: fragment, text: "isn't docked, so you're stuck here", outcome: branch, branch: await }
+          - { kind: fragment, text: "has just pulled away from the dock", outcome: branch, branch: await }
+          - { kind: exact, text: "There is no ferry here to go aboard.", outcome: branch, branch: await }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+    branches:
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "pulls into the dock" }
+                - { kind: fragment, text: "comes to an easy landing" }
+              timeout_ms: 600000
+          - restart: true
+      ride:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "reaches its dock and its crew ties the barge off" }
+              timeout_ms: 600000
+          - arrive: { timeout_ms: 15000, fresh: true, auto_disembark: true, manual_exit: "go pier" }
+
+  # The Bardess' Fete airship (Crossing-side Grimsage Way uid 203320
+  # <-> Outside Muspar'i uid 1040111). Evidence: bescort section 13,
+  # texts verbatim, unverified. No fare, no room check. Board with
+  # JOIN; the ride ends when the game moves you off the deck itself,
+  # so the arrive waits FRESH for that move (the boarding change is
+  # deliberately ignored). If no airship is present, the game
+  # announces "JOIN AIRSHIP" when one arrives.
+  - name: airship
+    maximum_restarts: 5
+    steps:
+      - send: "join airship"
+      - expect:
+          - { kind: fragment, text: "You join a", outcome: branch, branch: ride }
+          - { kind: fragment, text: "What were you referring to", outcome: branch, branch: await }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+    branches:
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "JOIN AIRSHIP" }
+              timeout_ms: 900000
+          - restart: true
+      ride:
+        steps:
+          - arrive: { timeout_ms: 900000, fresh: true, auto_disembark: true }
+
+  # The Hvaral <-> Muspar'i passport gate at Arnshal Keep (uid 1447008
+  # -> 1448001). Evidence: bescort section 25, texts verbatim,
+  # unverified. Show the passport, go through, stow it. An EXPIRED or
+  # missing passport is a typed refusal — the renewal journey (dust
+  # road to the licenser) is traveler policy, not a crossing's job.
+  - name: hvaral-passport-gate
+    steps:
+      - send: "get my passport"
+      - expect:
+          - { kind: prefix, text: "You get", outcome: proceed }
+          - { kind: prefix, text: "You pick up", outcome: proceed }
+          - { kind: prefix, text: "You are already", outcome: proceed }
+          - { kind: prefix, text: "Realizing your passport has expired", outcome: unavailable, reason: passport_expired }
+          - { kind: prefix, text: "What were you", outcome: unavailable, reason: no_passport }
+      - send: "go gate"
+      - send: "stow passport"
+      - arrive: { timeout_ms: 15000 }
+
+  # Merelew mammoths across the ocean (bescort section 9, texts
+  # verbatim, unverified): tall mammoth Acenamacra Pier 108100 <->
+  # Fang Cove Dock 9798001; sea mammoth Fang Cove 9798001 <-> Ratha
+  # Shore Walk 3010821. No fare. The mammoth deposits you itself at
+  # the destination (arrive waits FRESH past the boarding change).
+  - name: mammoth-tall
+    maximum_restarts: 5
+    steps:
+      - send: "join tall mammoth"
+      - expect:
+          - { kind: fragment, text: "You join the Merelew driver", outcome: branch, branch: ride }
+          - { kind: fragment, text: "What were you referring to", outcome: branch, branch: await }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+    branches:
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "The waves along the waterline increase drastically" }
+                - { kind: fragment, text: "A watery trumpeting sound heralds the swift approach" }
+              timeout_ms: 900000
+          - restart: true
+      ride:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "The burly beast trumpets a series of watery blasts" }
+                - { kind: fragment, text: "Here we are, ladies and gentlemen" }
+              timeout_ms: 900000
+          - arrive: { timeout_ms: 60000, fresh: true, auto_disembark: true }
+
+  - name: mammoth-sea
+    maximum_restarts: 5
+    steps:
+      - send: "join sea mammoth"
+      - expect:
+          - { kind: fragment, text: "You join the Merelew driver", outcome: branch, branch: ride }
+          - { kind: fragment, text: "What were you referring to", outcome: branch, branch: await }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: await }
+    branches:
+      await:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "The waves along the waterline increase drastically" }
+                - { kind: fragment, text: "A watery trumpeting sound heralds the swift approach" }
+              timeout_ms: 900000
+          - restart: true
+      ride:
+        steps:
+          - wait_for:
+              any:
+                - { kind: fragment, text: "The burly beast trumpets a series of watery blasts" }
+                - { kind: fragment, text: "Here we are, ladies and gentlemen" }
+              timeout_ms: 900000
+          - arrive: { timeout_ms: 60000, fresh: true, auto_disembark: true }
+
+  # (The 2026-08-14 "segoltha-bank-east/west" hop procedures were REMOVED
+  # 2026-08-26: their first live swim proved swimming east from the North
+  # Bank recirculates in place — the eastern landing is reached only by
+  # the steered swims below.)
+
+  # The STEERED northbound Segoltha swim, ported EXACTLY from bescort's
+  # segoltha(north): sixteen strokes north from the south-bank cove
+  # (241538), then ONE cut east lands at the eastern landing (241522,
+  # Lich 15888) whose bank path walks into Crossing at Haven's End. The
+  # 2026-08-26 live run proved the un-steered swim beaches at the North
+  # Bank (241503) and that swimming east FROM the bank just recirculates
+  # in place ("moving with the swift current", same room) — the cut must
+  # happen mid-river. Fixed move list, no repeat: a drift knocks the
+  # count off, the crossing stalls, and bench-on-stall re-plans.
+  - name: segoltha-swim-northeast
+    steps:
+      - traverse:
+          moves: [north, north, north, north, north, north, north, north,
+                  north, north, north, north, north, north, north, north,
+                  east]
+          move_timeout_ms: 30000
+          move_delay_ms: 0
+      - arrive: { timeout_ms: 15000 }
+
+  # Southbound from the eastern landing (241522) back to the wreck cove:
+  # the exact mirror of segoltha-swim-northeast, proven against Brachius's
+  # Lich/bescort log (2026-08-28): ONE west wade into the column top
+  # (241505), then straight south down the swim column to the south bank
+  # and out at the wreck (241538). The previous "approximation"
+  # ([south, west] repeating) sent WEST from the column top — an upstream
+  # stroke against the rapids that fails the swim check ("slap at the
+  # water", 15s roundtime), stalls the crossing, and benches the passage
+  # (Alaint live, 2026-08-28, twice). Lich never swims west there.
+  # Fixed move list, no repeat, for the same reason as the northeast
+  # crossing: a drift knocks a repeat count off and bench-on-stall
+  # re-plans.
+  - name: segoltha-swim-southwest
+    steps:
+      - traverse:
+          moves: [west, south, south, south, south, south, south, south,
+                  south, south, south, south, south, south, south, south,
+                  south]
+          move_timeout_ms: 30000
+          move_delay_ms: 0
+      - arrive: { timeout_ms: 15000 }
+
+  # Riverbank Trail (241525) down into the bank shallows (241524):
+  # Lich's wayto is "dive river", which the converter left residual,
+  # severing the whole eastern-landing route (found 2026-08-26 by
+  # offline route probe — planner sent ath-1500 characters through
+  # Tiger Clan because this link made 241522-24 unreachable dry-side).
+  # Athletics-gated on its edge like every other water entry.
+  - name: segoltha-dive
+    steps:
+      - send: "dive river"
+      - arrive: { timeout_ms: 15000 }
+
+  # The Tiger Clan hidden trail (154014 -> 241501): the trail must be
+  # SEARCHed up before "go trail" works, and sometimes takes several
+  # tries — the exact flakiness the user remembers plaguing Lich go2
+  # here (live-confirmed 2026-08-14: bare "go trail" answers "I could
+  # not find what you were referring to."). Bounded search-and-retry.
+  - name: tiger-trail
+    maximum_restarts: 6
+    steps:
+      - send: "search"
+      # Gate on the search result before "go trail" — an ungated send
+      # raced the search's 2s roundtime live (2026-08-15) and ate a
+      # "...wait 2 seconds" every crossing. The find line lands after
+      # the roundtime announce, so by the time it matches the RT gate
+      # is armed and the next send waits it out properly.
+      - expect:
+          - { kind: fragment, text: "You find a very faint trail", outcome: proceed }
+        on_timeout: { outcome: restart }
+      - send: "go trail"
+      - expect:
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: restart }
+          - { kind: fragment, text: "What were you referring to", outcome: restart }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - arrive: { timeout_ms: 15000 }
+
+  # Leaving Tiger Clan from the Grassy Trail side (241501 -> 154014): the
+  # trail is already in view there ("You also see a trail through the tall
+  # grass"), so SEARCH finds nothing and the search-first procedure above
+  # never sees its find line — it looped six times and stranded Alaint
+  # (live 2026-09-15). Lich's map sends a bare "go trail" from this side.
+  # Both trail edges are benched in travel-edge-overrides.json (user law:
+  # no character routes through Tiger Clan); this is the correct action
+  # for the day the edge is ever un-benched.
+  - name: tiger-trail-out
+    maximum_restarts: 2
+    steps:
+      - send: "go trail"
+      - expect:
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: restart }
+          - { kind: fragment, text: "What were you referring to", outcome: restart }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - arrive: { timeout_ms: 15000 }
+
+  # Mistwood Forest rocky outcropping, on the Riverhaven<->Langenfirth
+  # walking road (user's Lich go2 log 2026-08-15; ~11s end to end in
+  # Lich). Both faces are searchable climbs: search reveals the holds
+  # ("Nodding in satisfaction, you find..."), then the climb moves.
+  # Search can need repeating; restart covers it.
+  # Up the south face: 1400017 -> 1400018.
+  - name: mistwood-climb-up
+    maximum_restarts: 4
+    steps:
+      - send: "search rocky outcropping"
+      - send: "climb irregular handholds"
+      - expect:
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: restart }
+          - { kind: fragment, text: "What were you referring to", outcome: restart }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - arrive: { timeout_ms: 15000 }
+
+  # Down the north face: 1400019 -> 1400018 (log: "search out" found
+  # "some irregular handholds!", then "climb hand").
+  - name: mistwood-climb-down
+    maximum_restarts: 4
+    steps:
+      - send: "search out"
+      - send: "climb hand"
+      - expect:
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: restart }
+          - { kind: fragment, text: "What were you referring to", outcome: restart }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - arrive: { timeout_ms: 15000 }
+
+  # Mistwood "impossible to see which way" clearing (1400020 ->
+  # 1400021): a blind guess rolls a lost-check costing an 18s roundtime
+  # ("...become lost in the twists and turns... back where you started!"
+  # live 2026-08-15). go2's reliable dance: climb the rocky ledge, PEER
+  # the path ("...you realize you would need to head southwest."), come
+  # down, and walk the named direction. The peer's direction varies, so
+  # each is a branch.
+  - name: mistwood-lost-path
+    maximum_restarts: 5
+    steps:
+      - send: "search rocky ledge"
+      - send: "climb shrub"
+      - send: "peer path"
+      - expect:
+          - { kind: fragment, text: "head northeast", outcome: branch, branch: go-ne }
+          - { kind: fragment, text: "head northwest", outcome: branch, branch: go-nw }
+          - { kind: fragment, text: "head southeast", outcome: branch, branch: go-se }
+          - { kind: fragment, text: "head southwest", outcome: branch, branch: go-sw }
+          - { kind: fragment, text: "head north", outcome: branch, branch: go-n }
+          - { kind: fragment, text: "head south", outcome: branch, branch: go-s }
+          - { kind: fragment, text: "head east", outcome: branch, branch: go-e }
+          - { kind: fragment, text: "head west", outcome: branch, branch: go-w }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: restart }
+        on_timeout: { outcome: restart }
+    branches:
+      go-ne:
+        steps:
+          - send: "down"
+          - send: "northeast"
+          - expect:
+              - { kind: fragment, text: "become lost in the twists", outcome: restart }
+            on_room_change: proceed
+            on_timeout: { outcome: restart }
+          - arrive: { timeout_ms: 25000 }
+      go-nw:
+        steps:
+          - send: "down"
+          - send: "northwest"
+          - expect:
+              - { kind: fragment, text: "become lost in the twists", outcome: restart }
+            on_room_change: proceed
+            on_timeout: { outcome: restart }
+          - arrive: { timeout_ms: 25000 }
+      go-se:
+        steps:
+          - send: "down"
+          - send: "southeast"
+          - expect:
+              - { kind: fragment, text: "become lost in the twists", outcome: restart }
+            on_room_change: proceed
+            on_timeout: { outcome: restart }
+          - arrive: { timeout_ms: 25000 }
+      go-sw:
+        steps:
+          - send: "down"
+          - send: "southwest"
+          - expect:
+              - { kind: fragment, text: "become lost in the twists", outcome: restart }
+            on_room_change: proceed
+            on_timeout: { outcome: restart }
+          - arrive: { timeout_ms: 25000 }
+      go-n:
+        steps:
+          - send: "down"
+          - send: "north"
+          - expect:
+              - { kind: fragment, text: "become lost in the twists", outcome: restart }
+            on_room_change: proceed
+            on_timeout: { outcome: restart }
+          - arrive: { timeout_ms: 25000 }
+      go-s:
+        steps:
+          - send: "down"
+          - send: "south"
+          - expect:
+              - { kind: fragment, text: "become lost in the twists", outcome: restart }
+            on_room_change: proceed
+            on_timeout: { outcome: restart }
+          - arrive: { timeout_ms: 25000 }
+      go-e:
+        steps:
+          - send: "down"
+          - send: "east"
+          - expect:
+              - { kind: fragment, text: "become lost in the twists", outcome: restart }
+            on_room_change: proceed
+            on_timeout: { outcome: restart }
+          - arrive: { timeout_ms: 25000 }
+      go-w:
+        steps:
+          - send: "down"
+          - send: "west"
+          - expect:
+              - { kind: fragment, text: "become lost in the twists", outcome: restart }
+            on_room_change: proceed
+            on_timeout: { outcome: restart }
+          - arrive: { timeout_ms: 25000 }
+
+  # Ice-interior escape steps (crash recovery inside the benched ice
+  # pocket, user priority 2026-08-15): every move across ice ensures
+  # skates first — 'You are already wearing' is fine; no skates at all
+  # degrades to the bare move (slips heal at the far end; stopping dead
+  # inside the pocket is worse).
+  - name: ice-step-northeast
+    steps:
+      - send: "tap my skates"
+      - send: "get my skates"
+      - send: "wear my skates"
+      - send: "northeast"
+      - expect:
+          - { kind: fragment, text: "can't go there", outcome: unavailable, reason: "no way northeast" }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - arrive: { timeout_ms: 20000 }
+  - name: ice-step-southeast
+    steps:
+      - send: "tap my skates"
+      - send: "get my skates"
+      - send: "wear my skates"
+      - send: "southeast"
+      - expect:
+          - { kind: fragment, text: "can't go there", outcome: unavailable, reason: "no way southeast" }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - arrive: { timeout_ms: 20000 }
+  - name: ice-step-east
+    steps:
+      - send: "tap my skates"
+      - send: "get my skates"
+      - send: "wear my skates"
+      - send: "east"
+      - expect:
+          - { kind: fragment, text: "can't go there", outcome: unavailable, reason: "no way east" }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - arrive: { timeout_ms: 20000 }
+  - name: ice-step-northwest
+    steps:
+      - send: "tap my skates"
+      - send: "get my skates"
+      - send: "wear my skates"
+      - send: "northwest"
+      - expect:
+          - { kind: fragment, text: "can't go there", outcome: unavailable, reason: "no way northwest" }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - arrive: { timeout_ms: 20000 }
+  - name: ice-step-north
+    steps:
+      - send: "tap my skates"
+      - send: "get my skates"
+      - send: "wear my skates"
+      - send: "north"
+      - expect:
+          - { kind: fragment, text: "can't go there", outcome: unavailable, reason: "no way north" }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - arrive: { timeout_ms: 20000 }
+  - name: ice-step-south
+    steps:
+      - send: "tap my skates"
+      - send: "get my skates"
+      - send: "wear my skates"
+      - send: "south"
+      - expect:
+          - { kind: fragment, text: "can't go there", outcome: unavailable, reason: "no way south" }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - arrive: { timeout_ms: 20000 }
+  - name: ice-step-west
+    steps:
+      - send: "tap my skates"
+      - send: "get my skates"
+      - send: "wear my skates"
+      - send: "west"
+      - expect:
+          - { kind: fragment, text: "can't go there", outcome: unavailable, reason: "no way west" }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - arrive: { timeout_ms: 20000 }
+  - name: ice-step-southwest
+    steps:
+      - send: "tap my skates"
+      - send: "get my skates"
+      - send: "wear my skates"
+      - send: "southwest"
+      - expect:
+          - { kind: fragment, text: "can't go there", outcome: unavailable, reason: "no way southwest" }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - arrive: { timeout_ms: 20000 }
+  - name: ice-exit-northwest
+    steps:
+      - send: "tap my skates"
+      - send: "get my skates"
+      - send: "wear my skates"
+      - send: "northwest"
+      - expect:
+          - { kind: fragment, text: "can't go there", outcome: unavailable, reason: "no way northwest" }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - send: "remove my skates"
+      - send: "stow my skates"
+      - arrive: { timeout_ms: 20000 }
+
+  - name: ice-exit-southeast
+    steps:
+      - send: "tap my skates"
+      - send: "get my skates"
+      - send: "wear my skates"
+      - send: "southeast"
+      - expect:
+          - { kind: fragment, text: "can't go there", outcome: unavailable, reason: "no way southeast" }
+        on_room_change: proceed
+        on_timeout: { outcome: restart }
+      - send: "remove my skates"
+      - send: "stow my skates"
+      - arrive: { timeout_ms: 20000 }
+
+  # Kilam's Locks, Shard's hidden locksmith beneath Malik's music shop:
+  # Sapphire Avenue (uid 2010252) -> Kilam's basement (uid 2014036).
+  # Evidence: the user's Lich go2 log (2026-08-27) plus the user's own
+  # correction after the first live run: the ritual IS the entrance and
+  # runs FROM THE STREET — entering the shop first ("go blue shop") was
+  # OUR ported mistake, and at night it walks into the citizen gate and
+  # a 1200-dokora bribe the thieves' path exists to avoid. The shop-side
+  # edge is benched in the overrides. Ritual: ask Malik about thieves
+  # (mandatory), order something cheap, offer more than you can afford,
+  # confirm the offer within 30 seconds — Malik's Gor'Togs then throw
+  # you through a recessed door into the basement with a 10-second
+  # roundtime ("They drag you out ... You find yourself...."). The
+  # catalog-wide "...wait" resend covers the landing roundtime. Exit
+  # back up is the plain "go trapdoor" wayto, converted normally.
+  # LIVE 2026-08-27: the ritual itself ran perfectly first try (from
+  # inside the shop); the street start is not yet live-verified.
+  - name: kilam-entry
+    maximum_restarts: 2
+    steps:
+      # The ritual runs INSIDE the blue shop (live 2026-08-31: asking
+      # from the street at 2010252 answers "To whom are you speaking?"
+      # and benched the crossing). Enter first — the room change into
+      # the shop is the success signal.
+      - send: "go blue shop"
+      - expect:
+          # Live 2026-08-31: "A bell over the doorway jingles as you
+          # enter." then [Malik the True Bard...] (2014035).
+          - { kind: fragment, text: "A bell over the doorway jingles", outcome: proceed }
+          # At night (Matza 2026-09-22) the shop is closed: "...I'd look
+          # the other way for 1200 Dokoras." then "[GO again to bribe the
+          # night attendant to let you inside.]" The second GO pays and
+          # enters; a restart sends it at once instead of a 15 s timeout.
+          - { kind: fragment, text: "GO again to bribe the night attendant", outcome: restart }
+          - { kind: fragment, text: "What were you referring to", outcome: unavailable, reason: no_shop }
+          - { kind: fragment, text: "I could not find", outcome: unavailable, reason: no_shop }
+        on_room_change: proceed
+      # Malik's REPLY does not gate the ritual (live 2026-08-27: a
+      # character he'd already hinted got the stock "looks at you
+      # curiously" and the old wink-only gate dead-ended the crossing;
+      # Lich fires the whole sequence blind). Sending the ask is the
+      # mandatory part — any reply from Malik proceeds.
+      - send: "ask malik about thieves"
+      - expect:
+          - { kind: fragment, text: "Just order something and offer more than you can afford", outcome: proceed }
+          - { kind: fragment, text: "Malik looks at you curiously", outcome: proceed }
+          - { kind: fragment, text: "To whom are you speaking", outcome: unavailable, reason: no_malik }
+      - send: "buy rag"
+      - expect:
+          - { kind: fragment, text: "I can let that go for", outcome: proceed }
+          - { kind: fragment, text: "Buy what", outcome: unavailable, reason: no_rag }
+      - send: "offer 99990000000"
+      - expect:
+          - { kind: fragment, text: "OFFER it again within the next 30 seconds", outcome: proceed }
+      - send: "offer 99990000000"
+      - expect:
+          - { kind: fragment, text: "don't have enough to pay for your purchase", outcome: proceed }
+        on_room_change: proceed
+      - arrive: { timeout_ms: 30000 }
+
+  # Shard's remote Phelim church.  These replace three quarantined Ruby
+  # waytos from the community map with native, bounded travel procedures.
+  - name: phelim-find-dirt-path
+    steps:
+      - send: "search"
+      - send: "go dirt path"
+      - arrive: { timeout_ms: 30000 }
+
+  # Leaving Kerenhappuch's ledge crosses a dark cavern.  The first climb can
+  # either push the cavern room normally or return only the pitch-dark line;
+  # Lich treats both as successful progress before sending OUT.
+  - name: kerenhappuch-dark-exit
+    steps:
+      - send: "climb boulder"
+      - expect:
+          - { kind: exact, text: "It's pitch dark and you can't see a thing!", outcome: proceed }
+        on_room_change: proceed
+      - send: "out"
+      - arrive: { timeout_ms: 30000, fresh: true }
+
+  # Zaulfung swamp maze between the Swamp (246026) and the Crooked Treetop
+  # (1265521) - bescort's zaulfang enter/exit (2026-10-02): into the maze,
+  # wander until the landmark shows among the room's objects, then take
+  # it. The swamp gas shifts the maze and a refused move means the map is
+  # stale; both forget the map and look again (bescort's maze-reset).
+  - name: zaulfung-maze-in
+    steps:
+      - send: "go path"
+      - wander:
+          until:
+            - { kind: fragment, text: "sickly tree that looms far above the swamp" }
+          reset:
+            - { kind: fragment, text: "your surroundings seem to shift" }
+            - { kind: exact, text: "You can't go there." }
+          move_timeout_ms: 30000
+          max_moves: 200
+      - send: "climb tree"
+      - arrive: { timeout_ms: 30000 }
+
+  - name: zaulfung-maze-out
+    steps:
+      - send: "down"
+      - wander:
+          until:
+            - { kind: fragment, text: "curving path" }
+          reset:
+            - { kind: fragment, text: "your surroundings seem to shift" }
+            - { kind: exact, text: "You can't go there." }
+          move_timeout_ms: 30000
+          max_moves: 200
+      - send: "go path"
+      - arrive: { timeout_ms: 30000 }
+
+  - name: phelim-forest-maze
+    steps:
+      - traverse:
+          moves: [southeast, southeast, southwest, east, northeast, southeast, east, northeast, northwest, northeast, southeast, east]
+          move_delay_ms: 250
+          move_timeout_ms: 30000
+      - arrive: { timeout_ms: 15000 }
+
+  - name: phelim-peer-church
+    steps:
+      - send: "peer church"
+      - expect:
+          - { kind: suffix, text: "northeast.", outcome: branch, branch: northeast }
+          - { kind: suffix, text: "northeast", outcome: branch, branch: northeast }
+          - { kind: suffix, text: "northwest.", outcome: branch, branch: northwest }
+          - { kind: suffix, text: "northwest", outcome: branch, branch: northwest }
+          - { kind: suffix, text: "southeast.", outcome: branch, branch: southeast }
+          - { kind: suffix, text: "southeast", outcome: branch, branch: southeast }
+          - { kind: suffix, text: "southwest.", outcome: branch, branch: southwest }
+          - { kind: suffix, text: "southwest", outcome: branch, branch: southwest }
+          - { kind: suffix, text: "north.", outcome: branch, branch: north }
+          - { kind: suffix, text: "north", outcome: branch, branch: north }
+          - { kind: suffix, text: "south.", outcome: branch, branch: south }
+          - { kind: suffix, text: "south", outcome: branch, branch: south }
+          - { kind: suffix, text: "east.", outcome: branch, branch: east }
+          - { kind: suffix, text: "east", outcome: branch, branch: east }
+          - { kind: suffix, text: "west.", outcome: branch, branch: west }
+          - { kind: suffix, text: "west", outcome: branch, branch: west }
+    branches:
+      northeast:
+        steps:
+          - send: "climb trunk"
+          - send: "northeast"
+          - arrive: { timeout_ms: 30000, fresh: true }
+      northwest:
+        steps:
+          - send: "climb trunk"
+          - send: "northwest"
+          - arrive: { timeout_ms: 30000, fresh: true }
+      southeast:
+        steps:
+          - send: "climb trunk"
+          - send: "southeast"
+          - arrive: { timeout_ms: 30000, fresh: true }
+      southwest:
+        steps:
+          - send: "climb trunk"
+          - send: "southwest"
+          - arrive: { timeout_ms: 30000, fresh: true }
+      north:
+        steps:
+          - send: "climb trunk"
+          - send: "north"
+          - arrive: { timeout_ms: 30000, fresh: true }
+      south:
+        steps:
+          - send: "climb trunk"
+          - send: "south"
+          - arrive: { timeout_ms: 30000, fresh: true }
+      east:
+        steps:
+          - send: "climb trunk"
+          - send: "east"
+          - arrive: { timeout_ms: 30000, fresh: true }
+      west:
+        steps:
+          - send: "climb trunk"
+          - send: "west"
+          - arrive: { timeout_ms: 30000, fresh: true }
+
+  # The Mausoleum coffin into the Abyssal Seed (Croflux live 2026-10-06,
+  # every line below from his log; the other nine animals' pictures from
+  # Lich bescort's coffin table). The crank lifts the coffin; the sunlight
+  # (starlight at night) names an animal on a bier; the black alcove's
+  # wheel must show that animal's dark picture and the white alcove's its
+  # light picture (PULL ROPE turns a wheel one picture, 8-13 s roundtime);
+  # then the lever drops the coffin onto that bier, and lying in it drops
+  # you into the Abyss: "You suddenly feel the presence of cold stone
+  # beneath you." You arrive prone with no room shown: STAND, then LOOK.
+  # Someone resetting the puzzle makes the lever refuse ("won't budge"):
+  # start over, twice at most.
+  - name: mausoleum-coffin
+    maximum_restarts: 2
+    maximum_jumps: 80
+    steps:
+      - send: "look behind satin tapestry"
+      - expect:
+          - { kind: fragment, text: "Peeking behind the tapestry", outcome: proceed }
+      - send: "turn steel crank"
+      - expect:
+          - { kind: fragment, text: "begin to turn the steel crank", outcome: proceed }
+          - { kind: fragment, text: "coffin begins to rise", outcome: proceed }
+      - send: "look sunlight"
+      - expect:
+          - { kind: fragment, text: "image of the boar", outcome: branch, branch: boar }
+          - { kind: fragment, text: "image of the cat", outcome: branch, branch: cat }
+          - { kind: fragment, text: "image of the cobra", outcome: branch, branch: cobra }
+          - { kind: fragment, text: "image of the dolphin", outcome: branch, branch: dolphin }
+          - { kind: fragment, text: "image of the lion", outcome: branch, branch: lion }
+          - { kind: fragment, text: "image of the panther", outcome: branch, branch: panther }
+          - { kind: fragment, text: "image of the ram", outcome: branch, branch: ram }
+          - { kind: fragment, text: "image of the raven", outcome: branch, branch: raven }
+          - { kind: fragment, text: "image of the wolf", outcome: branch, branch: wolf }
+          - { kind: fragment, text: "image of the wren", outcome: branch, branch: wren }
+          - { kind: fragment, text: "I could not find what you were referring to", outcome: branch, branch: starlight }
+          - { kind: fragment, text: "What were you referring to", outcome: branch, branch: starlight }
+    branches:
+      starlight:
+        steps:
+          - send: "look starlight"
+          - expect:
+              - { kind: fragment, text: "image of the boar", outcome: branch, branch: boar }
+              - { kind: fragment, text: "image of the cat", outcome: branch, branch: cat }
+              - { kind: fragment, text: "image of the cobra", outcome: branch, branch: cobra }
+              - { kind: fragment, text: "image of the dolphin", outcome: branch, branch: dolphin }
+              - { kind: fragment, text: "image of the lion", outcome: branch, branch: lion }
+              - { kind: fragment, text: "image of the panther", outcome: branch, branch: panther }
+              - { kind: fragment, text: "image of the ram", outcome: branch, branch: ram }
+              - { kind: fragment, text: "image of the raven", outcome: branch, branch: raven }
+              - { kind: fragment, text: "image of the wolf", outcome: branch, branch: wolf }
+              - { kind: fragment, text: "image of the wren", outcome: branch, branch: wren }
+      boar:
+        steps:
+          - traverse: { moves: [south, "go black tapestry"] }
+          - goto: boar-dark
+      boar-dark:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "berserking barbarian", outcome: branch, branch: boar-dark-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: boar-dark-pull }
+      boar-dark-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: boar-dark
+      boar-dark-set:
+        steps:
+          - traverse: { moves: [southwest, "go white tapestry"] }
+          - goto: boar-light
+      boar-light:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "longbow", outcome: branch, branch: boar-light-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: boar-light-pull }
+      boar-light-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: boar-light
+      boar-light-set:
+        steps:
+          - traverse: { moves: [southeast, north] }
+          - goto: lever
+      cat:
+        steps:
+          - traverse: { moves: [south, "go black tapestry"] }
+          - goto: cat-dark
+      cat-dark:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "twin crossed swords", outcome: branch, branch: cat-dark-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: cat-dark-pull }
+      cat-dark-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: cat-dark
+      cat-dark-set:
+        steps:
+          - traverse: { moves: [southwest, "go white tapestry"] }
+          - goto: cat-light
+      cat-light:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "grimacing woman", outcome: branch, branch: cat-light-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: cat-light-pull }
+      cat-light-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: cat-light
+      cat-light-set:
+        steps:
+          - traverse: { moves: [southeast, north] }
+          - goto: lever
+      cobra:
+        steps:
+          - traverse: { moves: [south, "go black tapestry"] }
+          - goto: cobra-dark
+      cobra-dark:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "erupting volcano", outcome: branch, branch: cobra-dark-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: cobra-dark-pull }
+      cobra-dark-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: cobra-dark
+      cobra-dark-set:
+        steps:
+          - traverse: { moves: [southwest, "go white tapestry"] }
+          - goto: cobra-light
+      cobra-light:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "shattered egg", outcome: branch, branch: cobra-light-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: cobra-light-pull }
+      cobra-light-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: cobra-light
+      cobra-light-set:
+        steps:
+          - traverse: { moves: [southeast, north] }
+          - goto: lever
+      dolphin:
+        steps:
+          - traverse: { moves: [south, "go black tapestry"] }
+          - goto: dolphin-dark
+      dolphin-dark:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "great tidal wave", outcome: branch, branch: dolphin-dark-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: dolphin-dark-pull }
+      dolphin-dark-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: dolphin-dark
+      dolphin-dark-set:
+        steps:
+          - traverse: { moves: [southwest, "go white tapestry"] }
+          - goto: dolphin-light
+      dolphin-light:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "deer drinking", outcome: branch, branch: dolphin-light-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: dolphin-light-pull }
+      dolphin-light-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: dolphin-light
+      dolphin-light-set:
+        steps:
+          - traverse: { moves: [southeast, north] }
+          - goto: lever
+      lion:
+        steps:
+          - traverse: { moves: [south, "go black tapestry"] }
+          - goto: lion-dark
+      lion-dark:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "bloodstained stiletto", outcome: branch, branch: lion-dark-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: lion-dark-pull }
+      lion-dark-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: lion-dark
+      lion-dark-set:
+        steps:
+          - traverse: { moves: [southwest, "go white tapestry"] }
+          - goto: lion-light
+      lion-light:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "battle hounds", outcome: branch, branch: lion-light-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: lion-light-pull }
+      lion-light-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: lion-light
+      lion-light-set:
+        steps:
+          - traverse: { moves: [southeast, north] }
+          - goto: lever
+      panther:
+        steps:
+          - traverse: { moves: [south, "go black tapestry"] }
+          - goto: panther-dark
+      panther-dark:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "child shivering", outcome: branch, branch: panther-dark-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: panther-dark-pull }
+      panther-dark-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: panther-dark
+      panther-dark-set:
+        steps:
+          - traverse: { moves: [southwest, "go white tapestry"] }
+          - goto: panther-light
+      panther-light:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "twinkling stars", outcome: branch, branch: panther-light-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: panther-light-pull }
+      panther-light-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: panther-light
+      panther-light-set:
+        steps:
+          - traverse: { moves: [southeast, north] }
+          - goto: lever
+      ram:
+        steps:
+          - traverse: { moves: [south, "go black tapestry"] }
+          - goto: ram-dark
+      ram-dark:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "jagged crystalline blade", outcome: branch, branch: ram-dark-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: ram-dark-pull }
+      ram-dark-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: ram-dark
+      ram-dark-set:
+        steps:
+          - traverse: { moves: [southwest, "go white tapestry"] }
+          - goto: ram-light
+      ram-light:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "flourishing rose garden", outcome: branch, branch: ram-light-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: ram-light-pull }
+      ram-light-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: ram-light
+      ram-light-set:
+        steps:
+          - traverse: { moves: [southeast, north] }
+          - goto: lever
+      raven:
+        steps:
+          - traverse: { moves: [south, "go black tapestry"] }
+          - goto: raven-dark
+      raven-dark:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "shattered caravan wheel", outcome: branch, branch: raven-dark-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: raven-dark-pull }
+      raven-dark-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: raven-dark
+      raven-dark-set:
+        steps:
+          - traverse: { moves: [southwest, "go white tapestry"] }
+          - goto: raven-light
+      raven-light:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "striped peppermint", outcome: branch, branch: raven-light-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: raven-light-pull }
+      raven-light-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: raven-light
+      raven-light-set:
+        steps:
+          - traverse: { moves: [southeast, north] }
+          - goto: lever
+      wolf:
+        steps:
+          - traverse: { moves: [south, "go black tapestry"] }
+          - goto: wolf-dark
+      wolf-dark:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "long flowing skirt", outcome: branch, branch: wolf-dark-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: wolf-dark-pull }
+      wolf-dark-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: wolf-dark
+      wolf-dark-set:
+        steps:
+          - traverse: { moves: [southwest, "go white tapestry"] }
+          - goto: wolf-light
+      wolf-light:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "charred black stave", outcome: branch, branch: wolf-light-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: wolf-light-pull }
+      wolf-light-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: wolf-light
+      wolf-light-set:
+        steps:
+          - traverse: { moves: [southeast, north] }
+          - goto: lever
+      wren:
+        steps:
+          - traverse: { moves: [south, "go black tapestry"] }
+          - goto: wren-dark
+      wren-dark:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "cracked mirror", outcome: branch, branch: wren-dark-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: wren-dark-pull }
+      wren-dark-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: wren-dark
+      wren-dark-set:
+        steps:
+          - traverse: { moves: [southwest, "go white tapestry"] }
+          - goto: wren-light
+      wren-light:
+        steps:
+          - send: "look wooden wheel"
+          - expect:
+              - { kind: fragment, text: "plump opera singer", outcome: branch, branch: wren-light-set }
+              - { kind: fragment, text: "indicating the image of", outcome: branch, branch: wren-light-pull }
+      wren-light-pull:
+        steps:
+          - send: "pull rope"
+          - expect:
+              - { kind: fragment, text: "heave downward with all your might", outcome: proceed }
+          - goto: wren-light
+      wren-light-set:
+        steps:
+          - traverse: { moves: [southeast, north] }
+          - goto: lever
+      lever:
+        steps:
+          - send: "look behind satin tapestry"
+          - expect:
+              - { kind: fragment, text: "Peeking behind the tapestry", outcome: proceed }
+          - send: "pull iron lever"
+          - expect:
+              - { kind: fragment, text: "slides down toward you", outcome: proceed }
+              - { kind: fragment, text: "won't budge", outcome: restart }
+          - send: "open coffin"
+          - expect:
+              - { kind: fragment, text: "You open the heavy lid", outcome: proceed }
+              - { kind: fragment, text: "already open", outcome: proceed }
+          - send: "go coffin"
+          - expect:
+              - { kind: fragment, text: "lie down in the ebony coffin", outcome: proceed }
+              - { kind: fragment, text: "The lid of the coffin is closed", outcome: restart }
+            on_room_change: proceed
+          - wait_for:
+              any:
+                - { kind: fragment, text: "presence of cold stone beneath you" }
+              timeout_ms: 180000
+          - send: "stand"
+          - expect:
+              - { kind: fragment, text: "You stand back up", outcome: proceed }
+              - { kind: fragment, text: "already standing", outcome: proceed }
+            on_timeout: { outcome: proceed }
+          - send: "look"
+          - arrive: { timeout_ms: 20000 }
+
+  # Out of the Abyss: the Hierophant's Chamber armoire hides a ladder up
+  # to the Country Church cloakroom (Croflux live 2026-10-06). SEARCH
+  # opens the panel with a 14 s roundtime; the send layer waits it out.
+  # Fang's Shadow up to Beneath Fang's Peak (9798030 -> 9798029, live
+  # 2026-10-12 09:56): "search creeper" answers "Nodding in satisfaction,
+  # you find a small cave!", then "go cave" climbs out of the jungle.
+  - name: fang-creeper-cave
+    maximum_restarts: 3
+    steps:
+      - send: "search creeper"
+      - expect:
+          - { kind: fragment, text: "you find a small cave", outcome: proceed }
+          - { kind: fragment, text: "What were you referring to", outcome: restart }
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: restart }
+      - send: "go cave"
+      - arrive: { timeout_ms: 15000 }
+
+  - name: hierophant-armoire
+    steps:
+      - send: "open armoire"
+      - expect:
+          - { kind: fragment, text: "You open the double mahogany doors", outcome: proceed }
+          - { kind: fragment, text: "already open", outcome: proceed }
+      - send: "search armoire"
+      - expect:
+          - { kind: fragment, text: "revealing a secret tunnel", outcome: proceed }
+          - { kind: fragment, text: "You riffle through the armoire", outcome: proceed }
+          # Live 2026-10-12 06:28 (Braxa): the search answers with the hole, not the tunnel.
+          - { kind: fragment, text: "notice a gaping hole in its back", outcome: proceed }
+      - send: "go armoire"
+      - arrive: { timeout_ms: 45000 }
+
+  # Aesry Surlaenis'a terrace climbs (2026-10-12): the basalt stairs and
+  # steps between the stahos' terraces and the paths up to the Meadowlands
+  # are timed walks ("You begin climbing down the basalt stairs." ... "You
+  # reach the end of the basalt stairs." then the room). Lich's map carried
+  # them as scripts (wait for stamina; climb X; waitfor 'Obvious paths');
+  # the converter quarantined all six, which cut the island into terraces
+  # the planner could not join (Brachius with Alaint: no_route everywhere).
+  - name: aesry-climb-stair
+    steps:
+      - send: "climb stair"
+      - arrive: { timeout_ms: 30000 }
+
+  - name: aesry-climb-step
+    steps:
+      - send: "climb step"
+      - arrive: { timeout_ms: 30000 }
+
+  - name: aesry-climb-path
+    steps:
+      - send: "climb path"
+      - arrive: { timeout_ms: 30000 }
+
+  - name: aesry-climb-lane
+    steps:
+      - send: "climb lane"
+      - arrive: { timeout_ms: 30000 }
+
+  - name: aesry-climb-trail
+    steps:
+      - send: "climb trail"
+      - arrive: { timeout_ms: 30000 }
+
+  # Wyvern Trail, Journey's Rest (2021025) -> Narrow Path (2022001): a hidden
+  # path that stays open a short while once found. Go first (it may already
+  # be listed: Croflux 2026-10-13 arrived to "a narrow path", searched, and
+  # "go path" was refused); only when it is not there, search and go; when
+  # that is refused too, search once more and go again before giving up.
+  - name: wyvern-narrow-path
+    steps:
+      - send: "go path"
+      - expect:
+          - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: search }
+        on_room_change: proceed
+        on_timeout: { outcome: branch, branch: search }
+      - arrive: { timeout_ms: 10000 }
+    branches:
+      search:
+        steps:
+          - send: "search"
+          - send: "go path"
+          - expect:
+              - { kind: exact, text: "I could not find what you were referring to.", outcome: branch, branch: search-again }
+            on_room_change: proceed
+            on_timeout: { outcome: branch, branch: search-again }
+          - arrive: { timeout_ms: 10000 }
+      search-again:
+        steps:
+          - send: "search"
+          - send: "go path"
+          - arrive: { timeout_ms: 10000 }
+
+  # Hollow Eve, Andreshlew South Dock (h249) -> The Crossing Docks, South
+  # End (10190): the only way off the island (Brachius 2026-11-03). GO CORRAL
+  # is a timed ride like a ferry: the untitled "[In the Water]" room comes
+  # right after the command, then about 10 s of ride prose, then the
+  # docks (Brachius 2026-11-03 13:34 and 13:43). So: wait for the landing
+  # line, then arrive fresh (the ferries' shape).
+  - name: andreshlew-dolphin-out
+    steps:
+      - send: "go corral"
+      - expect:
+          - { kind: fragment, text: "assist you into the water where a dolphin is already waiting", outcome: proceed }
+      - wait_for:
+          any:
+            - { kind: fragment, text: "your dolphin arrives at the docks" }
+          timeout_ms: 120000
+      - arrive: { timeout_ms: 15000, fresh: true }

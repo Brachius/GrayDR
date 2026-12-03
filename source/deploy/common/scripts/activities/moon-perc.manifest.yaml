@@ -1,0 +1,12 @@
+manifest_version: 1
+script:
+  id: moon-perc
+  label: Moon Mage Perceive
+  description: One Attunement pass over the Moon Mage perceive targets; skipped when Attunement is mind locked.
+  section: magic
+  section_label: Magic
+  section_order: 60
+activity:
+  label: Moon Mage Perceive
+  description: "One round of the Moon Mage perceives for Attunement: mana, moons, planets, psychic, transduction, perception and moonlight."
+fields: []

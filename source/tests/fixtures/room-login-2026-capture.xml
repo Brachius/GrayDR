@@ -1,0 +1,32 @@
+<indicator id='IconBLEEDING' visible='n'/><streamWindow id='room' title='' subtitle='' location='center' target='drop' ifClosed='' resident='true'/>
+<clearStream id='room'/>
+<pushStream id='room'/>
+<compDef id='room desc'/>  <compDef id='room creatures'/><compDef id='room objs'/>
+<compDef id='room players'/>
+<compDef id='room exits'/>
+<compDef id='room extra'/>
+<popStream id='room'/>
+<nav rm='10028'/>
+<streamWindow id='main' title='Story' subtitle=" - [The Crossing, Town Green North] (10028)" location='center' target='drop'/>
+<streamWindow id='room' title='Room' subtitle=" - [The Crossing, Town Green North] (10028)" location='center' target='drop' ifClosed='' resident='true'/>
+<component id='room desc'>A small path of bent grass leads to a narrow stretch of cobblestones between the grass and the privet hedge that stands before Milgrym the Weaponsmith's.  The town's main source of serviceable arms, Milgrym does a good trade and has a solid reputation.  The stream of customers, though steady, seems careful not to disturb the usual tranquility of the facing greensward.</component>
+<component id='room objs'>You also see a public listings board and the town green pond.</component>
+<component id='room players'></component>
+<component id='room exits'>Obvious paths: <d>north</d>, <d>east</d>, <d>southeast</d>, <d>south</d>, <d>southwest</d>, <d>west</d>.<compass></compass></component>
+<component id='room extra'></component>
+<output class="mono"/>
+
+----------------------------------------------------------------------------
+   Last login :  Thu Aug 13 07:22:50 ET 2026
+       Logoff :  Thu Aug 13 07:23:06 ET 2026
+----------------------------------------------------------------------------
+
+<output class=""/>
+<resource picture="0"/><style id="roomName" />[The Crossing, Town Green North] (10028)
+<style id=""/><preset id='roomDesc'>A small path of bent grass leads to a narrow stretch of cobblestones between the grass and the privet hedge that stands before Milgrym the Weaponsmith's.  The town's main source of serviceable arms, Milgrym does a good trade and has a solid reputation.  The stream of customers, though steady, seems careful not to disturb the usual tranquility of the facing greensward.</preset>  You also see a public listings board and the town green pond.
+Obvious paths: <d>north</d>, <d>east</d>, <d>southeast</d>, <d>south</d>, <d>southwest</d>, <d>west</d>.
+<compass><dir value="n"/><dir value="e"/><dir value="se"/><dir value="s"/><dir value="sw"/><dir value="w"/></compass>
+
+[You are standing up.]
+<component id='room players'></component>
+<prompt time="1786620281">&gt;</prompt>

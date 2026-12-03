@@ -1,0 +1,14 @@
+manifest_version: 1
+script:
+  id: makesteel
+  label: Make Steel
+  description: Buy iron and coal, smelt steel ingots, optionally refine them, exactly like makesteel.lic.
+  section: crafting
+  section_label: Crafting
+  section_order: 110
+activity:
+  label: Make Steel
+  description: "Makes steel ingots. It draws the money from the bank, buys iron and coal nuggets at the blacksmithing stock room, loads an empty crucible (all the coal, then all the iron), runs Smelt until the metal is mixed, and puts the steel ingot away."
+  argument_help: Number of ingots (1-21), then optionally l, m, or h for carbon content (default h), then optionally refine.
+  argument_example: 1 h refine
+fields: []

@@ -1,0 +1,1 @@
+What the AFK Monitor does when the character is left alone: the vitality line that logs out, departing after death, and how many justice complaints are allowed. The monitor never sends beside another script; when it must act it stops the others first.

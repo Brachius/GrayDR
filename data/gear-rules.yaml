@@ -1,0 +1,84 @@
+# Gear durability rules - GAME knowledge, shared by every character.
+# (Standing rule: game-dependent content lives in editable data.)
+#
+# Consumed by repair workflows to derive what can take damage, so
+# per-item skip_repair flags are never routine bookkeeping:
+#   - Ordinary brawling-category gear NEVER takes damage (hard game
+#     rule, confirmed in the knowledge base durability notes).
+#   - Parry devices are the exception: they take damage and must be
+#     repaired even when their noun is bracer/armguard/goad rather
+#     than "parry stick".
+#   - Everything else (armor, shields, weapons, crafting tools) takes
+#     damage normally.
+#
+# Sack prediction at repair pickup = worn items minus the no-damage
+# class ("repair all" only ever takes worn-and-damageable gear).
+schema_version: 1
+
+no_damage_categories:
+  - brawling
+
+# Nouns that mark an item as a parry device regardless of category.
+# A brawling-category item with one of these nouns still takes damage.
+parry_device_nouns:
+  - stick
+  - bracer
+  - armguard
+  - goad
+
+# Container nouns that are STORAGE (vaults), not carried gear space.
+# Autodetect skips anything found inside one: vault contents are not
+# the character's working gear. (The "eddy" is the portable Estate
+# vault.)
+storage_container_nouns:
+  - eddy
+  - vault
+
+# Ammunition nouns. Ammo is consumable, never repaired, and not gear;
+# autodetect drops items with these nouns. Delete a line here if some
+# ammo should be tracked after all.
+ammo_nouns:
+  - arrows
+  - bolts
+  - marbles
+  - rocks
+  - shards
+  - slingstones
+  - stones
+  - pebbles
+
+# Durable crafting-tool nouns, across every crafting discipline.
+# The game's category sweeps (inv tools full etc.) are UNRELIABLE for
+# tools — server-side caching/bugginess, mechanism unknown, three
+# theories disproven live 2026-08-16 — so autodetect classifies any
+# UNTAGGED master-list item with one of these nouns as a tool. The
+# master list (inv list full) is always complete; this list is the
+# filter that keeps crafting materials (ingots, cloth, stains...) out.
+# New tool type in the game = add a line here.
+crafting_tool_nouns:
+  - mallet
+  - hammer
+  - tongs
+  - bellows
+  - shovel
+  - needles
+  - scissors
+  - yardstick
+  - awl
+  - slickstone
+  - stamp
+  - shaper
+  - rasp
+  - drawknife
+  - clamps
+  - saw
+  - knife
+  - bowl
+  - mortar
+  - pestle
+  - sieve
+  - rod
+  - burin
+  - loop
+  - stylus
+  - brazier

@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1091</width>
+    <height>554</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>GrayDR</string>
+  </property>
+  <property name="windowIcon">
+   <iconset resource="window.qrc">
+    <normaloff>:/window/images/shield.png</normaloff>:/window/images/shield.png</iconset>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QToolBar#mainToolBar {
+    min-height: 34px;
+    max-height: 38px;
+    spacing: 0px;
+    padding: 0px;
+    background-color: #060a0d;
+    background-image: url(:/window/images/graydr_dark_texture.png);
+    background-repeat: repeat-xy;
+    border: 2px solid transparent;
+    border-image: url(:/window/images/graydr_ornate_frame.png) 138 138 138 138 stretch stretch;
+}
+</string>
+  </property>
+  <property name="locale">
+   <locale language="English" country="UnitedStates"/>
+  </property>
+  <property name="dockNestingEnabled">
+   <bool>true</bool>
+  </property>
+  <widget class="QWidget" name="centralWidget">
+   <property name="autoFillBackground">
+    <bool>true</bool>
+   </property>
+   <property name="styleSheet">
+    <string notr="true"/>
+   </property>
+   <layout class="QVBoxLayout">
+    <property name="spacing">
+     <number>0</number>
+    </property>
+    <property name="leftMargin">
+     <number>0</number>
+    </property>
+    <property name="topMargin">
+     <number>0</number>
+    </property>
+    <property name="rightMargin">
+     <number>0</number>
+    </property>
+    <property name="bottomMargin">
+     <number>0</number>
+    </property>
+    <item>
+     <layout class="QVBoxLayout" name="mainLayout">
+      <property name="spacing">
+       <number>0</number>
+      </property>
+     </layout>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menuBar">
+   <property name="enabled">
+    <bool>true</bool>
+   </property>
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>1091</width>
+     <height>17</height>
+    </rect>
+   </property>
+   <widget class="QMenu" name="menuFile">
+    <property name="title">
+     <string>File</string>
+    </property>
+    <property name="separatorsCollapsible">
+     <bool>false</bool>
+    </property>
+    <addaction name="actionConnect"/>
+    <addaction name="actionConnectFromSal"/>
+    <addaction name="actionDisconnect"/>
+    <addaction name="separator"/>
+    <addaction name="actionRun_Engine_Lua"/>
+    <addaction name="actionStop_Engine_Lua"/>
+    <addaction name="separator"/>
+    <addaction name="actionExit"/>
+   </widget>
+   <widget class="QMenu" name="menuConfiguration">
+    <property name="title">
+     <string>Settings</string>
+    </property>
+    <property name="separatorsCollapsible">
+     <bool>false</bool>
+    </property>
+     <addaction name="actionText_Highlight"/>
+     <addaction name="actionAppearance"/>
+     <addaction name="actionSubstitute"/>
+     <addaction name="actionEngine_Configuration"/>
+   </widget>
+   <widget class="QMenu" name="menuWindow">
+    <property name="title">
+     <string>Window</string>
+    </property>
+    <addaction name="actionWindowSave"/>
+    <addaction name="separator"/>
+    <addaction name="actionLockWindows"/>
+    <addaction name="separator"/>
+   </widget>
+   <widget class="QMenu" name="menuHelp">
+    <property name="title">
+     <string>Help</string>
+    </property>
+    <addaction name="actionReference_Manual"/>
+    <addaction name="actionAbout"/>
+   </widget>
+   <widget class="QMenu" name="menuProfile">
+    <property name="title">
+     <string>Profile</string>
+    </property>
+    <addaction name="actionCreate_new_profile"/>
+    <addaction name="actionLoad_profile"/>
+   </widget>
+    <addaction name="menuFile"/>
+    <addaction name="menuConfiguration"/>
+    <addaction name="menuWindow"/>
+    <addaction name="menuProfile"/>
+   <addaction name="menuHelp"/>
+  </widget>
+  <widget class="QToolBar" name="mainToolBar">
+   <property name="windowTitle">
+    <string>Toolbar</string>
+   </property>
+   <property name="iconSize">
+    <size>
+     <width>32</width>
+     <height>32</height>
+    </size>
+   </property>
+   <property name="toolButtonStyle">
+    <enum>Qt::ToolButtonIconOnly</enum>
+   </property>
+   <attribute name="toolBarArea">
+    <enum>BottomToolBarArea</enum>
+   </attribute>
+   <attribute name="toolBarBreak">
+    <bool>false</bool>
+   </attribute>
+  </widget>
+  <widget class="QStatusBar" name="statusBar"/>
+  <action name="actionConnect">
+   <property name="text">
+    <string>Connect</string>
+   </property>
+   <property name="iconVisibleInMenu">
+    <bool>true</bool>
+   </property>
+  </action>
+  <action name="actionConnectFromSal">
+   <property name="text">
+    <string>Connect from SAL (with Lich)...</string>
+   </property>
+   <property name="toolTip">
+    <string>Use an already-authenticated Simutronics launch file and connect through Lich</string>
+   </property>
+  </action>
+  <action name="actionDisconnect">
+   <property name="text">
+    <string>Disconnect</string>
+   </property>
+  </action>
+  <action name="actionRun_Engine_Lua">
+   <property name="text">
+    <string>Run Engine Lua...</string>
+   </property>
+   <property name="toolTip">
+    <string>Run a Lua script against the current GrayDR session</string>
+   </property>
+  </action>
+  <action name="actionStop_Engine_Lua">
+   <property name="text">
+    <string>Stop Engine Lua</string>
+   </property>
+   <property name="toolTip">
+    <string>Stop the running engine Lua script</string>
+   </property>
+  </action>
+  <action name="actionExit">
+   <property name="text">
+    <string>Exit</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::QuitRole</enum>
+   </property>
+  </action>
+  <action name="actionText_Highlight">
+   <property name="text">
+    <string>Highlight Text</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::ApplicationSpecificRole</enum>
+   </property>
+  </action>
+  <action name="actionAppearance">
+   <property name="enabled">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Window Appearance</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::PreferencesRole</enum>
+   </property>
+  </action>
+  <action name="actionAbout">
+   <property name="text">
+    <string>About</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::AboutRole</enum>
+   </property>
+  </action>
+  <action name="actionReference_Manual">
+   <property name="text">
+    <string>User Guide</string>
+   </property>
+  </action>
+  <action name="actionCreate_new_profile">
+   <property name="text">
+    <string>Create Profile</string>
+   </property>
+  </action>
+  <action name="actionLoad_profile">
+   <property name="text">
+    <string>Load Profile</string>
+   </property>
+  </action>
+  <action name="actionWindowSave">
+   <property name="text">
+    <string>Save Layout</string>
+   </property>
+  </action>
+  <action name="actionSubstitute">
+   <property name="text">
+    <string>Alter Text</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::ApplicationSpecificRole</enum>
+   </property>
+  </action>
+  <action name="actionEngine_Configuration">
+   <property name="text">
+    <string>Configuration Studio</string>
+   </property>
+   <property name="toolTip">
+    <string>Edit global engine settings</string>
+   </property>
+  </action>
+  <action name="actionLockWindows">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>Lock Windows</string>
+   </property>
+  </action>
+ </widget>
+ <layoutdefault spacing="6" margin="11"/>
+ <resources>
+  <include location="window.qrc"/>
+ </resources>
+ <connections/>
+</ui>

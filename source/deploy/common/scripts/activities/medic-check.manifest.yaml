@@ -1,0 +1,34 @@
+manifest_version: 1
+script: {id: medic-check, label: Medic Check, section: healing, section_label: Healing, section_order: 100}
+activity:
+  label: Medic Check
+  description: "The Empath's rounds, run from Master Train or by hand: walk to the healing room, LOOK, heal every patient on the list who is there, tend the bonded plant, recover, then LOOK and heal again so anyone who arrived meanwhile is caught before leaving."
+fields:
+  - id: activities.medic_check
+    type: object
+    scope: both
+    label: Empath medic routine
+    properties:
+      guild: {type: string, required: true, label: Guild, default: Empath}
+      healing_room: {type: integer, required: true, minimum: 1, label: Healing room, help: "Where patients are healed and the Empath recovers. The plant room is the Healing page's Empath plant room (one field for Medic Check, Medic Plant and hospital healing; Brachius 2026-10-11)."}
+      patients:
+        type: array
+        required: true
+        label: Patients in priority order
+        items: {type: string}
+      healing_waggle_set: {type: string, required: true, label: Healing spell set, default: medic_check}
+      recovery_waggle_set: {type: string, required: true, label: Recovery spell set, default: medic_recovery}
+      plant_waggle_set: {type: string, required: true, label: Plant spell set, default: medic_plant}
+      plant_recast_roisaen: {type: integer, minimum: 1, maximum: 120, label: Plant recast interval, default: 5}
+      plant_max_health_score: {type: integer, minimum: 1, label: Stop plant health score, default: 250}
+      plant_resume_health_score: {type: integer, minimum: 0, label: Resume plant health score, default: 100}
+      plant_foc_health_score: {type: integer, minimum: 1, label: Fountain health score, default: 250}
+      plant_min_vitality_percent: {type: integer, minimum: 1, maximum: 100, label: Minimum vitality percent, default: 70}
+      mana_threshold: {type: integer, minimum: 0, maximum: 100, label: Minimum mana percent, default: 40}
+      cast:
+        type: object
+        required: true
+        label: Medic cast settings
+        properties:
+          use_harness_when_arcana_locked: {type: boolean}
+          custom_spell_prep: {type: string}

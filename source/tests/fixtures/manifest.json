@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "replay_plans": [
+    { "mode": "whole" },
+    { "mode": "fixed", "chunk_size": 1 },
+    { "mode": "random", "chunk_size": 31, "seed": 20260810 }
+  ],
+  "fixtures": [
+    {
+      "path": "combat-vitals-status.xml",
+      "provenance": "unverified-recorded",
+      "sanitized_for_repository": true,
+      "description": "Recorded combat, vital, status, and roundtime protocol excerpt; original acquisition metadata was not retained.",
+      "assertions": [
+        { "path": "vitals.health", "operation": "equals", "value": "81" },
+        { "path": "vitals.stamina", "operation": "equals", "value": "74" },
+        { "path": "statuses.IconSTUNNED", "operation": "equals", "value": "y" },
+        { "path": "roundtime_ms", "operation": "within", "value": 2000, "tolerance": 10 },
+        { "path": "structured_state.schema_version", "operation": "equals", "value": 1 },
+        { "path": "structured_state.vitals.0.id", "operation": "equals", "value": "health" },
+        { "path": "structured_state.vitals.0.numeric_value", "operation": "equals", "value": 81 },
+        { "path": "structured_state.vitals.1.id", "operation": "equals", "value": "stamina" },
+        { "path": "structured_state.vitals.1.numeric_value", "operation": "equals", "value": 74 },
+        { "path": "structured_state.statuses.0.id", "operation": "equals", "value": "IconHIDDEN" },
+        { "path": "structured_state.statuses.0.active", "operation": "equals", "value": false },
+        { "path": "structured_state.statuses.1.id", "operation": "equals", "value": "IconSTUNNED" },
+        { "path": "structured_state.statuses.1.active", "operation": "equals", "value": true },
+        { "path": "combat_text", "operation": "contains", "value": "musk hog" }
+      ],
+      "sha256": "3ac9e294e2d70e6b1d6a00ec31d8a68fdfab5d37d3019fca7346c3829d940324"
+    },
+    {
+      "path": "inventory-container.xml",
+      "provenance": "unverified-recorded",
+      "sanitized_for_repository": true,
+      "description": "Recorded inventory and container stream excerpt; original acquisition metadata was not retained.",
+      "assertions": [
+        { "path": "inventory", "operation": "contains", "value": "a steel sword" },
+        { "path": "container", "operation": "contains", "value": "a red gem pouch" },
+        { "path": "structured_state.inventory.provenance", "operation": "equals", "value": "parser" },
+        { "path": "structured_state.inventory.complete", "operation": "equals", "value": true },
+        { "path": "structured_state.inventory.items.0.display_name", "operation": "equals", "value": "a midnight-black cloak" },
+        { "path": "structured_state.inventory.items.0.worn", "operation": "equals", "value": true },
+        { "path": "structured_state.container.items.0.display_name", "operation": "equals", "value": "a red gem pouch" },
+        { "path": "prompt_visible", "operation": "equals", "value": true }
+      ],
+      "sha256": "72b104860ad143b29be607692882827236d78ccadabe673d3701f0be277c8f78"
+    },
+    {
+      "path": "login-combat-main-output.xml",
+      "provenance": "malformed-regression",
+      "sanitized_for_repository": true,
+      "description": "Minimal regression stream covering login text, combat routing, and prompt fragmentation.",
+      "assertions": [
+        { "path": "combat_text", "operation": "contains", "value": "stone golem" },
+        { "path": "prompt_visible", "operation": "equals", "value": true }
+      ],
+      "sha256": "10d8c7dfaee9e408587e9c291ebe767887bf385b3796c0a611f5ae8394469f96"
+    },
+    {
+      "path": "room-flowered-path.xml",
+      "provenance": "live-derived",
+      "sanitized_for_repository": true,
+      "description": "Sanitized room protocol fixture derived from confirmed live Flowered Path output.",
+      "assertions": [
+        { "path": "room.number", "operation": "equals", "value": "2030044" },
+        { "path": "room.title", "operation": "contains", "value": "Flowered Path" },
+        { "path": "room.exit_directions", "operation": "contains", "value": "east" },
+        { "path": "structured_state.room.provenance", "operation": "equals", "value": "parser" },
+        { "path": "structured_state.room.complete", "operation": "equals", "value": true },
+        { "path": "prompt_visible", "operation": "equals", "value": true }
+      ],
+      "sha256": "b4795176ce02c1ad2644f11883c19a493c11567ef5534a48517a643306b5f17a"
+    },
+    {
+      "path": "room-markup-entities.xml",
+      "provenance": "unverified-recorded",
+      "sanitized_for_repository": true,
+      "description": "Room markup and entity regression excerpt; original acquisition metadata was not retained.",
+      "assertions": [
+        { "path": "room.number", "operation": "equals", "value": "2099001" },
+        { "path": "room.description", "operation": "equals", "value": "A bright & quiet room with polished stone floors." },
+        { "path": "room.exit_directions", "operation": "contains", "value": "southwest" },
+        { "path": "prompt_visible", "operation": "equals", "value": true }
+      ],
+      "sha256": "b4e0a1c61ebd6c378140e4c43448f93ba16af4ac3be46ca4abcdbc161b0e0ee0"
+    },
+    {
+      "path": "room-no-exits-title-only.xml",
+      "provenance": "malformed-regression",
+      "sanitized_for_repository": true,
+      "description": "Regression fixture for title-derived room numbers and deliberately absent exits.",
+      "assertions": [
+        { "path": "room.number", "operation": "equals", "value": "2099002" },
+        { "path": "room.exits", "operation": "equals", "value": "Obvious exits: none." },
+        { "path": "room.exit_directions", "operation": "equals", "value": [] },
+        { "path": "prompt_visible", "operation": "equals", "value": true }
+      ],
+      "sha256": "f4e37e60c261ac79bfe6cb6b57ee81239d43518226dd9e1d71afa082f82b1e08"
+    },
+    {
+      "path": "skills-legacy-reference.xml",
+      "provenance": "unverified-recorded",
+      "sanitized_for_repository": true,
+      "description": "Minimal experience-window protocol fixture adapted from GrayDR's retained legacy recording; original acquisition metadata was not retained.",
+      "assertions": [
+        { "path": "structured_state.skills.complete", "operation": "equals", "value": false },
+        { "path": "structured_state.skills.skills.0.name", "operation": "equals", "value": "Appraisal" },
+        { "path": "structured_state.skills.skills.0.rank", "operation": "equals", "value": 559 },
+        { "path": "structured_state.skills.skills.0.percent", "operation": "equals", "value": 26 },
+        { "path": "structured_state.skills.skills.0.mindstate", "operation": "equals", "value": 0 },
+        { "path": "structured_state.skills.skills.1.name", "operation": "equals", "value": "Climbing" },
+        { "path": "structured_state.skills.skills.1.rank", "operation": "equals", "value": 222 },
+        { "path": "structured_state.skills.skills.1.percent", "operation": "equals", "value": 53 },
+        { "path": "structured_state.skills.skills.1.mindstate", "operation": "equals", "value": 24 },
+        { "path": "structured_state.skills.skills.2.name", "operation": "equals", "value": "Light Crossbow" },
+        { "path": "structured_state.skills.skills.2.mindstate", "operation": "equals", "value": 14 },
+        { "path": "structured_state.skills.skills.2.provenance", "operation": "equals", "value": "experience-component" }
+      ],
+      "sha256": "91e156852670952ba8c69c68e0c217bafcee1172fdcc8630f6bc70c236870de8"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# Optional friendly controls for script-owned configuration. Execution does
+# not depend on this file: Lua may read any engine.yaml path with dr.config.get.
+# Add entries here when a new script should expose ordinary controls in
+# Configuration Studio without changing or rebuilding GrayDR.
+schema_version: 1
+fields: []
+activities: []
+
+# Field entries accept: id, section, section_label, label, help, type
+# (boolean/integer/text/choice), scope (global/character/both), default,
+# minimum, maximum, maximum_bytes, required, and choices.
+# Activity entries accept: id, label, description, argument_help,
+# argument_example, argument_choices, custom_argument_prompt, and
+# custom_argument_prefix. Only presentation belongs here; behavior stays Lua.

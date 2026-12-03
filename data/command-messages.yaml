@@ -1,0 +1,763 @@
+# GrayDR command registry — THE one file of game answers for plain script
+# sends (2026-09-19). Every scripted command that carries no response
+# patterns of its own looks its answers up here, waits for one of them, and
+# STOPS LOUDLY if none arrives within 15 seconds or the command has no
+# entry. Edit freely; the door reads this file on the next script start
+# (project copy first, package game-data/ copy as the fallback).
+#
+# Seeded by hand from C:\LUAScriptEngine\command-response-reference.txt
+# (634 normal logs, 2026-07-27 .. 2026-09-19). Every line below was read
+# out of a log; nothing is inferred. Commands the logs never saw are
+# listed with `unverified: true` and no lines.
+#
+# HOW A COMMAND FINDS ITS ENTRY
+#   The command text is lower-cased and matched against the keys below as a
+#   whole-word prefix. The LONGEST key wins: "put my thread on loom" beats
+#   "put my"; "swap my" beats "swap". A key with no lines (unverified) is
+#   skipped and the next-shorter key applies, so "get taffelberries" is
+#   answered by "get" until someone records its own lines.
+#
+# HOW A LINE MATCHES
+#   Each entry under success / failure / confirm is a literal fragment
+#   matched anywhere in a line, case-insensitively, with runs of spaces
+#   treated as one (the game double-spaces after some periods). Write the
+#   STABLE part of a line whose wording varies (item, creature, colour,
+#   number, character name). Add a line, never a regex.
+#
+# WHAT THE KINDS MEAN
+#   success:  the command did what it says.
+#   failure:  the game refused or answered "no" — recognised, NOT a stop.
+#   confirm:  a two-stage command's first answer ("do it again to confirm").
+#   note:     anything a script author must know.
+#   unverified: true  — never sent in the logs; no lines recorded yet.
+#   silent: true  — the game may answer with nothing; the wait may then end on
+#             the prompt after the send (kind "silent"). Use only where
+#             silence is a REAL answer (stop play). Everything else must
+#             print a line or stop.
+#
+# NEVER LISTED HERE: "...wait N seconds.", "Sorry, you may only type ahead",
+# "You are still stunned.", the web, posture and performing refusals. The
+# engine's send layer owns those; it holds the wait, recovers, re-sends,
+# and the entry never sees them.
+#
+# WHEN A SCRIPT STOPS WITH "no answer to '<command>'": read the lines it
+# printed, find the game's actual answer, and add it under success: or
+# failure: of that command's entry (create the entry if the message says
+# there is none). Then start the script again.
+# Data Editor 2026-10-27 04:46: changed release
+
+commands:
+
+  # ------------------------------------------------------ pets
+  # Guardian Spirit's alfar warrior, the hunt's "Command after cast" (Alaint
+  # 2026-10-07: "You ask a solemn alfar warrior to be aggressive as
+  # possible."). The adjective may differ for a custom warrior.
+  command warrior:
+    success:
+      - "alfar warrior to"
+
+  # Healing the warrior (Alaint 2026-10-07): the hunt does not wait for the
+  # healing; the first line is the answer.
+  touch warrior:
+    success:
+      - "successful empathic link has been forged"
+      # A touch while the healing still runs (Alaint live 2026-10-28): carry on.
+      - "it's not dead yet"
+  take warrior:
+    success:
+      - "You feel the transfer beginning"
+      # An unhurt warrior (Alaint live 2026-10-07): nothing to take, carry on.
+      - "is not wounded in that location"
+      - "already have an active transfer"
+
+  # ------------------------------------------------------ combat tactics
+  # bob / weave / circle share one shape (the hunt's Tactics list). bob is
+  # also the fatigue-regain action, sent every pass while winded.
+  bob:
+    success:
+      - "Roundtime"
+    failure:
+      - "There is nothing else"
+      - "Face what"
+      - "You must be closer"
+      - "You must be standing"
+      - "Strangely, you don't feel like fighting right now"
+      - "flying too high for you to attack"
+  weave:
+    success:
+      - "Roundtime"
+    failure:
+      - "There is nothing else"
+      - "Face what"
+      - "You must be closer"
+      - "You must be standing"
+      - "Strangely, you don't feel like fighting right now"
+      - "flying too high for you to attack"
+  circle:
+    success:
+      - "Roundtime"
+    failure:
+      - "There is nothing else"
+      - "Face what"
+      - "You must be closer"
+      - "You must be standing"
+      - "Strangely, you don't feel like fighting right now"
+      - "flying too high for you to attack"
+
+  # ------------------------------------------------------------- A .. C
+  adjust wheel to:
+    success:
+      - "You adjust the wheel to spin"
+    failure:
+      - "After fumbling around with the wheel a bit, you give up"
+      - "You cannot adjust the fibers until the current thread spinning is complete"
+    note: "the give-up refusal came from a bad argument (trailing colon: 'adjust wheel to fine:')"
+
+  avoid all:
+    success:
+      - "All AVOID options cleared."
+    note: "three sends in the whole corpus"
+
+  bundle:
+    success:
+      - "with your bundling rope"
+      - "in the logbook then bundle it up for delivery"
+    failure:
+      - "The work order requires items of a higher quality"
+    note: "bare 'bundle' = rope-bundle loot; 'bundle my X with my logbook' = work-order delivery; both answered here"
+
+  cancel tip:
+    success:
+      - "You cancel your offer to"
+    failure:
+      - "But you have no tip offers outstanding"
+
+  cast:
+    success:
+      - "You gesture"
+      - "You rebuke"
+      - "You open your arms in a hieratic gesture of summoning"
+      - "You raise your right hand skyward"
+      - "You roll your hands in an elliptical pattern"
+      - "cast it off from your knitting needles"
+      - "You raise your hand in an imaginary toast"
+    failure:
+      - "You must specify an element in order to cast this spell"
+      - "You can't cast that at yourself"
+      - "spell matrix looks too unstable"
+      - "backfires"
+    note: "only the bare/plain senders use this (magic training, medic-check); the casting library carries its own lists"
+
+  clean anvil:
+    confirm:
+      - "You drag the waste bucket close and prepare to clean off the anvil"
+      - "Do you really want to clean off the anvil"
+    success:
+      - "clean off the anvil's surface"
+    failure:
+      - "you should be able to remove them yourself"
+    note: "DESTRUCTIVE two-stage: the second send destroys whatever is on the anvil"
+
+  close fissure:
+    unverified: true
+
+  close my:
+    success:
+      - "You close"
+    failure:
+      - "That is already closed"
+      - "What were you referring to"
+
+  combine:
+    success:
+      - "You combine the"
+    failure:
+      - "You must be holding both substances to combine them"
+      - "unable to combine them"
+      - "is already full"
+
+  combine my fiber:
+    success:
+      - "You combine the bundles of fiber together"
+    failure:
+      - "You must be holding both substances to combine them"
+
+  command:
+    unverified: true
+
+  commune:
+    success:
+      - "You feel warmth spread throughout your body"
+      - "You grind some dirt in your fist"
+      - "you feel a clear presence like a warm blanket"
+      - "you see a crystal-clear vision of your god"
+      - "You pour your faith and devotion into a plea to"
+      - "you see a vision of your god"
+      - "You sense nothing special from your communing"
+      - "You feel unclean and unworthy"
+      - "You close your eyes and start to concentrate"
+      - "You call out to your god, but there is no answer"
+      - "you sense that your god is barely aware of you"
+      - "you sense that your efforts have not gone unnoticed"
+      - "you sense a distinct link between you and your god"
+      - "you sense that your god is aware of your devotion"
+      - "you sense that your god knows your name"
+      - "you sense that your god is pleased with your devotion"
+      - "you sense a slight pressure on your shoulder"
+      - "you see a silent vision of your god"
+    note: "wording is per deity; add the deity's line when a new one appears. A bare COMMUNE (theurgy's last step) answers one of the 17 devotion levels, lowest to highest: nothing special, unclean, close your eyes, no answer, barely aware, not gone unnoticed, distinct link, aware of your devotion, knows your name, pleased, cloudy vision, slight pressure on your shoulder, silent vision, two named visions, crystal-clear vision, warm blanket (Lich DRCTH DEVOTION_LEVELS; Tirax 2026-12-01 got the slight pressure line after months of warm blanket)"
+
+  # ------------------------------------------------------------- D .. G
+  decline tip:
+    unverified: true
+
+  disband group:
+    unverified: true
+
+  disband stalk:
+    unverified: true
+
+  dissect:
+    success:
+      - "You succeed in dissecting the corpse"
+      - "You'll gain no insights from this attempt"
+    failure:
+      - "What exactly are you trying to dissect"
+      - "would probably object to you trying to do that while it is still alive"
+      - "You'll learn nothing further of value from"
+      - "you utterly fumble the attempt"
+    note: "six success wordings, all ending in the same sentence; every no-insight wording (ruined corpse, beyond your expertise...) ends in 'You'll gain no insights from this attempt': a dissect that happened but taught nothing, done, not a stop; the hunt retries once and the retry answers the same line (Dehaka 2026-09-24)"
+
+  drop:
+    success:
+      - "You drop"
+    failure:
+      - "What were you referring to"
+      - "But you aren't holding that"
+      - "You think better of leaving this evidence out where anyone can see it"
+    note: "the evidence line means stolen goods were STOWED, not dropped; the item is still on the character"
+
+  drop orb:
+    success:
+      - "You drop a glowing"
+
+  drop thread:
+    success:
+      - "You drop some"
+    failure:
+      - "What were you referring to"
+
+  dump junk:
+    success:
+      - "You have marked this room to be cleaned by the janitor"
+    failure:
+      - "The janitor was recently summoned to this room"
+      - "There is no junk here"
+
+  exchange all:
+    success:
+      - "hands you"
+    failure:
+      - "But you don't have any"
+      - "A transaction that small isn't worth my time"
+    note: "the holiday no-fee answer is a different sentence; 'hands you' is the part both share"
+
+  exit:
+    failure:
+      - "Please rephrase that command"
+    note: "not a game verb; the one send that reached the game was refused with this"
+
+  face:
+    success:
+      - "You turn to face"
+    failure:
+      - "There is nothing else to face"
+    note: "'... leaving X on your flank' is a success that exposed a flank"
+
+  flag description off:
+    unverified: true
+
+  flag description on:
+    unverified: true
+
+  get:
+    success:
+      - "You get"
+      - "You pick up"
+    failure:
+      - "What were you referring to"
+      - "That can't be picked up"
+      - "You can't seem to find anything that looks like that"
+      - "Please rephrase that command"
+      - "But that is already in your inventory"
+      - "You are already holding that"
+      - "You need a free hand"
+
+  get my:
+    success:
+      - "You get"
+      - "You pick up"
+    failure:
+      - "What were you referring to"
+      - "You are already holding that"
+      - "You need a free hand"
+      - "That can't be picked up"
+      - "Please rephrase that command"
+      - "But that is already in your inventory"
+    note: "floor pickups say 'You pick up the X lying at your feet.'; container pickups say 'You get a X from inside your Y.'"
+
+  get taffelberries:
+    unverified: true
+
+  go door:
+    success:
+      - "You duck quietly through a maintenance door"
+      - "Obvious exits"
+      - "Obvious paths"
+    failure:
+      - "What were you referring to"
+      - "You must close the vault before leaving"
+      - "You can't just leave your"
+    note: "success is a room change: title, description, exits"
+
+  go window:
+    success:
+      - "as you slip out the kitchen window"
+      - "Obvious paths"
+      - "Obvious exits"
+
+  health:
+    silent: true
+    note: "a display command; the afk script prints it for the record before logging out (Matza 2026-09-22: no entry here held the logout 15 s and the script died). Its lines ('Your body feels ...', 'Your spirit feels ...') change with the state, so nothing is matched - the wait ends on the prompt."
+
+  # ------------------------------------------------------------- I .. O
+  invoke my:
+    success:
+      - "You reach for its center and forge a magical link to it"
+    failure:
+      - "You focus intently on your memory orb, but nothing seems to happen"
+      - "but you're already focusing on drawing energy"
+    note: "the amount actually readied is in the line's tail, not the number sent"
+
+  invoke my parchment:
+    unverified: true
+
+  # Shadowling's "Commands after each cast" (Draegoth live 2026-10-07).
+  invoke shadowling:
+    success:
+      - "adjusting the pattern that binds the shadowling"
+    failure:
+      - "Try finding a shadowling first"
+
+  khri:
+    success:
+      - "Preparing your voice"
+      - "Focusing your mind"
+      - "Centering your mind"
+      - "Taking a deep breath, you focus"
+    failure:
+      - "You're already using the"
+      - "you feel your skill is lacking to complete them all"
+      - "You need to either START, DELAY start, STOP, or CHECK your khri"
+      - "You must specify a damage type"
+    note: "the START forms are recorded; 'khri stop <name>' has not been sent yet"
+
+  khri stop silence:
+    unverified: true
+
+  khri stop vanish:
+    unverified: true
+
+  kick pile:
+    unverified: true
+
+  kneel:
+    success:
+      - "You kneel down"
+      - "As you kneel and begin to pray"
+    note: "one occurrence each in the logs, no captured send; weak evidence"
+
+  leave:
+    unverified: true
+
+  lift:
+    success:
+      - "You pick up the"
+    failure:
+      - "What did you want to try and lift"
+      - "There are no items lying at your feet"
+      - "Check LIFT HELP for syntax"
+
+  look:
+    success:
+      - "Obvious exits"
+      - "Obvious paths"
+      - "The anvil's surface looks clean"
+      - "you see"
+      - "Looking at the"
+    failure:
+      - "I could not find what you were referring to"
+      - "There is nothing in there"
+      - "There is nothing on there"
+      - "looking for something similar to"
+    note: "bare 'look' is a room block; 'look in X' / 'look on X' are container reads. Reads that parse the whole block use their own prompt read, not this entry"
+
+  nod:
+    success:
+      - "You nod"
+
+  observe:
+    success:
+      - "You scan the sky from horizon to horizon"
+      - "The following heavenly bodies are visible"
+
+  offer:
+    success:
+      - "hands over your purchase"
+      - "hands it to you"
+      - "hands it across the table to you"
+    confirm:
+      - "Are you SURE?"
+    failure:
+      - "you don't have enough to pay for your purchase"
+    note: "the confirm echoes a clamped number, not the one sent; the 'horror' path throws the character out of the shop with a 10 s roundtime"
+
+  open door:
+    unverified: true
+
+  open my:
+    success:
+      - "You open"
+    failure:
+      - "is already open"
+      - "You can't open that"
+      - "There is nothing in there"
+      - "What were you referring to"
+    note: "'That is already open.' and 'That is already open!' are both real; 'is already open' takes both"
+
+  out:
+    unverified: true
+
+  # ------------------------------------------------------------- P .. R
+  pathway focus damage:
+    success:
+      - "You focus on manipulating an aethereal pathway"
+    failure:
+      - "You are already manipulating the aether"
+      - "You lack the necessary charge"
+      - "Unable to muster any further energy"
+
+  pray:
+    success:
+      - "You think upon the Immortals"
+    note: "the logs show 'pray my pilgrim badge' (498 sends, always this answer); theurgy sends 'pray pilgrim badge'"
+
+  push my ingot with packet:
+    unverified: true
+
+  put fiber on wheel:
+    success:
+      - "You carefully wrap some"
+    failure:
+      - "That already has some partially-spun"
+
+  put my:
+    success:
+      - "You put your"
+    failure:
+      - "What were you referring to"
+      - "You can't put that there"
+      - "You can't do that"
+      - "Containers can't be placed in"
+      - "But that's closed"
+      - "Perhaps you should be holding that first"
+      - "Stow what?"
+    note: "the answer drops the adjective: 'put my suede pouch in my backpack' answers 'You put your pouch in your silk backpack.'"
+
+  put my ingot in crucible:
+    unverified: true
+
+  put my lockpick in my:
+    unverified: true
+
+  put my lockpick on my:
+    success:
+      - "lockpick on your"
+    note: "'You put a stout iron lockpick on your lockpick wristband.' and 'You put your iron lockpick on your ...' are both real"
+
+  put my thread on loom:
+    success:
+      - "You load a hefty loom with"
+    failure:
+      - "What were you referring to"
+
+  recite:
+    success:
+      - "You lift your voice in praise of the gods"
+
+  release:
+    success:
+      - "fade from your mind"
+      - "You release the"
+      - "escapes you"
+      - "subsides"
+      - "leaves you"
+      - "dissipate"
+      - "diminishes as you feel"
+      - "You fade into view"
+      - "You let your concentration lapse"
+      - "the bubble of fresh air surrounding you fades away"
+      - "spell has worn off"
+      - "ebb away"
+      - "spell wanes"
+      - "fades from around you"
+      - "less aware of your environment"
+      - "wears off"
+      - "returns to its mundane appearance"
+      - "fades away into nothingness"
+      - "nepenthean detachment slips from your mind"
+      - "the warmth in your flesh gradually subside"
+      - "slips away from you, fused elements of its pattern"
+      - "the shadows about you lightening, making it harder"
+      - "provided by Essence of Yew fades away"
+      - "That would be a neat trick."
+      - "matrix has been severed."
+    confirm:
+      - "Repeat this command in 30 seconds to confirm"
+    failure:
+      - "Release what?"
+      - "But you haven't prepared a symbiosis"
+      - "You have no cyclic spell active to release"
+      - "You aren't harnessing any mana"
+      - "You aren't preparing a spell"
+      - "I could not find what you were referring to"
+      - "You have no significant injuries"
+      - "You don't have a spell prepared"
+      - "You are already manipulating the aether"
+      - "That is already open"
+    note: "covers release mana / spell / regenerate / sol / blend / ecry / symbiosis / <spell>. Every spell has its own release sentence (Air Bubble: bubble of fresh air fades away; Sure Footing: spell has worn off; Redeemer's Pride: ebb away; Noumena: spell wanes; Ethereal Shield: fades from around you - all live 2026-09-19; Piercing Gaze: returns to its mundane appearance; Shield of Light (release sol): tower shield fades away into nothingness - live 2026-09-21; Nonchalance: nepenthean detachment slips from your mind - live 2026-09-22 Jang; Heal: the warmth in your flesh gradually subside - live 2026-09-22 Alaint; Soldier's Prayer: slips away from you, fused elements of its pattern falling away - live 2026-09-22 Braxa; Shadows: the shadows about you lightening - live 2026-09-22 Tirax; Essence of Yew: ONLY 'release ey' works, the full name answers 'Release what?' (Brachius 2026-09-20 twice, 2026-09-22) - the spell registry's release_word carries it); add the next one here when a release stops. 'That is already open!' really was answered to 'release ecry' (20 times)"
+
+  remove my:
+    success:
+      - "You remove"
+      - "You untie"
+      - "You take"
+      - "You loosen the straps"
+      - "You pull off"
+      - "You work your way out of"
+      - "You slip out of"
+      - "You slide"
+    failure:
+      - "Remove what?"
+      - "I could not find what you were referring to"
+      - "You need a free hand for that"
+    note: "at least eight success verbs by body slot"
+
+  remove my prayer chain:
+    unverified: true
+
+  research:
+    success:
+      - "You start to research"
+      - "You continue to research"
+      - "you adjust your plans accordingly"
+    failure:
+      - "You're not researching anything"
+
+  research cancel:
+    unverified: true
+
+  rub my:
+    success:
+      - "The spider comes alive in your hand"
+    failure:
+      - "the harvester spider is unresponsive"
+      - "You need to vary which skillset you select"
+    note: "only the harvester spider is recorded; 'rub my <god> orb' (hunt) and 'rub my <herb>' (theurgy) will stop until their lines are added"
+
+  # ------------------------------------------------------------- S .. W
+  say:
+    success:
+      - "You say,"
+      - "You exclaim,"
+      - "whisper the password"
+    note: "a sentence ending in '!' comes back as 'You exclaim,'"
+
+  say hmm.:
+    unverified: true
+
+  scream:
+    success:
+      - "unleash an ear-splitting shout"
+    failure:
+      - "Scream at what?"
+      - "There is nothing else to face"
+
+  snuff incense:
+    success:
+      - "You snuff out the"
+
+  sort auto head:
+    success:
+      - "Your inventory is now arranged in head-to-toe order"
+
+  stand:
+    success:
+      - "You stand back up"
+    failure:
+      - "You are already standing"
+      - "You are so unbalanced you cannot manage to stand"
+      - "Your wounds are making standing more difficult"
+      - "You can't do that while lying down"
+      - "You get down on the ground and crawl through the dark hole"
+    note: "the crawl line is a MOVEMENT: in a crawl room 'stand' changes rooms"
+
+  stomp:
+    unverified: true
+
+  stop climb:
+    failure:
+      - "You weren't practicing your climbing skills anyway"
+    note: "no success wording recorded in 1843 sends"
+
+  stop play:
+    silent: true
+    success:
+      - "You stop playing your song"
+    failure:
+      - "In the name of love?"
+    note: "'In the name of love?' is one answer when nothing is playing; often the game prints NOTHING at all (Ratti live 2026-09-19, and ~3000 of 5090 logged sends had no first line), so silence is a valid outcome here"
+
+  stop stalk:
+    unverified: true
+
+  stow:
+    success:
+      - "You pick up"
+      - "You put your"
+      - "You open your pouch and put the"
+    failure:
+      - "Stow what?"
+      - "But that is already in your inventory"
+      - "You need a free hand to pick that up"
+      - "You've already got a wealth of gems in there"
+      - "There isn't any more room in the bag for that"
+    note: "gem stows answer with the pouch line, not 'You put your'; the full-pouch refusal means tie it off and open a fresh one"
+
+  stow left:
+    success:
+      - "You put your"
+      - "You come out of hiding"
+    failure:
+      - "Stow what?"
+    note: "the success names the item that was in the hand"
+
+  stow right:
+    success:
+      - "You put your"
+      - "You come out of hiding"
+    failure:
+      - "Stow what?"
+
+  stow my:
+    success:
+      - "You pick up the"
+      - "You put your"
+    failure:
+      - "Stow what?"
+    note: "thrown ammo answers in two lines: 'You pick up the arrow lying at your feet.' then 'You put your arrow in your quiver.'"
+
+  stow my logbook:
+    unverified: true
+
+  swap:
+    success:
+      - "You move"
+      - "You swap"
+    failure:
+      - "You have nothing to swap"
+    note: "bare 'swap' changes HANDS and names the item moved"
+
+  swap right:
+    success:
+      - "You move"
+      - "You swap"
+    failure:
+      - "You have nothing to swap"
+    note: "never sent live; the hunt sends it to force a hand swap when a shoot is refused 'must be in your right hand'. Bare swap's answers"
+
+  swap my:
+    success:
+      - "edged weapon"
+      - "edged grip"
+    note: "'swap my X' changes GRIP; six success wordings, all ending in one of these"
+
+  tap my deed:
+    unverified: true
+
+  tdp:
+    success:
+      - "You have"
+    note: "answers You have N TDPs. (afk keep-alive; Croflux logs 2026-09-17)"
+
+  time:
+    success:
+      - "since the Victory of Lanival the Redeemer"
+    note: "afk sends it as a keep-alive; four-line answer, this is the first line (Croflux live 2026-09-20)"
+
+  age:
+    success:
+      - "years old"
+    note: "first of four lines: You are N years old. (afk keep-alive; Croflux logs 2026-09-17)"
+
+  tie my:
+    success:
+      - "You attach"
+      - "you tie the bundle, forming it into a much tighter package"
+    confirm:
+      - "If you're sure, TIE the bundle again"
+    failure:
+      - "has already been tied off"
+      - "Tie what?"
+      - "You must be holding the"
+    note: "'tie my bundle' is a two-stage confirm"
+
+  tilt crucible:
+    unverified: true
+
+  unhide:
+    success:
+      - "You come out of hiding"
+    failure:
+      - "But you are not hidden"
+
+  wake:
+    unverified: true
+
+  wave incense at:
+    success:
+      - "You wave your"
+    failure:
+      - "you have completed this ritual too recently"
+
+  whisper:
+    success:
+      - "You whisper to"
+    note: "answers 'You whisper to <Name>.' (Tirax's pasted log, rezz port 2026-09-25); safe-room 'whisper <healer> heal', medic-check 'whisper <patient> done', rezz. No refusal wording recorded yet - an absent target times out into the stop"
+
+  wear my:
+    success:
+      - "Matching your bundle to your TOGGLE setting"
+      - "You attach"
+      - "You slide"
+      - "You slip"
+      - "You work your way into"
+      - "You put"
+      - "You strap"
+      - "You place"
+      - "You drape"
+    failure:
+      - "You can't wear any more items like that"
+      - "You are already wearing that"
+      - "Wear what?"
+    note: "ten-plus success verbs by slot; 'wear my bundle' answers the TOGGLE notice first"

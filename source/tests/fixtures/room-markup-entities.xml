@@ -1,0 +1,11 @@
+<streamWindow id='main' title='Story' subtitle=' - [The Crossing, A &amp; Quiet Place] (2099001)'/>
+<component id='room desc'>A bright &amp; quiet room with polished stone floors.</component>
+<component id='room objs'>You see <a href='look key'>a brass key</a> and an ethereal vela'tohr thicket.</component>
+<component id='room players'>Also here: <a href='look traveler'>a weary traveler</a>.</component>
+<component id='room exits'>Obvious exits: <d>north</d>, <d>southwest</d>.</component>
+<component id='room extra'>A sign reads &quot;Mind the gap&quot; &amp; keep west.</component>
+Room Number: 2099001
+<resource picture='0'/><style id='roomName' />[The Crossing, A &amp; Quiet Place] (2099001)
+<style id=''/><preset id='roomDesc'>A bright &amp; quiet room with polished stone floors.</preset>
+Obvious exits: <d>north</d>, <d>southwest</d>.
+<prompt time='1665949176'>&gt;</prompt>

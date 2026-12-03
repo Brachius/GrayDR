@@ -1,0 +1,15 @@
+manifest_version: 1
+script:
+  id: chain
+  label: Chain
+  description: Run scripts and game commands one after another, separated by a pipe.
+  section: utilities
+  section_label: Utilities
+  section_order: 179
+activity:
+  label: Chain
+  description: "Runs steps one after another, separated by a pipe. A step whose first word is one of your scripts runs that script and waits for it to end; any other step is sent to the game and its roundtime waited out."
+  argument_help: Separate steps with |. Lead with a count like 3x to repeat the whole chain. Quotes work as usual.
+  argument_example: sew hold sewing 4 "padded cloth hood" silk hood | sew seal hood
+  custom_argument_prompt: Steps
+fields: []

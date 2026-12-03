@@ -1,0 +1,17 @@
+manifest_version: 1
+script:
+  id: item-services
+  label: Gear Sets
+  description: Shared item-disposal and named gear-set settings used by Lua activities.
+  section: gear-sets
+  section_label: Gear Sets
+  section_order: 60
+fields:
+  - id: gear_sets
+    label: Named gear sets
+    help: Map each set name (for example standard) to the full descriptions of items that should be worn.
+    type: map
+    scope: both
+    values:
+      type: array
+      items: {type: string, refers: gear_item}

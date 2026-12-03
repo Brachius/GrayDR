@@ -1,0 +1,11 @@
+<streamWindow id='main' title='Story' subtitle=' - [Jademist River, A Flowered Path] (2030044)'/>
+<component id='room desc'>A small, well-tended path winds its way east, curling close to the rushing river.  Roses of a thousand hues guard the way, their silken faces opening to the sunlit skies above.</component>
+<component id='room objs'>You also see a sturdy white bridge.</component>
+<component id='room players'></component>
+<component id='room exits'>Obvious paths: <d>east</d>.</component>
+<component id='room extra'></component>
+Room Number: 2030044
+<resource picture='0'/><style id='roomName' />[Jademist River, A Flowered Path] (2030044)
+<style id=''/><preset id='roomDesc'>A small, well-tended path winds its way east, curling close to the rushing river.  Roses of a thousand hues guard the way, their silken faces opening to the sunlit skies above.</preset>
+Obvious paths: <d>east</d>.
+<prompt time='1665949176'>&gt;</prompt>

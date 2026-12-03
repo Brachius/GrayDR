@@ -1,0 +1,40 @@
+#ifndef TRAY_H
+#define TRAY_H
+
+#include <QObject>
+
+#include <QMenu>
+#include <QSystemTrayIcon>
+
+class MainWindow;
+
+class Tray : public QObject {
+    Q_OBJECT
+
+public:
+    Tray(QObject *parent = 0);
+    ~Tray();
+
+private:
+    MainWindow* mainWindow;
+
+    void createTrayIcon();
+    void createActions();
+
+    QAction *minimizeAction;
+    QAction *maximizeAction;
+    QAction *restoreAction;
+    QAction *exitAction;
+
+    QSystemTrayIcon *trayIcon;
+    QMenu *trayIconMenu;
+
+public slots:
+    void showMessage(QString, QString);
+
+private slots:
+    void iconActivated(QSystemTrayIcon::ActivationReason);
+
+};
+
+#endif // TRAY_H

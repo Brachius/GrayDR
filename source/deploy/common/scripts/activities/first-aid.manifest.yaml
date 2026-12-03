@@ -1,0 +1,61 @@
+manifest_version: 1
+script:
+  id: first-aid
+  label: First Aid
+  description: Train First Aid and Scholarship from anatomy charts.
+  section: healing
+  section_label: Healing
+  section_order: 100
+activity:
+  label: First Aid
+  description: "Trains First Aid, Scholarship or both from anatomy charts: it gets the textbook (or the compendium when Use anatomy textbook is off), opens it, turns to the hardest charts you can learn from and studies them, up to Maximum charts per run."
+  argument_help: Leave blank for First Aid, or choose Scholarship or Both.
+  argument_choices: [scholarship, both]
+fields:
+  - id: activities.first_aid_use_textbook
+    type: boolean
+    scope: both
+    label: Use anatomy textbook
+    help: Use the configured textbook. When disabled, use a compendium.
+    default: true
+  - id: activities.first_aid_textbook_type
+    type: text
+    scope: both
+    label: Anatomy textbook noun
+    help: Exact noun used in GET, OPEN, TURN, and STUDY commands.
+    default: textbook
+  - id: activities.first_aid_compendium_type
+    type: text
+    scope: both
+    label: Anatomy compendium noun
+    help: Exact noun used when textbook mode is disabled.
+    default: compendium
+  - id: activities.first_aid_number_of_charts
+    type: integer
+    scope: both
+    label: Maximum charts per run
+    help: Study at most this many eligible charts, from hardest to easiest.
+    minimum: 0
+    default: 25
+  - id: activities.first_aid_scholarship_modifier
+    type: integer
+    scope: both
+    label: Effective Scholarship modifier
+    help: Subtract this value from Scholarship rank when selecting eligible charts. Leave unset to use the normal rank scaling.
+  - id: activities.first_aid_instrument_name
+    type: text
+    scope: both
+    label: Separate First Aid instrument
+    help: "When set, First Aid does not start the Performance script. Leave unset to play the zills while studying (they are cleaned first when they need it)."
+  - id: activities.first_aid_bleed_bot
+    type: text
+    scope: both
+    label: Bleeding partner character
+    help: When set, skip chart study and run Tendother on this character for ten seconds.
+  - id: activities.first_aid_bleed_bot_room
+    type: integer
+    refers: room
+    scope: both
+    label: Bleeding partner room
+    help: Stable GrayDR room ID used only when a bleeding partner is configured.
+    minimum: 1

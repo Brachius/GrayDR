@@ -1,0 +1,7 @@
+manifest_version: 1
+script: {id: remedy, label: Remedies, section: crafting, section_label: Crafting, section_order: 110}
+activity: {label: Remedies, description: "Makes one remedy in the mortar or bowl. Buys nothing: run it from Work Orders unless you have every ingredient already.", argument_help: "The word remedies, the chapter, the recipe in quotes, the first herb, the second herb or na, the catalyst, the container and the noun; or continue, the second herb or na, the catalyst, the container and the noun.", argument_example: 'remedies 1 "blister cream" aloe na "coal nugget" mortar cream'}
+fields:
+  - {id: crafting.herb_container, type: string, scope: both, label: Prepared herb container, help: The container the remedy step takes prepared herbs from.}
+  - {id: crafting.alchemy_room, type: integer, refers: room, scope: both, label: Alchemy room, help: Work orders walk here before mixing remedies (Lich's alchemy_room). Blank or 0 mixes where the character stands., minimum: 0, default: 0}
+  - {id: crafting.water_alcohol_keep, type: integer, scope: both, label: Water and alcohol to keep, help: "Before a remedies work order the one stack of water and the one stack of alcohol in the crafting bag are topped up with whole tens from the alchemy stock shop, never past this number (a stack holds 100). 100 means 91 to 100 after the top-up.", minimum: 10, maximum: 100, default: 100}

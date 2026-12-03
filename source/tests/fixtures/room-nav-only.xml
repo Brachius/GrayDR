@@ -1,0 +1,13 @@
+<nav rm='10062'/>
+<streamWindow id='main' title='Story' subtitle=" - [The Crossing, Clanthew Boulevard]" location='center' target='drop'/>
+<streamWindow id='room' title='Room' subtitle=" - [The Crossing, Clanthew Boulevard]" location='center' target='drop' ifClosed='' resident='true'/>
+<component id='room desc'>The wide boulevard runs between the Eastern Tier gates and the heart of town.</component>
+<component id='room objs'></component>
+<component id='room players'></component>
+<component id='room exits'>Obvious paths: <d>east</d>, <d>west</d>.<compass></compass></component>
+<component id='room extra'></component>
+<resource picture="0"/><style id="roomName" />[The Crossing, Clanthew Boulevard]
+<style id=""/><preset id='roomDesc'>The wide boulevard runs between the Eastern Tier gates and the heart of town.</preset>
+Obvious paths: <d>east</d>, <d>west</d>.
+<compass><dir value="e"/><dir value="w"/></compass>
+<prompt time="1786620300">&gt;</prompt>

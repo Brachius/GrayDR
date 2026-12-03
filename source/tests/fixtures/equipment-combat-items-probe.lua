@@ -1,0 +1,5 @@
+local items = dr.equipment.get_combat_items()
+assert(#items == 2, "expected two framed combat items")
+assert(items[1] == "a lumium scale helm")
+assert(items[2] == "some padded fine zenganne gloves")
+dr.log("equipment-combat-items-probe: ok")

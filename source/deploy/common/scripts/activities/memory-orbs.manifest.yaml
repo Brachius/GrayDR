@@ -1,0 +1,12 @@
+manifest_version: 1
+script: {id: memory-orbs, label: Memory Orbs, section_order: 85}
+activity: {label: Memory Orbs, description: Invoke or study memory orbs and restore unconsumed orbs to their source container.}
+fields:
+  - id: activities.memory_orbs
+    type: object
+    scope: both
+    label: Memory orb handling
+    properties:
+      item: {type: string, label: Orb item, default: memory orb}
+      source_container: {type: string, required: true, label: Source container}
+      processed_container: {type: string, required: true, label: Temporary processed container}

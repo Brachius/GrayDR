@@ -1,0 +1,23 @@
+manifest_version: 1
+script:
+  id: crafting-shared
+  label: Crafting
+  description: Settings shared by every crafting discipline (sew, forge, smith, workorders).
+  section: crafting
+  section_label: Crafting
+  section_order: 110
+fields:
+  - {id: crafting.crafting_container, type: text, scope: both, label: Crafting bag, help: The container holding tools, books, and materials (game noun, e.g. backpack)., default: ""}
+  - id: crafting.crafting_items_in_container
+    type: array
+    scope: both
+    label: Items fetched from the crafting bag
+    items: {type: string}
+  - {id: crafting.force_crafting_town, type: text, scope: both, label: Crafting town override, default: ""}
+  - {id: crafting.mark_crafted_goods, type: boolean, scope: both, label: Stamp finished goods, default: false}
+  - {id: crafting.cube_armor_piece, type: text, refers: gear_item, scope: both, label: Khazar's cube worn piece, default: ""}
+  - {id: crafting.master_crafting_book, type: text, scope: both, label: Master crafting book item, help: Exact item text, including adjective and noun when needed., default: ""}
+  - {id: crafting.training_spells_mana_threshold, type: integer, scope: both, label: Crafting magic mana floor, minimum: 0, maximum: 100, default: 40}
+  - {id: crafting.training_spells_enable_sorcery, type: boolean, scope: both, label: Train Sorcery while crafting, default: false}
+  - {id: crafting.training_spells_enable_sorcery_forging, type: boolean, scope: both, label: Allow Sorcery while forging, default: false}
+  - {id: crafting.use_harness_when_arcana_locked, type: boolean, scope: both, label: Harness instead of cambrinth when Arcana is locked, default: false}

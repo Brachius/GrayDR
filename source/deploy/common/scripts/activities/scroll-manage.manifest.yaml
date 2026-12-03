@@ -1,0 +1,10 @@
+manifest_version: 1
+script: {id: scroll-manage, label: Scroll Manage, section: magic, section_label: Magic, section_order: 83}
+activity: {label: Scroll Manage, description: "Sort loose spell scrolls from the backpack and the chest in the backpack into the two eternity scroll folios, exactly like the custom scroll-manage Lich script. Runs after a handoff hands Tirax scrolls.", argument_help: "No arguments. The word help shows the usage."}
+fields:
+  - id: activities.scroll_manage_keep
+    type: array
+    scope: both
+    label: Scroll spells to keep
+    help: "One spell per row, by its exact name or its abbreviation (for example Ethereal Shield or ES). A scroll for a spell in this list is stacked in the white folio, then the black folio when the white one is full. Every other scroll goes in the bucket. An empty list refuses to sort at all, so nothing is thrown away by accident."
+    items: {type: string}

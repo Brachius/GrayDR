@@ -1,0 +1,14 @@
+<nav rm='2026407'/>
+<streamWindow id='main' title='Story' subtitle=" - [Tower of Enchantment, Copper Workroom] (2026407)" location='center' target='drop'/>
+<streamWindow id='room' title='Room' subtitle=" - [Tower of Enchantment, Copper Workroom] (2026407)" location='center' target='drop' ifClosed='' resident='true'/>
+<component id='room desc'>Fairly spacious, the workroom is set up in an ideal fashion for working with enchantments.  Several gaethzen orbs in the ceiling allow enough light to work by, aided by crystal lanterns that hang near each corner.  The room is relatively quiet, tucked away from the hustle and bustle of the rest of the tower.</component>
+<component id='room objs'>You also see a waste bin, a copper door and an enchanter's brazier with a couple of things on it.</component>
+<component id='room players'>Also here: Calahaan.</component>
+<component id='room exits'>Obvious exits: none.<compass></compass></component>
+<component id='room extra'></component>
+<resource picture="0"/><style id="roomName" />[Tower of Enchantment, Copper Workroom] (2026407)
+<style id=""/><preset id='roomDesc'>Fairly spacious, the workroom is set up in an ideal fashion for working with enchantments.  Several gaethzen orbs in the ceiling allow enough light to work by, aided by crystal lanterns that hang near each corner.  The room is relatively quiet, tucked away from the hustle and bustle of the rest of the tower.</preset>  You also see a waste bin, a copper door and an enchanter's brazier with a couple of things on it.
+Also here: Calahaan.
+Obvious exits: none.
+<compass></compass><component id='room players'>Also here: Calahaan.</component>
+<prompt time="1796243123">&gt;</prompt>

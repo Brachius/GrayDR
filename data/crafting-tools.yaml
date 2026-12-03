@@ -1,0 +1,51 @@
+# Tools the crafting scripts fetch while running a work order discipline.
+#
+# SINCE 2026-10-04 THIS FILE ALSO DECIDES EACH CRAFT'S TOOL LIST. The
+# Crafting page no longer lists tools or belts: a craft's tools are the
+# Gear rows typed Tool that match a word below (`disciplines` and
+# `optional` together). That list is what a work order repairs and what
+# it recognises as "a tool, not the piece". A word's LAST word must be
+# the tool's noun on the Gear page; words before it must be in the row's
+# adjective or description ("carving knife", "stirring rod").
+# The configuration check (.validate and the Studio's Save check) looks for
+# each word below on the character's Gear page, among the items whose
+# category is tool: repair-dropoff repairs exactly those, so a tool that is
+# used but not listed there is never repaired. A line like "hammer or
+# mallet" is satisfied by either.
+#
+# The words come from what the crafting scripts actually fetch (forge.lua,
+# sew.lua, shape.lua, carve.lua, tinker.lua, remedy.lua, enchant.lua).
+# Remove a word if a piece never needs it; add one when a script starts
+# fetching a new tool. Scripts read this file each time they start.
+#
+# Backups of this file: D:\LUABackup\data-files
+
+# A missing tool is a WARNING, never a problem: the piece still crafts, the
+# tool just never goes for repair. The note for a discipline is added to
+# its warning so it says which orders need the tool.
+
+notes:
+  tailoring: sewing orders, chapters 2 to 4, use these; knitting orders only need knitting needles
+
+disciplines:
+  blacksmithing: [hammer or mallet, tongs, bellows]
+  armorsmithing: [hammer or mallet, tongs, bellows]
+  weaponsmithing: [hammer or mallet, tongs, bellows]
+  tailoring: [scissors, yardstick, slickstone, needles]
+  shaping: [carving knife, rasp, shaper, drawknife]
+  carving: [saw or chisel, rifflers, rasp, polish]
+  tinkering: [shaper, rasp, pliers]
+  remedies: [pestle, mixing stick, sieve, mortar or bowl or cauldron]
+  # The fount is a consumable the work order buys and replaces itself; it
+  # is never a Gear tool (Brachius 2026-10-09).
+  artificing: [brazier, loop, wand or imbuement rod, burin]
+
+# Tools a craft fetches only for some pieces. A Gear tool matching one of
+# these joins the craft's tool list; a missing one is never warned about.
+# `smelting` is not a work order: smelt looks here for its stirring rod.
+optional:
+  blacksmithing: [shovel, pliers]
+  armorsmithing: [shovel, pliers]
+  weaponsmithing: [shovel, pliers]
+  tailoring: [awl]
+  smelting: [stirring rod]

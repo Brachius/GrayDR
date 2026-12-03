@@ -1,0 +1,14 @@
+manifest_version: 1
+script:
+  id: deed-sort
+  label: Deed Sorting (Hollow Eve)
+  description: Hand sack deeds to their keepers, then rebuild each keeper's register into full-size deeds.
+  section: events
+  section_label: Events
+  section_order: 191
+activity:
+  label: Deed Sorting
+  description: "The Hollow Eve deed-sorting party. Everyone stands in one room with their sack deeds in the duffel bag and runs it (.deed-sort cascade starts it on every character at once)."
+  argument_help: nothing for the party, or tidy.
+  argument_example: tidy
+fields: []

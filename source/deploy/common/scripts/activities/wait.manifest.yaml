@@ -1,0 +1,15 @@
+manifest_version: 1
+script:
+  id: wait
+  label: Wait
+  description: Pause a script sequence for a number of seconds.
+  section: utilities
+  section_label: Utilities
+  section_order: 181
+activity:
+  label: Wait
+  description: "Pauses for the number of seconds you give, then waits out any roundtime still running."
+  argument_help: Enter the number of seconds to pause. This is commonly used inside Multi as :wait N.
+  argument_example: "5"
+  custom_argument_prompt: Seconds
+fields: []

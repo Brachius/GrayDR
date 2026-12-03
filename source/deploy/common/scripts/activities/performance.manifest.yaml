@@ -1,0 +1,54 @@
+manifest_version: 1
+script: {id: performance, label: Performance, section: performance, section_label: Performance, section_order: 190}
+activity:
+  label: Performance
+  description: "Plays your worn instrument (Performance worn instrument, normally zills) until Performance reaches the goal."
+  argument_help: Choose a mindstate goal from 1 to 34. noclean and checksong are also available.
+  argument_example: "31"
+  argument_choices:
+    - "1"
+    - "2"
+    - "3"
+    - "4"
+    - "5"
+    - "6"
+    - "7"
+    - "8"
+    - "9"
+    - "10"
+    - "11"
+    - "12"
+    - "13"
+    - "14"
+    - "15"
+    - "16"
+    - "17"
+    - "18"
+    - "19"
+    - "20"
+    - "21"
+    - "22"
+    - "23"
+    - "24"
+    - "25"
+    - "26"
+    - "27"
+    - "28"
+    - "29"
+    - "30"
+    - "31"
+    - "32"
+    - "33"
+    - "34"
+    - noclean
+    - checksong
+master_train:
+  options:
+    type: object
+    properties:
+      sacrifice: {type: boolean, label: Sacrifice Performance and train again}
+      require_gear_set: {type: string, label: Required gear set}
+fields:
+  - {id: activities.performance_held_instrument, type: text, scope: both, label: Held instrument, help: Optional instrument that must be removed and held to play., default: ""}
+  - {id: activities.performance_hand_armor, type: text, scope: both, label: Hand armor to remove, help: Required only when a held instrument is configured., default: ""}
+  - {id: activities.performance_while_healing, type: boolean, scope: both, label: Perform while healing, default: false}

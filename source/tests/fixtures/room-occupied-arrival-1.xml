@@ -1,0 +1,14 @@
+You go up.
+<nav rm='2026403'/>
+<streamWindow id='main' title='Story' subtitle=" - [Tower of Enchantment, Ascendant Tier] (2026403)" location='center' target='drop'/>
+<streamWindow id='room' title='Room' subtitle=" - [Tower of Enchantment, Ascendant Tier] (2026403)" location='center' target='drop' ifClosed='' resident='true'/>
+<component id='room desc'>Encircling a mosaic medallion embedded into the thick glass floor are thirteen bronze triptychs, each of them turned to reveal their neutral aspect.  The eyes of the neutral gods stare blankly at mosaic in the center of the room.</component>
+<component id='room objs'>You also see a pewter door, a bronze door and a copper door.</component>
+<component id='room players'></component>
+<component id='room exits'>Obvious exits: <d>up</d>, <d>down</d>.<compass></compass></component>
+<component id='room extra'></component>
+<resource picture="0"/><style id="roomName" />[Tower of Enchantment, Ascendant Tier] (2026403)
+<style id=""/><preset id='roomDesc'>Encircling a mosaic medallion embedded into the thick glass floor are thirteen bronze triptychs, each of them turned to reveal their neutral aspect.  The eyes of the neutral gods stare blankly at mosaic in the center of the room.</preset>  You also see a pewter door, a bronze door and a copper door.
+Obvious exits: <d>up</d>, <d>down</d>.
+<compass><dir value="up"/><dir value="down"/></compass><component id='room players'></component>
+<prompt time="1796243123">&gt;</prompt>

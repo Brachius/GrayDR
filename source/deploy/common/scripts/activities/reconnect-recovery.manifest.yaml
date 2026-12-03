@@ -1,0 +1,13 @@
+manifest_version: 1
+script:
+  id: reconnect-recovery
+  label: Reconnect Recovery
+  description: Put a reconnected character back in order before Master Train resumes.
+  section: utilities
+  section_label: Utilities
+  section_order: 181
+activity:
+  label: Reconnect recovery
+  description: "The clean-up GrayDR runs by itself after it reconnects a character that was dropped mid-script, before Master Train resumes."
+  argument_help: No arguments.
+fields: []

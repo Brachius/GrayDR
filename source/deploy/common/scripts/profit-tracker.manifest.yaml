@@ -1,0 +1,55 @@
+manifest_version: 1
+script:
+  id: profit-tracker
+  label: Profit Tracker
+  description: "Shows what hunting, crafting and burgling have earned."
+  section_order: 175
+fields:
+  - id: profit_tracker.enabled
+    label: Enable Profit Tracker
+    help: Automatically run the protected background collector and record financial activity in the shared profile ledger.
+    type: boolean
+    scope: character
+    default: true
+    field_order: 10
+  - id: profit_tracker.runtime_heartbeat_seconds
+    label: Runtime Heartbeat Seconds
+    help: How often active activity runtimes are durably checkpointed so a disconnect loses at most this much timing data.
+    type: integer
+    scope: character
+    default: 60
+    minimum: 10
+    maximum: 300
+    field_order: 20
+  - id: profit_tracker.pouch_owners
+    label: Gem pouch owners
+    help: Who owns each pouch color. When Jang sells a pouch, the money counts toward the owner of that color. Ground is the pouch a character fills while hunting, box is the one filled from picked boxes. Add a row for a new character or color. A color with no row is recorded under Jang as unassigned.
+    type: array
+    scope: both
+    field_order: 30
+    items:
+      type: object
+      properties:
+        color:
+          type: choice
+          label: Pouch color
+          choices: [black, blue, dark, fuzzy, green, indigo, purple, red, soft, suede, burlap, canvas, dotted, oxhide, paisley, patchwork, plaid, plain, striped, wool, yak-hair]
+        owner: {type: string, label: Owner}
+        pouch:
+          type: choice
+          label: Pouch use
+          choices: [ground, box]
+          default: ground
+    default:
+      - {color: black, owner: Brachius, pouch: ground}
+      - {color: burlap, owner: Brachius, pouch: box}
+      - {color: blue, owner: Alaint, pouch: ground}
+      - {color: canvas, owner: Alaint, pouch: box}
+      - {color: fuzzy, owner: Tirax, pouch: ground}
+      - {color: dotted, owner: Tirax, pouch: box}
+      - {color: green, owner: Jang, pouch: ground}
+      - {color: oxhide, owner: Jang, pouch: box}
+      - {color: indigo, owner: Dehaka, pouch: ground}
+      - {color: paisley, owner: Dehaka, pouch: box}
+      - {color: purple, owner: Braxa, pouch: ground}
+      - {color: patchwork, owner: Braxa, pouch: box}

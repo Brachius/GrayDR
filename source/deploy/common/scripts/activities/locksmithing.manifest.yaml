@@ -1,0 +1,28 @@
+manifest_version: 1
+script: {id: locksmithing, label: Locksmithing, section: locksmithing, section_label: Locksmithing, section_order: 140}
+activity:
+  label: Locksmithing
+  description: "Trains Locksmithing on boxes you own: the daily training box and the consumable keepsake and jewelry boxes, which it takes in the order set under Locksmithing training boxes on the Locksmithing page (consumables first when that is ticked)."
+  argument_help: Use once to perform one trainer pick for combat-training integration.
+  argument_example: once
+fields:
+  - id: activities.locksmithing
+    type: object
+    scope: both
+    label: Locksmithing training boxes
+    properties:
+      training_box_list:
+        type: array
+        label: Daily training boxes
+        items: {type: string}
+      consumable_lockboxes:
+        type: array
+        label: Consumable training boxes
+        items: {type: string}
+      prioritize_consumable_lockboxes: {type: boolean, label: Use consumable boxes first, default: false}
+      pick_live_boxes: {type: boolean, label: Pick live boxes before training, default: true}
+      picking_worn_lockbox: {type: boolean, label: Daily boxes are worn, default: false}
+      use_lockpick_ring: {type: boolean, label: Use a worn lockpick ring, default: true}
+      sell_loot: {type: boolean, label: Sell loot after live boxes, default: true}
+      safe_room: {type: integer, minimum: 1, label: Return room after selling}
+      loot_container: {type: string, label: Consumable-box container}

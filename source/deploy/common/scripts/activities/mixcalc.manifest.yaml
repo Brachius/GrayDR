@@ -1,0 +1,15 @@
+manifest_version: 1
+script:
+  id: mixcalc
+  label: Mix calculator
+  description: Volumes of pure metal and magic ingot for a 67/33 mix of a given size.
+  section: crafting
+  section_label: Crafting
+  section_order: 111
+activity:
+  label: Mix calculator
+  description: "A calculator, nothing is sent to the game. It tells you how much pure metal and how much magic ingot (1% main metal, 99% mixing metal) to smelt together for a 67/33 ingot of the size you want."
+  argument_help: First number is the volume you need. Second number, optional, is the volume of 67/33 you already have.
+  argument_example: "20"
+  custom_argument_prompt: Volumes
+fields: []

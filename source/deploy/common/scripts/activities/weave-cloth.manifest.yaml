@@ -1,0 +1,12 @@
+manifest_version: 1
+script:
+  id: weave-cloth
+  label: Weave Cloth
+  description: Weave two thread items into cloth at a town tailoring society.
+  section: crafting
+  section_label: Crafting
+  section_order: 110
+activity:
+  label: Weave Cloth
+  description: "Takes two thread items you are carrying to a tailoring-society loom and weaves them into one cloth item."
+fields: []

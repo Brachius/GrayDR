@@ -1,0 +1,9 @@
+manifest_version: 1
+script: {id: shape, label: Shaping, section: crafting, section_label: Crafting, section_order: 110}
+activity:
+  label: Shaping (Shape)
+  description: "Engineering: shaping wood into lumber items and arrow shafts, the bow enhancements, and crafting from instructions."
+  argument_help: "Finish word first (hold, log, stow or trash), then the chapter, the recipe in quotes, the wood and the noun; or laminate, lighten or cable and the noun; or resume and the noun. Add skip to skip restocking."
+  argument_example: log 7 "comb" maple comb
+fields:
+  - {id: crafting.engineering_room, type: integer, refers: room, scope: both, label: Private engineering room (0 = public shaping rooms), minimum: 0, default: 0}

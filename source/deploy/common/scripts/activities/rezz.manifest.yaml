@@ -1,0 +1,13 @@
+manifest_version: 1
+script: {id: rezz, label: Rezz, section: healing, section_label: Healing, section_order: 130}
+activity:
+  label: Rezz
+  description: "Cleric resurrection of a dead player in the room: perceive the body, Rejuvenation, Vigil, Resurrection, then Soul Bonding and the gesture, each cast at the name by hand because the game refuses to autocast them."
+fields:
+  - id: activities.rezz
+    type: object
+    scope: both
+    label: Rezz
+    properties:
+      rezz_mana: {type: integer, minimum: 5, maximum: 50, label: Resurrection mana (also the infuse amount at full mana), default: 30}
+      rejuv_mana: {type: integer, minimum: 5, maximum: 100, label: Rejuvenation mana (the nimbus colour follows the mana; 40 reached silver), default: 40}

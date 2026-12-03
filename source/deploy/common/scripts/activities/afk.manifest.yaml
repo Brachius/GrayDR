@@ -1,0 +1,10 @@
+manifest_version: 1
+script: {id: afk, label: AFK Monitor, section: afk, section_label: AFK Monitor, section_order: 30}
+activity:
+  label: AFK Monitor
+  description: Watch an idle character; answer idle warnings, dodge justice, escape traps, and log out on death or low vitality. It never sends beside another script - when it must act it stops the other scripts first, then acts alone.
+fields:
+  - {id: activities.afk_health_threshold, type: integer, scope: both, label: Vitality/spirit logout threshold, minimum: 0, maximum: 100, default: 0, help: "Under this vitality or spirit percent the AFK Monitor stops every other script and logs out. While a Hunt with its own Stop hunting below vitality is running, the Hunt leaves combat instead and the AFK Monitor stands down until the hunt is over."}
+  - {id: activities.afk_depart_on_death, type: boolean, scope: both, label: Depart automatically after death, default: false}
+  - {id: activities.afk_depart_type, type: text, scope: both, label: Depart command type, default: item}
+  - {id: activities.afk_justice_threshold, type: integer, scope: both, label: Justice complaints before logout, minimum: 0, default: 4}

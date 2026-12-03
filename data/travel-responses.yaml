@@ -1,0 +1,363 @@
+# GrayDR travel response catalog (native data, user-editable).
+#
+# Game-message facts for movement, distilled from movement-notes.md (itself
+# distilled from go2.lic/bescort.lic behavior). The engine never hardcodes
+# these strings: edit this file and reload to adjust to game changes.
+#
+# Matcher kinds: exact (whole line), prefix, suffix, fragment (contains).
+# Categories and recoveries are a closed engine vocabulary; unknown values
+# fail the load so typos cannot silently drop coverage.
+#
+# Verification: see catalog-verification.md (project root, audited
+# 2026-08-13 against live tests, a 444-file 2026 log corpus, Elanthipedia,
+# and 2022-2026 announcements). 18 matchers confirmed current, 2 stale
+# syntax responses replaced below (originals retained for safety - they
+# cost nothing and absence from logs is not proof of removal), the rest
+# are script-derived and pending live encounters. Notable verified facts:
+# response precedence matters (an invalid direction while sitting returns
+# the invalid-direction failure, not the posture message), and darkness is
+# never a failure verdict.
+#
+# Safety audit: see safety-signals.md (project root, audited 2026-08-13
+# from the same corpus plus live checks). Key findings folded in below:
+# stun/web/engagement/knockdown are pause-or-recover evidence, never
+# universal aborts; death and disconnection are detected by client STATE,
+# not text (the conductor's disconnected/wrong_room reasons cover them);
+# the supervised live gate additionally aborts on selected evidence
+# categories (see travel_live_validation.rb --abort-status defaults).
+# Deliberately NOT in this global catalog, per scope: the Astral static
+# lethal warning ("Unlike most astral phenomena, the static does not go
+# away..." - CONFIRMED current), Ice Road speed warnings, and fare/access
+# failures. All are transport/route-specific and belong in per-route data
+# when transports land; several are unsafe as global stop phrases.
+#
+# Scope: ordinary movement, posture, state, and traversal-retry messages.
+# Transport boarding/arrival lines, puzzle sequences, and route-specific
+# waits (ferries, airships, gondola, Grazhir, guild doors) are per-route
+# data that belongs with route metadata, not this global catalog. The
+# busy_wait category's trailing "N second(s)" number is parsed by the
+# engine (stable game grammar); this file supplies the trigger text.
+
+schema_version: 1
+
+timings:
+  ordinary_move_timeout_ms: 10000
+  ordinary_move_line_budget: 30
+  command_response_allowance_ms: 15000
+  ordinary_wait_undershoot_ms: 200
+  ordinary_wait_minimum_ms: 300
+  command_wait_undershoot_ms: 500
+  typeahead_retry_delay_ms: 1000
+  restart_recalculate_delay_ms: 5000
+  climb_retry_delay_ms: 1000
+  drag_retry_delay_ms: 1000
+  stand_settle_delay_ms: 200
+  stand_roundtime_settle_delay_ms: 500
+  first_connection_abandon_failures: 2
+
+responses:
+  - category: hard_failure
+    recovery: abandon_move
+    matchers:
+      - { kind: prefix, text: "You can't go there" }
+      # Live 2026-10-12 (Brachius, Tiger Clan wagon at night): "The wagon is
+      # locked up tightly for the night.  From inside you hear a muffled
+      # voice mumbling, \"Go 'way, me sleeping!  Comes back when da sun up!"
+      - { kind: fragment, text: "is locked up tightly for the night" }
+      - { kind: exact, text: "You can't go in that direction." }
+      - { kind: exact, text: "You can't swim in that direction." }
+      # Live 2026-08-13: bare GO now answers "Go what?"; old form retained.
+      - { kind: exact, text: "Go what?" }
+      - { kind: exact, text: "Where are you trying to go?" }
+      - { kind: exact, text: "What were you referring to?" }
+      - { kind: exact, text: "I could not find what you were referring to." }
+      # Live 2026-08-13: impossible SWIM now answers the line below; old
+      # form retained.
+      - { kind: exact, text: "There isn't any way to do that here." }
+      - { kind: exact, text: "How do you plan to do that here?" }
+      - { kind: prefix, text: "You take a few steps towards" }
+      - { kind: exact, text: "You cannot do that." }
+      # Verified current as furniture-seating text (wiki 2026). During an
+      # active travel step it still means the move seated the character
+      # instead of changing rooms, which is why it stays a hard failure.
+      - { kind: prefix, text: "You settle yourself on" }
+      - { kind: prefix, text: "You shouldn't annoy" }
+      - { kind: prefix, text: "You can't go to" }
+      - { kind: prefix, text: "That's probably not a very good idea" }
+      - { kind: prefix, text: "Maybe you should look" }
+      - { kind: prefix, text: "You walk over to" }
+      - { kind: prefix, text: "You step over to" }
+      - { kind: exact, text: "You may not pass." }
+      - { kind: fragment, text: "become impassable." }
+      - { kind: fragment, text: "prevents you from entering." }
+      - { kind: fragment, text: "Please leave promptly." }
+      - { kind: suffix, text: "is too far above you to attempt that." }
+      - { kind: exact, text: "Uh, yeah.  Right." }
+      - { kind: exact, text: "Definitely NOT a good idea." }
+      - { kind: prefix, text: "Your attempt fails" }
+      - { kind: exact, text: "There doesn't seem to be any way to do that at the moment." }
+
+  # A guard in the way right now: the reroute that starts right then goes
+  # around it; nothing is remembered, every later trip tries the way again.
+  # Shard Channel Bank opening (2016003 -> Canal Inlet 2040065), Croflux
+  # live 2026-09-25: 'The guard Saemus steps forward, shaking his head.
+  # "You can't go in there," he says. "Ferdahl's orders."' The guards
+  # rotate: 'The guard Ivy steps forward, shaking her head. "You can't go
+  # in there," she says. "Ferdahl's orders."' (Croflux live 2026-09-26;
+  # missing "she" timed the step out and closed the way for the login).
+  # Another player being refused reads "Dehaka steps toward a narrow
+  # opening and is stopped by Saemus." (Dehaka live, 2026-09-25), so the
+  # quoted words below only ever answer our own GO.
+  - category: guarded_entrance
+    recovery: seek_alternate
+    matchers:
+      - { kind: fragment, text: "\"You can't go in there,\" he says." }
+      - { kind: fragment, text: "\"You can't go in there,\" she says." }
+
+  - category: conditional_block
+    recovery: seek_alternate
+    matchers:
+      # Shard night attendant, live-captured 2026-08-13 (Sierack's
+      # Reagents, non-citizen, bribe quoted at 2500 Dokoras). Repeating
+      # GO PAYS THE BRIBE — Lich's blind closed-door retry did exactly
+      # that — so this must never be retried automatically.
+      - { kind: fragment, text: "I can only allow citizens in at night" }
+      - { kind: fragment, text: "[GO again to bribe the night attendant" }
+      - { kind: exact, text: "An unseen force prevents you." }
+      - { kind: exact, text: "Sorry, you aren't allowed to enter here." }
+      - { kind: exact, text: "That looks like someplace only performers should go." }
+      - { kind: prefix, text: "As you climb, your grip gives way and you fall down" }
+      - { kind: exact, text: "The clerk stops you from entering the partition and says, \"I'll need to see your ticket!\"" }
+      - { kind: prefix, text: "As you move toward the gate, you carelessly bump into the guard" }
+      - { kind: prefix, text: "You attempt to enter the back of the shop, but a clerk stops you.  \"Your reputation precedes you!" }
+      - { kind: suffix, text: "you notice that thick beams are placed across the entry with a small sign that reads, \"Abandoned.\"" }
+      - { kind: suffix, text: "appears to be closed, perhaps you should try again later?" }
+
+  - category: busy_wait
+    recovery: wait_number_retry
+    matchers:
+      - { kind: prefix, text: "...wait" }
+      - { kind: prefix, text: "Wait" }
+
+  - category: typeahead
+    recovery: pause_retry
+    matchers:
+      - { kind: prefix, text: "Sorry, you may only type ahead" }
+
+  - category: stand_required
+    recovery: stand_retry
+    matchers:
+      - { kind: fragment, text: "will have to stand up first" }
+      - { kind: fragment, text: "must be standing first" }
+      - { kind: prefix, text: "You'll have to get up first" }
+      - { kind: exact, text: "But you're already sitting!" }
+      - { kind: prefix, text: "Shouldn't you be standing first" }
+      - { kind: exact, text: "That would be quite a trick from that position.  Try standing up." }
+      - { kind: prefix, text: "Perhaps you should stand up" }
+      - { kind: prefix, text: "Standing up might help" }
+      - { kind: prefix, text: "You should really stand up first" }
+      - { kind: fragment, text: "You can't do that while sitting" }
+      - { kind: fragment, text: "You must be standing to do that" }
+      - { kind: fragment, text: "You can't do that while lying down" }
+      - { kind: prefix, text: "You must be standing" }
+      - { kind: prefix, text: "You can't do that from that position" }
+      - { kind: prefix, text: "You must stand first" }
+
+  - category: stand_blocked
+    recovery: stop
+    matchers:
+      - { kind: fragment, text: "You're unconscious" }
+      - { kind: fragment, text: "You're plummeting to your death" }
+      - { kind: fragment, text: "prevents you from standing" }
+      - { kind: fragment, text: "You are overburdened and cannot" }
+      - { kind: fragment, text: "weight of all your possessions" }
+      - { kind: fragment, text: "There's no room to do much of anything here" }
+
+  - category: state_wait
+    recovery: wait_state_retry
+    matchers:
+      # Confirmed current in a 2026-08-08 log (safety-signals.md audit).
+      - { kind: exact, text: "You are still stunned." }
+      - { kind: prefix, text: "You are still stunned" }
+      - { kind: exact, text: "You don't seem to be able to move to do that." }
+      - { kind: prefix, text: "You're still recovering from your recent" }
+      - { kind: prefix, text: "You can't do that while entangled in a web" }
+
+  - category: asleep
+    recovery: wake_retry
+    matchers:
+      - { kind: exact, text: "You can't do that while you are asleep." }
+
+  # Engagement is pause-and-recover evidence, never a universal abort
+  # (safety-signals.md, 2026-08-13). The 2026 game change made retreat
+  # more permissive: ordinary creatures no longer contest it; bosses and
+  # players still can. Retreat itself is response-driven: progress sends
+  # another retreat; confirmed escape retries the interrupted movement.
+  - category: engaged
+    recovery: retreat_retry
+    matchers:
+      - { kind: exact, text: "You realize that would be next to impossible while in combat." }
+      - { kind: exact, text: "You can't do that while engaged!" }
+      # Confirmed live 2026-08-13, e.g. "You are engaged to a cave troll
+      # at melee range!"
+      - { kind: prefix, text: "You are engaged to " }
+      - { kind: exact, text: "You need to retreat out of combat first!" }
+      - { kind: prefix, text: "You try to move, but you're engaged" }
+      - { kind: prefix, text: "While in combat?  You'll have better luck if you first retreat" }
+
+  # retreat_complete MUST be evaluated before retreat_progress: the catalog
+  # is first-match-in-file-order, and progress's broad arms ("You are
+  # already", fragment "retreat") shadow every escape phrase otherwise.
+  # Lich passes escapes first to bput for the same reason. Shadowing caused
+  # an infinite retreat storm (Alaint live, 2026-08-28: "You are already as
+  # far away as you can get" classified as progress forever).
+  - category: retreat_complete
+    recovery: retry
+    matchers:
+      # Mirrors DRC::RETREAT_ESCAPE_MESSAGES; prefixes preserve Ruby's regex
+      # tolerance for punctuation and trailing combat detail.
+      - { kind: prefix, text: "You are already as far away as you can get" }
+      - { kind: prefix, text: "You retreat from combat" }
+      - { kind: prefix, text: "You sneak back out of combat" }
+      - { kind: prefix, text: "Retreat to where" }
+      - { kind: prefix, text: "There's no place to retreat to" }
+
+  - category: retreat_progress
+    recovery: retreat_retry
+    matchers:
+      # Mirrors DRC::RETREAT_MESSAGES. These are intentionally broad but are
+      # actionable only while native travel is already in retreat recovery.
+      - { kind: fragment, text: "retreat" }
+      - { kind: fragment, text: "sneak" }
+      - { kind: prefix, text: "You try to back away" }
+      - { kind: fragment, text: "grip on you" }
+      - { kind: fragment, text: "grip remains solid" }
+      - { kind: prefix, text: "You must stand first" }
+      - { kind: prefix, text: "You stop advancing" }
+      - { kind: prefix, text: "You are already" }
+
+  - category: visibility
+    recovery: unhide_retry
+    matchers:
+      - { kind: suffix, text: "if he can't see you!" }
+      - { kind: exact, text: "You can't do that without being seen." }
+      - { kind: fragment, text: "and remain hidden or invisible." }
+      - { kind: fragment, text: "when you can't be seen." }
+      - { kind: fragment, text: "no one can see you right now." }
+      - { kind: fragment, text: "would give away your hiding place" }
+
+  - category: closed_entrance
+    recovery: open_retry
+    matchers:
+      - { kind: fragment, text: "appears to be closed." }
+      - { kind: fragment, text: "seems to be closed." }
+      - { kind: exact, text: "You cannot quite manage to squeeze between the stone doors." }
+
+  - category: hands_full
+    recovery: empty_hands_retry
+    matchers:
+      - { kind: prefix, text: "Maybe if your hands were empty" }
+      - { kind: exact, text: "You figure freeing up both hands might help." }
+      - { kind: exact, text: "You'll need empty hands to climb that." }
+      - { kind: exact, text: "You will need both hands free for such a difficult task." }
+      - { kind: prefix, text: "It's a bit too difficult to swim holding" }
+
+  - category: climb_retry
+    recovery: pause_stand_retry
+    matchers:
+      - { kind: fragment, text: "but slip after a few feet and fall to the ground" }
+      - { kind: prefix, text: "You search for a way to make the climb" }
+      - { kind: fragment, text: "but you can't seem to find purchase." }
+      - { kind: fragment, text: "Rather than risking a fall, you make your way back up." }
+      # Caution (2026-08-13 audit): this fragment has a demonstrated
+      # non-movement false positive in spell/combat prose. It is
+      # evidence-only (never terminal), so the cost of a stray match is one
+      # misleading status hint, not a failed trip.
+      - { kind: fragment, text: "drop back to the ground" }
+      - { kind: fragment, text: "fall unceremoniously to the ground in a heap." }
+      - { kind: fragment, text: "wrong approach" }
+      - { kind: fragment, text: "slowly retreat back, reassessing the situation." }
+      - { kind: fragment, text: "but quickly realize" }
+
+  - category: traversal_retry
+    recovery: pause_retry
+    matchers:
+      - { kind: exact, text: "You step into the root, but can see no way to climb the slippery tendrils inside.  After a moment, you step back out." }
+      - { kind: exact, text: "You stumble a bit as you try to enter the pool but feel that your persistence will pay off." }
+      - { kind: exact, text: "A shimmering field of magical crimson and gold energy flows through the area." }
+      - { kind: prefix, text: "You attempt to navigate your way through the fog" }
+      - { kind: fragment, text: "the steepness is intimidating." }
+      - { kind: fragment, text: "your footing is questionable.  Reluctantly, you climb back down." }
+
+  - category: knockdown
+    recovery: stand_retry
+    matchers:
+      - { kind: prefix, text: "The ground approaches you at an alarming rate" }
+      - { kind: prefix, text: "You go flying down several feet, landing with a" }
+      - { kind: fragment, text: "you slip on a patch of ice and flail uselessly as you land on your rear" }
+      # Ice-road speed slip, live-captured 2026-08-15 (4401506):
+      # "Your excessive speed causes you to lose your footing." then
+      # "After looking like you were trying to fly, you end up falling
+      # on your butt." — stand and retry.
+      - { kind: fragment, text: "excessive speed causes you to lose your footing" }
+      - { kind: fragment, text: "you end up falling on your butt" }
+      - { kind: fragment, text: "you slip and flail uselessly as you land on your rear" }
+      - { kind: exact, text: "You wobble and stumble only for a moment before landing flat on your face!" }
+      - { kind: exact, text: "You slip in the mud and fall flat on your back!" }
+      # Boltstone/lightning knockdowns from the movement layer's fall set
+      # (safety-signals.md, script-derived, pending live encounter).
+      - { kind: exact, text: "The electricity courses through you in a raging torrent, its power singing in your veins!  Spent, the boltstone apparatus shatters into glinting fragments." }
+      - { kind: exact, text: "The lightning strikes you in an agonizing eruption of liquid radiance!" }
+
+  - category: swim_retry
+    recovery: retry
+    matchers:
+      - { kind: exact, text: "You dive into the fast-moving river, but the current catches you and whips you back to shore, wet and battered." }
+      - { kind: prefix, text: "Running through the swampy terrain, you notice a wet patch in the bog" }
+      - { kind: exact, text: "You flounder around in the water." }
+      - { kind: prefix, text: "You blunder around in the water, barely able" }
+      - { kind: prefix, text: "You struggle against the swift current to swim" }
+      - { kind: prefix, text: "You slap at the water in a sad failure to swim" }
+      - { kind: prefix, text: "You work against the swift current to swim" }
+
+  # Live-verified 2026-08-13: darkness does NOT mean the move failed. The
+  # game may perform the move while withholding the room display, so this
+  # line is ambiguity evidence, never a terminal verdict. The needs_light
+  # recovery is a hint to scripts; the engine must not end an attempt on it.
+  - category: darkness
+    recovery: needs_light
+    matchers:
+      - { kind: exact, text: "It's pitch dark and you can't see a thing!" }
+
+  - category: item_at_feet
+    recovery: stow_feet_retry
+    matchers:
+      - { kind: fragment, text: "at your feet, and do not wish to leave it behind" }
+      - { kind: prefix, text: "As you prepare to move away, you remember" }
+
+  - category: verb_correction
+    recovery: use_climb
+    matchers:
+      - { kind: exact, text: "You're going to have to climb that." }
+      - { kind: exact, text: "You will have to climb that." }
+
+  - category: verb_correction_go
+    recovery: use_go
+    matchers:
+      - { kind: exact, text: "You can't climb that." }
+
+  - category: injured_climb
+    recovery: stop
+    matchers:
+      - { kind: exact, text: "You are too injured to be doing any climbing!" }
+
+  - category: performance_block
+    recovery: stop_play_retry
+    matchers:
+      - { kind: exact, text: "You are a bit too busy performing to do that" }
+      - { kind: exact, text: "You should stop playing before you do that" }
+
+  - category: frozen_world
+    recovery: pause_retry
+    matchers:
+      - { kind: prefix, text: "For some strange reason you are unable to do that." }

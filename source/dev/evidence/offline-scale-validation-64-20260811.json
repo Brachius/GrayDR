@@ -1,0 +1,75 @@
+{
+  "format": "graydr-offline-scale-evidence-v1",
+  "recorded_date": "2026-08-11",
+  "device": "RYZEN",
+  "live_game_connections": false,
+  "workflow_runtime": {
+    "test_target": "engine-workflow-lua",
+    "characters": 64,
+    "authority_characters": 1,
+    "sender_characters": 63,
+    "ordered_messages": 63,
+    "distinct_session_generations": 64,
+    "simultaneously_active_independent_scripts": 64,
+    "independent_workload_classes": [
+      "math",
+      "table",
+      "string",
+      "branch"
+    ],
+    "resume_order": "reverse-registration-order",
+    "state_leakage_observed": false,
+    "passed_tests": 16,
+    "failed_tests": 0
+  },
+  "measurement_runs": [
+    {
+      "lua_states": 64,
+      "private_delta_bytes": 2220032,
+      "private_delta_per_state_bytes": 34688,
+      "working_set_delta_bytes": 2359296,
+      "load_launches": 5,
+      "connections_per_launch": 64,
+      "messages_per_connection": 100,
+      "maximum_elapsed_ms": 795,
+      "minimum_bytes_per_second": 426666
+    },
+    {
+      "lua_states": 64,
+      "private_delta_bytes": 2945024,
+      "private_delta_per_state_bytes": 46016,
+      "working_set_delta_bytes": 3145728,
+      "load_launches": 5,
+      "connections_per_launch": 64,
+      "messages_per_connection": 100,
+      "maximum_elapsed_ms": 130,
+      "minimum_bytes_per_second": 2609230
+    },
+    {
+      "lua_states": 64,
+      "private_delta_bytes": 2928640,
+      "private_delta_per_state_bytes": 45760,
+      "working_set_delta_bytes": 3133440,
+      "load_launches": 5,
+      "connections_per_launch": 64,
+      "messages_per_connection": 100,
+      "maximum_elapsed_ms": 122,
+      "minimum_bytes_per_second": 2780327
+    }
+  ],
+  "complete_checkpoint_gate": {
+    "build_targets": 54,
+    "build_failures": 0,
+    "test_targets": 51,
+    "passed_tests": 405,
+    "failed_tests": 0,
+    "tooling_runs": 70,
+    "tooling_assertions": 268,
+    "replays": 18,
+    "replay_assertions": 114,
+    "load_child_launches": 25,
+    "gui_smoke_pid": 10280,
+    "gui_smoke_pid_absent_after_cleanup": true
+  },
+  "interpretation": "Offline validation is 64 characters; live validation remains four real accounts. Neither value is a hardcoded runtime ceiling."
+}
