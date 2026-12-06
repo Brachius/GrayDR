@@ -30,7 +30,9 @@ dr.vars.set = function(key, value)
 end
 dr.state = function() return { room={ number=2114257 } } end
 dr.log = function(message) logs[#logs + 1] = tostring(message) end
+local last_patterns = {}
 dr.activity_support.command = function(command, patterns)
+  last_patterns = patterns
   local response = table.remove(responses, 1)
   assert(response, "unexpected command: " .. command)
   assert(response.command == command, command)
@@ -40,7 +42,11 @@ dr.activity_support.command = function(command, patterns)
            match=response.match or "matched" }
 end
 local history_lines = {}
-dr.history = function() return { reason="complete", lines=history_lines } end
+local history_options = nil
+dr.history = function(options)
+  history_options = options
+  return { reason="complete", lines=history_lines }
+end
 
 local function enqueue(command, patterns, index, match)
   responses[#responses + 1] = {
@@ -107,6 +113,20 @@ result = run("observe")
 assert(result.ok and result.status == "observed")
 assert(state.last_observed ~= nil)
 assert(state.observe_done_for == state.last_raised)
+
+-- The head word follows the amount claimed (Alaint 2026-12-05: "aches" for
+-- 18 skills, "spins" for 7, which stopped master-train). Every head word
+-- is the claim; the plain examine and empty answers are not.
+local claim_pattern = last_patterns[3]
+for _, word in ipairs({ "reels", "aches", "spins", "throbs" }) do
+  assert(dr.match(claim_pattern, "You stare at your coralite yiamura.  "
+    .. "Very quickly, your head " .. word .. " as knowledge fills your mind!"),
+    "claim wording with '" .. word .. "'")
+end
+assert(not dr.match(claim_pattern,
+  "You observe a gold-speckled coralite yiamura with fascination."))
+assert(not dr.match(claim_pattern,
+  "You stare at your yiamura, but fail to glean any new knowledge from it."))
 
 enqueue("invoke my yiamura", 3, 1, "but otherwise fails to respond")
 result = run("invoke")
@@ -242,8 +262,20 @@ state = { last_raised = os.time() - 700 }
 enqueue("observe my yiamura", 6, 5,
   "You are a bit too distracted to be observing something.")
 assert(not pcall(claim))
+-- The unknown-answer stop prints the game's text, not the bare prompts the
+-- 15-second wait leaves newest (Alaint 2026-12-05 printed eight ">").
+logs = {}
+history_lines = { "You stare at your yiamura.  Something new happens!",
+                  "Roundtime: 2 sec." }
 enqueue_timeout("observe my yiamura", 6)
 assert(not pcall(claim))
+assert(history_options and history_options.maximum_lines >= 40)
+local prompt_filter = history_options.patterns[1]
+assert(not dr.match(prompt_filter, ">") and not dr.match(prompt_filter, "  > "))
+assert(dr.match(prompt_filter, "Roundtime: 2 sec."))
+local printed = table.concat(logs, "\n")
+assert(string.find(printed, "Something new happens!", 1, true), printed)
+history_lines = {}
 assert(#responses == 0)
 
 -- Persistence failure is never reported as a successful game activation.

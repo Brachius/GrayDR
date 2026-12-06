@@ -186,15 +186,17 @@ local function observe_yiamura()
   local result = support.command("observe my yiamura", {
     "(?i)but nothing happens",
     "(?i)but fail to glean any new knowledge from it",
-    "(?i)Very quickly, your head (?:reels|aches) as knowledge fills your mind",
+    -- The head word follows the amount claimed: "aches" (18 skills) and
+    -- "spins" (7 skills) live on Alaint 2026-12-05, "reels" from Lich.
+    -- Any word counts, so an unseen amount never stops master-train.
+    "(?i)Very quickly, your head \\w+ as knowledge fills your mind",
     "(?i)What were you referring to",
     "(?i)too distracted to be observing",
     "(?i)You observe .* with fascination",
   })
   if result.reason ~= "match" then
-    -- The live claim wording has never been captured; report an unknown
-    -- response instead of erroring so lifecycle callers can log the tail
-    -- and continue rather than stall on it again.
+    -- Report an unknown response instead of erroring so callers can log
+    -- the game's lines (yiamura-claim then stops loudly).
     return { ok=false, status="unmatched", error=tostring(result.reason) }
   end
   if result.pattern_index == 4 then

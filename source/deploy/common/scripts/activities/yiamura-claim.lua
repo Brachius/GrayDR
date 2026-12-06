@@ -66,9 +66,13 @@ if outcome.status == "missing_item" then
   error("yiamura-claim: no yiamura found", 0)
 end
 if outcome.status == "unmatched" then
-  local tail = dr.history({ maximum_lines = 8 })
-  for _, line in ipairs(tail and tail.lines or {}) do
-    dr.log("[yiamura-claim]   " .. tostring(line))
+  -- The match wait runs 15 seconds, so the newest lines are bare prompts
+  -- (Alaint 2026-12-05: eight ">" lines and no answer). Scan further back,
+  -- keep only lines with text, and print the newest twelve.
+  local tail = dr.history({ maximum_lines = 80, patterns = { "[^>\\s]" } })
+  local lines = tail and tail.lines or {}
+  for index = math.max(1, #lines - 11), #lines do
+    dr.log("[yiamura-claim]   " .. tostring(lines[index]))
   end
   error("yiamura-claim: OBSERVE MY YIAMURA answered with unrecognized text "
         .. "(captured above)", 0)
