@@ -87,8 +87,13 @@ MainWindow::MainWindow(QWidget *parent, const QString& windowKey)
 
     // application settings
     this->appSetup();
+    // A character's first window inherits the classic window's maximized
+    // flag along with its layout (the release starter profile opens
+    // maximized).
     lastNonMinimizedMaximized =
-            settings->getParameter(windowSettingsPrefix + "/maximized", false).toBool();
+            settings->getParameter(windowSettingsPrefix + "/maximized",
+                                   settings->getParameter("MainWindow/maximized", false))
+                .toBool();
     // build client content
     this->loadClient();
     // Restore the complete dock hierarchy only after the static dock widgets

@@ -14,6 +14,10 @@
 #include "../engine/qtruntimesafety.h"
 #include "../engine/userconfigurationservice.h"
 
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+
 #ifdef __linux__
 #include <stdio.h>
 #include <execinfo.h>
@@ -38,6 +42,26 @@ void handler(int sig) {
     exit(1);
 }
 #endif
+
+// A new profile starts from the starter look shipped next to the exe in
+// profile-defaults\ (colors, fonts, highlights, docked layout; the release
+// zip has no launcher script to copy them any more). Only files the profile
+// does not have yet are copied, so a player's own settings are never
+// overwritten.
+static void seedProfileFromDefaults() {
+    const QDir defaults(QCoreApplication::applicationDirPath()
+                        + "/profile-defaults");
+    if (!defaults.exists()) return;
+    const QDir profile(ClientSettings::settingsDirectory());
+    const QStringList names =
+        defaults.entryList(QStringList() << "*.ini", QDir::Files);
+    for (const QString& name : names) {
+        const QString target = profile.filePath(name);
+        if (!QFileInfo::exists(target)) {
+            QFile::copy(defaults.filePath(name), target);
+        }
+    }
+}
 
 int main(int argc, char* argv[]) {
     GrayEngine::configureQtRuntimeSafety();
@@ -78,6 +102,7 @@ int main(int argc, char* argv[]) {
         ClientSettings::configureProfilesRoot(profilesRoot);
     }
     ClientSettings::configureInstance(profileName);
+    seedProfileFromDefaults();
 
     QApplication::addLibraryPath(QApplication::applicationDirPath());
 

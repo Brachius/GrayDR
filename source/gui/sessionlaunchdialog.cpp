@@ -251,6 +251,13 @@ void SessionLaunchDialog::reload() {
                 [this, row]() { removeRow(row); });
         table_->setCellWidget(row, ColRemove, remove);
     }
+    // The fit-to-contents columns were measured when each row was inserted,
+    // before its buttons existed, and nothing measures again until the
+    // window is resized: adding the first character left Server, Order,
+    // Launch and Remove cut off ("La", "Rer"; Brachius 2026-12-05). Re-measure
+    // now that every row's buttons are in place (QHeaderView's own
+    // per-column recompute, a protected slot).
+    QMetaObject::invokeMethod(table_->horizontalHeader(), "resizeSections");
 }
 
 QStringList SessionLaunchDialog::savedOrder() const {
