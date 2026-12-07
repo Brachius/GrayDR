@@ -3,7 +3,8 @@
 A free DragonRealms client for Windows 10 and 11 (64-bit), written in C++
 with Lua scripting built in. Everything it needs is in one folder: no
 installer, nothing else to download, and no separate launcher. It logs in to
-the game by itself.
+the game by itself. It was almost entirely written by Claude and Codex. I am
+not a developer.
 
 ## Download and play
 
